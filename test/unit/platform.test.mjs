@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gerarFase, criarJogo, passo, proximoNivel, alcance, posMovel, ALTURA, LIMITE, MEIA, VX, CHAO, DT } from '../../src/platform.js';
+import { gerarFase, criarJogo, passo, proximoNivel, alcance, posMovel, ALTURA, LIMITE, MEIA, VX, CHAO, DT, TEMAS_PLAT } from '../../src/platform.js';
 
 const NIVEIS = [1, 2, 3];
 const parado = () => ({ x: 0, jump: false, press: false });
@@ -25,7 +25,7 @@ function robo(st, inp) {
     if (h.x >= movel.x - 2 && m.x > movel.x + 3) inp.x = 0;
     return;
   }
-  const parede = F.solidos.some((s) => s.k === 'chao' && s.y < h.y - 1 && s.x > h.x && s.x - (h.x + MEIA) <= 10);
+  const parede = F.solidos.some((s) => (s.k === 'chao' || s.k === 'tijolo') && s.y < h.y - 1 && s.x > h.x && s.x - (h.x + MEIA) <= 10);
   const vao = !firme(F, h.x + 3, h.y) && F.buracos.some((b) => h.x + 3 >= b.x && h.x < b.x + b.w);
   if (parede || vao) {
     inp.press = true;
@@ -160,6 +160,50 @@ test('a mesma semente gera a mesma fase e a mesma partida', () => {
     assert.deepEqual([a.t, a.h.x, a.h.y, a.pegas], [b.t, b.h.x, b.h.y, b.pegas]);
   }
   assert.notDeepEqual(gerarFase(1, 2), gerarFase(2, 2));
+});
+
+for (const tema of TEMAS_PLAT) {
+  test(`tema ${tema}: o robô termina 200 sementes em cada nível, com saltos dentro do limite`, () => {
+    let salinhas = 0;
+    for (const nivel of [1, 2, 3, 4]) for (let seed = 1; seed <= 200; seed++) {
+      const F = gerarFase(seed, nivel, tema), msg = `nível ${nivel}, semente ${seed}`;
+      for (const s of F.saltos) assert.ok(s.rise <= ALTURA * LIMITE && s.gap <= alcance(s.rise) * LIMITE, msg);
+      const st = jogar(F);
+      assert.ok(st.fim, `${msg}: parou em x=${Math.round(st.h.x)} de ${st.fase.w}`);
+      assert.equal(st.fase, F, `${msg}: terminou fora da fase`);
+      if (st.entrou) salinhas++;
+    }
+    assert.ok(salinhas > 400, `só ${salinhas} passaram pela salinha`);
+  });
+}
+
+test('o nível 4 é mais comprido, com as peças novas e sem salto mais difícil', () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    const F = gerarFase(seed, 4), msg = `semente ${seed}`;
+    assert.ok([1600, 1920].includes(F.w), msg);
+    assert.ok(F.moveis.some((m) => m.balanco) && F.trampolins.some((t) => t.alto), msg);
+    assert.ok(F.solidos.some((s) => s.k === 'tijolo') && F.cano && F.bandeira, msg);
+    for (const s of F.saltos) assert.ok(s.rise <= ALTURA * LIMITE && s.gap <= alcance(s.rise) * LIMITE, msg);
+    assert.ok(jogar(F).fim, msg);
+  }
+});
+
+test('o cano leva à salinha de moedas, e o outro cano traz de volta', () => {
+  for (const nivel of [1, 2, 3, 4]) for (let seed = 1; seed <= 100; seed++) {
+    const F = gerarFase(seed, nivel), msg = `nível ${nivel}, semente ${seed}`;
+    const st = criarJogo(F), inp = { x: 1, jump: false, press: false }, ev = [];
+    F.caracois.length = 0;
+    Object.assign(st.h, { x: F.cano.x - 10, y: F.cano.y, chao: F.solidos.find((s) => s.k === 'chao' && F.cano.x >= s.x && F.cano.x <= s.x + s.w) });
+    for (let i = 0; i < 60 && st.fase === F; i++) ev.push(...passo(st, inp));
+    assert.equal(st.fase, F.sala, `${msg}: não entrou`);
+    for (let i = 0; i < 600 && st.fase !== F; i++) ev.push(...passo(st, inp));
+    assert.equal(st.fase, F, `${msg}: não voltou`);
+    assert.ok(ev.includes('entra') && ev.includes('volta') && !st.fim, msg);
+    assert.ok(F.sala.moedas.some((m) => m.got), msg);
+    assert.ok(st.h.chao && st.h.x > F.cano.x + 8, msg);
+    for (let i = 0; i < 30; i++) ev.push(...passo(st, inp));
+    assert.equal(st.fase, F, `${msg}: entrou de novo`);
+  }
 });
 
 test('o nível sobe com até 1 queda e desce depois de 4', () => {
