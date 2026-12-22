@@ -1,0 +1,33 @@
+/* ------------------------------------------------------------------- som */
+export const S={sound:true,hints:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem('pique-esconde')||'{}'))}catch{/* recurso opcional indisponível */}
+export function saveS(){try{localStorage.setItem('pique-esconde',JSON.stringify(S))}catch{/* recurso opcional indisponível */}}
+export let AC=null;
+export function wake(){
+  if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch{AC=null}}
+  if(AC&&AC.state==='suspended'){try{const p=AC.resume();if(p&&p.catch)p.catch(()=>{})}catch{/* recurso opcional indisponível */}}
+}
+export function tone(f,d,type='square',v=.07,when=0,slide=0){
+  if(!AC||!S.sound)return;
+  try{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+when;
+    o.type=type;o.frequency.setValueAtTime(f,t);
+    if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f*slide),t+d);
+    g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.03)}catch{/* recurso opcional indisponível */}
+}
+export const sfx={
+  sel(){tone(660,.07);tone(880,.1,'square',.07,.07)},
+  step(){tone(140,.03,'triangle',.05)},
+  hide(){tone(620,.28,'square',.07,0,.35)},
+  shake(){for(let i=0;i<5;i++)tone(i%2?300:370,.05,'square',.05,i*.08)},
+  empty(){tone(310,.12,'triangle',.13);tone(210,.22,'triangle',.13,.12,.6)},
+  found(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.15,'square',.08,i*.11))},
+  count(n){tone(300+n*38,.12,'square',.07)},
+  go(){tone(660,.1);tone(990,.32,'square',.08,.1)},
+  hint(){[1200,1500,1200,1500].forEach((f,i)=>tone(f,.06,'square',.05,i*.09))}
+};
+export const NUM=['um','dois','três','quatro','cinco','seis','sete','oito','nove','dez'];
+export function speak(t){
+  if(!S.sound)return;
+  try{const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=1.05;u.pitch=1.3;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{/* recurso opcional indisponível */}
+}

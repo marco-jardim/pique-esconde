@@ -51,7 +51,7 @@ Dois biomas novos: vale dos dinossauros e cidade.
 ## Entregas
 
 - [x] Protótipo publicado, CI e Pages
-- [ ] Código em módulos
+- [x] Código em módulos
 - [ ] Mundo com câmera e casas
 - [ ] Biomas, móveis e surpresas
 - [ ] Timer, pistas, contagem e álbum
