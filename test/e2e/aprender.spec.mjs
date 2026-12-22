@@ -25,6 +25,7 @@ test('o tempo curto se esgota e termina em comemoração', async ({ page }) => {
   await page.locator('#oTime').click();
   await page.locator('#oTime').click();
   await expect(page.locator('#oTime')).toHaveAttribute('aria-label', 'TEMPO: CURTO');
+  await page.locator('#oMiss').click();   // aqui só o timer interessa
   await seek(page);
   expect(await page.evaluate(() => window.PE.G.timer.total)).toBe(90);
   await page.evaluate(() => { window.PE.G.turbo = 30; });
