@@ -15,6 +15,7 @@ import {desenharRobo,roboList,roboTopo} from './robo-cena.js';
 import {desenharCorpo,gracaList,gracaLights} from './graca-cena.js';
 import {desenharDisfarce,disfarceList,disfarceLights,disfarceTopo,disfarceTela} from './disfarce-cena.js';
 import {desenharAmigo,quemEsta,turmaTopo,turmaTela} from './turma-cena.js';
+import {drawChefao} from './chefao-cena.js';
 
 const SHADOW='rgba(25,30,60,.24)';
 let NIGHT=null;
@@ -115,6 +116,7 @@ function ajudaArrow(cx,cy){
 export function draw(){
   if(!G.world)return;
   if(G.plat&&drawPlat())return;
+  if(G.chefao){drawChefao();return}
   const A=G.world.areas[G.view],{W,H}=VIEW,cx=Math.round(G.cam.x),cy=Math.round(G.cam.y),out=A.kind==='fora';
   const seen=(x0,x1,y0,y1)=>x1>=cx&&x0<=cx+W&&y1>=cy&&y0<=cy+H;
   if(A.w<W||A.h<H){X.fillStyle='#2b1b2e';X.fillRect(0,0,W,H)}

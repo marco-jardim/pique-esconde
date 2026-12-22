@@ -8,8 +8,10 @@ import {surprise,SURPRISES} from './sprites/surprises.js';
 import {IDS,anchorX} from './surprises.js';
 import {jingle} from './jingles.js';
 import {cartao,folha,ponto} from './tiles.js';
+import {figurinha as figurinhaChefao} from './sprites/chefao.js';
+import {CHEFAO} from './falas.js';
 
-export const FIGS=[...IDS,...ATIVAS],POR_PAGINA=6;
+export const FIGS=[...IDS,...ATIVAS,'chefao'],POR_PAGINA=6;
 export const achadas=()=>Array.isArray(S.album)?S.album.filter(id=>FIGS.includes(id)):[];
 export function guardar(id){const a=achadas();if(a.includes(id)||!FIGS.includes(id))return false;S.album=[...a,id];saveS();return true}
 
@@ -37,7 +39,13 @@ const MFIG={
 // as missões novas usam os desenhos próprios
 const NOVAS={labirinto:()=>[folha()],letra:()=>[cartao('A'),cartao('A','#ffd23f')],nome:()=>[cartao('N'),cartao('N','#ffd23f')],
   quantos:()=>[cartao(3),cartao(3,'#ffd23f')],pedras:()=>[cartao(1,'#c3c9d4'),cartao(2,'#c3c9d4')],traco:()=>[ponto('#ffd23f'),ponto('#fff6e2')]};
-let SOMBRA=null;
+let SOMBRA=null,REI=null;
+// o lagartão de coroa, com um quadro que dá um pulinho
+function rei(){
+  if(!REI){const c=figurinhaChefao().canvas(),p=mkCanvas(c.width,c.height+3),q=mkCanvas(c.width,c.height+3);
+    p.getContext('2d').drawImage(c,0,3);q.getContext('2d').drawImage(c,0,0);REI=[solto(p),solto(q)]}
+  return REI;
+}
 // a sombra é o lagartão pintado de uma cor só
 function sombra(){
   if(!SOMBRA)SOMBRA=surprise('lagartao').frames.acenando.map(f=>{
@@ -51,6 +59,7 @@ function quadros(id){
     const f=surprise(id).frames,q=([e,i])=>({c:f[e][i].c,w:f[e][i].w,h:f[e][i].h,dx:anchorX(id,e,i)});
     return{capa:q(CAPA[id]),anim:ANIM[id].map(q)};
   }
+  if(id==='chefao'){const l=rei();return{capa:l[0],anim:[l[0],l[1],l[0],l[1],l[0],l[1]]}}
   if(id==='sombra'){const l=sombra().map(solto);return{capa:l[0],anim:[l[0],l[1],l[0],l[1]]}}
   if(NOVAS[id]){const l=NOVAS[id]().map(solto);return{capa:l[0],anim:l.concat(l)}}
   const[s,capa,...resto]=MFIG[id],q=([e,i])=>solto(miss(s).frames[e][i]);
@@ -71,14 +80,14 @@ function quadro(img,id,b){
 }
 
 let anim=null,pagina=0;
-const nome=id=>SURPRISES[id]?SURPRISES[id].nome:NOMES[id];
+const nome=id=>SURPRISES[id]?SURPRISES[id].nome:id==='chefao'?'LAGARTÃO REI':NOMES[id];
 function tocar(id,img){
   wake();
   if(!achadas().includes(id)){sfx.shake();return}
   if(anim)quadro(anim.img,anim.id,quadros(anim.id).capa);
   anim={id,img,t:0,i:-1};
   if(SURPRISES[id]){jingle(id);speak(SURPRISES[id].fala,true)}
-  else{jingle('figurinha');speak(NOMES[id].toLowerCase(),true)}
+  else{jingle('figurinha');speak(id==='chefao'?CHEFAO.figurinha:NOMES[id].toLowerCase(),true)}
 }
 export function virar(d){const n=Math.ceil(FIGS.length/POR_PAGINA);renderAlbum((pagina+d+n)%n)}
 export function renderAlbum(p=pagina){

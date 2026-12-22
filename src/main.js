@@ -25,6 +25,8 @@ import {disparar,resumo} from './graca-cena.js';
 import {stepDisfarce,disfarcar,psiu} from './disfarce-cena.js';
 import {stepTurma,quemEsta,daVez,pularAbertura,apontar} from './turma-cena.js';
 import {stepModo} from './modos.js';
+import {stepChefao} from './chefao-cena.js';
+import {irAoChefao} from './rounds.js';
 
 /* ------------------------------------------------------------- atualizar */
 const wrap=(v,from,size)=>from+((v-from)%size+size)%size;
@@ -35,6 +37,7 @@ function update(dt){
   for(let i=G.tweens.length-1;i>=0;i--){const t=G.tweens[i];if(t.gen!==G.gen){G.tweens.splice(i,1);continue}
     t.t+=dt;const p=Math.min(1,t.t/t.d);t.fn(p);if(p>=1){G.tweens.splice(i,1);if(t.done)t.done()}}
   if(stepPlat(dt))return;                   // na fase de plataforma, o mapa, o timer e a contagem esperam
+  if(stepChefao(dt,PAD.x))return;           // o chefão tem cenário e câmera próprios
   stepModo(dt);
   stepTransition(dt);stepHop(dt);stepRobo(dt);
   stepSurprises(dt);stepAlbum(dt);
@@ -88,4 +91,5 @@ window.PE.alvo=()=>{const m=G.modo?.mis||G.mis.m;return m?alvo(m,G.seeker):null}
 window.PE.abrirPlataforma=abrirPlataforma;
 window.PE.graca=disparar;window.PE.gracas=resumo;                    // graça de um tipo e as que estão em cena
 window.PE.disfarcar=disfarcar;window.PE.psiu=psiu;
+window.PE.chefao=irAoChefao;
 window.PE.turma={quemEsta,daVez,pular:pularAbertura,apontar};

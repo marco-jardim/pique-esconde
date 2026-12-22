@@ -172,7 +172,7 @@ test('o álbum pagina e mantém as figurinhas antigas', async ({ page }) => {
   await expect(grid).toHaveAttribute('data-page', '1');
   await expect(grid.locator('.fig:not(.falta)')).toHaveCount(1);
   await page.locator('#bFwd').click();
-  await expect(grid.locator('.fig')).toHaveCount(5);
+  await expect(grid.locator('.fig')).toHaveCount(6);
   await page.locator('#bFwd').click();
   await expect(grid).toHaveAttribute('data-page', '0');
   await page.locator('#bPrev').click();
