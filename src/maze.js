@@ -4,8 +4,35 @@ import {mulberry} from './util.js';
 
 export const N=1,L=2,S_=4,O=8;
 export const DIRS=[{bit:N,dx:0,dy:-1,volta:S_},{bit:L,dx:1,dy:0,volta:O},{bit:S_,dx:0,dy:1,volta:N},{bit:O,dx:-1,dy:0,volta:L}];
-export const TAMANHOS_LAB=[[4,4],[5,5],[6,5]];
-export const tamanhoLab=nivel=>TAMANHOS_LAB[Math.min(3,Math.max(1,nivel|0))-1];
+export const TAMANHOS_LAB=[[4,4],[5,5],[6,5],[7,5],[8,6]];
+// em retrato o labirinto deita: menos colunas, para cada casa continuar grande
+export const tamanhoLab=(nivel,retrato)=>{
+  const[w,h]=TAMANHOS_LAB[Math.min(TAMANHOS_LAB.length,Math.max(1,nivel|0))-1];
+  return retrato===true&&w>h?[h,w]:[w,h];
+};
+export const OBJETIVOS=['fim','chave','frutas','escuro'];
+export const TEMAS_LAB=['formigueiro','castelo','gelo','jardim','caverna'];
+
+// onde ficam a porta, a chave e as frutinhas; a saída é sempre a última casa
+export function planejar(lab,seed,objetivo='fim',nivel=1){
+  const r=mulberry(seed^0x6f626a),fim=lab.w*lab.h-1,p={objetivo,porta:null,chave:null,frutas:[]};
+  const casas=Array.from({length:fim-1},(_,i)=>i+1);
+  for(let i=casas.length-1;i>0;i--){const j=r()*(i+1)|0;[casas[i],casas[j]]=[casas[j],casas[i]]}
+  if(objetivo==='chave'){
+    const rota=caminho(lab,0,fim);p.porta=rota[Math.max(2,Math.round((rota.length-1)*.7))];
+    // a chave fica antes da porta, no desvio mais comprido
+    let maior=-1;
+    for(const c of casas){
+      const l=caminho(lab,0,c);if(l.includes(p.porta))continue;
+      const desvio=l.filter(x=>!rota.includes(x)).length;
+      if(desvio>maior){maior=desvio;p.chave=c}
+    }
+  }else if(objetivo==='frutas'){
+    const n=Math.min(4,2+(Math.max(0,nivel-1)>>1)),beco=c=>DIRS.filter(d=>lab.abertas[c]&d.bit).length===1;
+    p.frutas=casas.sort((a,b)=>beco(b)-beco(a)).slice(0,n);                 // becos primeiro
+  }
+  return p;
+}
 
 export function vizinho(lab,c,d){
   const x=c%lab.w+d.dx,y=(c/lab.w|0)+d.dy;
