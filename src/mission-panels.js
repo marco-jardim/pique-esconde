@@ -6,7 +6,7 @@ import {setSel} from './rounds.js';
 import {SPR} from './sprites/chars.js';
 import {surprise} from './sprites/surprises.js';
 import {miss} from './sprites/missions.js';
-import {alvo,apertar} from './missions.js';
+import {alvo,apertar,metaLab} from './missions.js';
 import {MONTA_NOVOS,DEPOIS_NOVOS,falarToque,contarJunto,stepNovos,direcaoLab} from './learn-panels.js';
 import {FIXAS} from './falas.js';
 import {caminho} from './maze.js';
@@ -186,7 +186,7 @@ export function dicaPainel(){
   if(P.m.id==='robozinho'){P.m.pos=0;mostrar(true,2)}
   limparDica();
   const m=P.m;                                            // no labirinto, acendem os próximos três passos
-  const l=(m.id==='labirinto'?caminho(m.lab,m.pos,m.fim).slice(1,4):[alvo(m)]).map(String);
+  const l=(m.id==='labirinto'?caminho(m.lab,m.pos,metaLab(m)).slice(1,4):[alvo(m)]).map(String);
   for(const b of $('mBotoes').children)if(l.includes(b.dataset.k))b.classList.add('dica');
 }
 export const mostrando=()=>!!(P&&P.mostra);

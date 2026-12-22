@@ -8,6 +8,8 @@ import {SPR} from './sprites/chars.js';
 import {surprise} from './sprites/surprises.js';
 import {platSprites} from './sprites/platform.js';
 import {gerarFase,criarJogo,passo,proximoNivel,DT,CHAO,ALT_TELA} from './platform.js';
+import {MODOS} from './falas.js';
+import {borboleta,arcoIris,posArco,DUR_FIM,BALOES} from './plat-enfeites.js';
 
 const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const nivelSalvo=()=>clamp((S.plat&&S.plat.nivel)|0||1,1,3);
@@ -56,14 +58,15 @@ export function platPad(x,act,desceu,menu){
 }
 
 /* -------------------------------------------------------- abrir e fechar */
-/* opts: seed, char, nivel (padrão: o salvo) e onExit(terminou). */
-export function abrirPlataforma({seed,char=G.p[0],nivel=nivelSalvo(),onExit}){
-  const st=criarJogo(gerarFase(seed,nivel)),primeira=!(S.plat&&S.plat.demo);
+/* opts: seed, char, nivel (padrão: o salvo), tema (padrão: o bioma da fase) e onExit(terminou). */
+export function abrirPlataforma({seed,char=G.p[0],nivel=nivelSalvo(),tema=null,onExit}){
+  const st=criarJogo(gerarFase(seed,nivel,tema)),primeira=!(S.plat&&S.plat.demo);
   soltarTudo();hush();
   for(const id of['hud','clue','toast','say','bPulo','mSair','bOuvir'])$(id).hidden=true;
   $('plat').hidden=false;$('pDemo').hidden=!primeira;
+  $('pSair').hidden=!!G.modo;                              // nos modos do menu, quem sai é a casa
   G.plat={gen:G.gen,st,char,onExit,nivel,acc:0,t:0,sai:0,anda:0,demo:primeira?0:null,parts:[],
-    camX:null,bioma:G.lvl.biome,noite:!!G.lvl.night};
+    camX:null,bioma:tema||G.lvl.biome,noite:!tema&&!!G.lvl.night,fase:st.fase,bx:null,by:0,estourados:0};
   if(primeira){$('pMao').src=platSprites().mao.toDataURL();speak('Aperte aqui para pular!',true)}
 }
 function fimDemo(){
@@ -91,7 +94,10 @@ const SOM={
   empurra:()=>tone(233,.14,'triangle',.1),
   caiu:()=>sfx.hide(),
   ponte:()=>jingle('figurinha'),
-  fim:()=>sfx.found()
+  fim:()=>{sfx.found();speak(MODOS.arco,true)},
+  entra:()=>{sfx.hide();speak(MODOS.salinha,true)},
+  volta:()=>sfx.hide(),
+  bandeira:()=>{tone(523,.1,'triangle',.12);tone(784,.18,'triangle',.12,.1);speak(MODOS.bandeira,true)}
 };
 function efeito(P,e){
   SOM[e]();
@@ -117,7 +123,12 @@ export function stepPlat(dt){
     P.anda=inp.x&&!P.st.bolha?P.anda+DT:0;
   }
   for(let i=P.parts.length-1;i>=0;i--){const p=P.parts[i];p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;if(p.t<=0)P.parts.splice(i,1)}
-  if(P.st.fim){P.sai+=dt;if(P.sai>1.6)fechar(true)}
+  if(P.fase!==P.st.fase){P.fase=P.st.fase;P.camX=P.bx=null;P.parts.length=0}   // passou pelo cano
+  if(P.st.fim){
+    P.sai+=dt;
+    while(P.estourados<BALOES.length&&posArco(P.sai)>=BALOES[P.estourados].p){P.estourados++;tone(700+P.estourados*180,.08,'square',.08,0,.5)}
+    if(P.sai>DUR_FIM)fechar(true);
+  }
   return true;
 }
 // a mãozinha alterna entre a seta e o botão de pulo
@@ -137,7 +148,11 @@ const TEMA={
   deserto:{ceu:['#f6b26a','#ffc88a','#ffd9a0'],longe:'#d97a4a',perto:'#3f8a4a',terra:'#c4924a',escuro:'#a87a38',topo:'#efc67d',claro:'#f6d596',forma:'cacto'},
   dinos:{ceu:['#8fd0ff','#bfe3ff','#ffe2b8'],longe:'#6aa88a',perto:'#2a7d3b',terra:'#9a6e3c',escuro:'#7d5a30',topo:'#7fb24a',claro:'#a4d466',forma:'palmeira'},
   cidade:{ceu:['#8fd0ff','#bfe3ff','#eaf1fb'],longe:'#b8c4d6',perto:'#7f8fa8',terra:'#8a8578',escuro:'#6e6a60',topo:'#cdc8bd',claro:'#eaf1fb',forma:'predio'},
-  jardim:{ceu:['#8fd0ff','#bfe3ff','#eaf6e0'],longe:'#a4d466',perto:'#3fa34a',terra:'#a87a4a',escuro:'#8a5a34',topo:'#7fb24a',claro:'#c8f08a',forma:'arvore'}
+  jardim:{ceu:['#8fd0ff','#bfe3ff','#eaf6e0'],longe:'#a4d466',perto:'#3fa34a',terra:'#a87a4a',escuro:'#8a5a34',topo:'#7fb24a',claro:'#c8f08a',forma:'arvore'},
+  cristais:{ceu:['#241a3a','#2f2250','#3d2c66'],longe:'#4a3a70',perto:'#2b2048',terra:'#6a5a80',escuro:'#4f4066',topo:'#9a8ac0',claro:'#c8b8f0',forma:'cristal'},
+  nuvens:{ceu:['#6ab8f0','#9ad4ff','#d6f0ff'],longe:'#eaf6ff',perto:'#ffffff',terra:'#d6e4f8',escuro:'#b8cbe8',topo:'#ffffff',claro:'#fff6e2',forma:'nuvem'},
+  noite:{ceu:['#101838','#1c2858','#2c3c74'],longe:'#27406a',perto:'#173a3a',terra:'#4a4266',escuro:'#373050',topo:'#3f7a5a',claro:'#6aa884',forma:'pinheiro'},
+  doce:{ceu:['#ffc8dc','#ffdcea','#fff0f4'],longe:'#f7a8c8',perto:'#d65a80',terra:'#a86a3d',escuro:'#8a5030',topo:'#ff9ac0',claro:'#fff6e2',forma:'doce'}
 };
 const FUNDOS={};
 // duas camadas por bioma, pintadas uma vez só e repetidas de lado
@@ -158,6 +173,9 @@ function fundos(bioma){
         else if(T.forma==='pinheiro')for(let i=0;i<h;i++){const w=1+(i%14)*.6+i*.15|0;px(x,T.perto,b-w,y+i,w*2,1)}
         else if(T.forma==='cacto'){px(x,T.perto,b-3,y,7,h);px(x,T.perto,b-11,y+10,4,12);px(x,T.perto,b-11,y+19,9,4);px(x,T.perto,b+8,y+5,4,14);px(x,T.perto,b+3,y+16,9,4)}
         else if(T.forma==='palmeira'){px(x,T.perto,b-1,y,4,h);for(const s of[-1,1])for(let i=0;i<15;i++){px(x,T.perto,b+s*i,y-Math.sin(i/14*Math.PI)*7+i*i/30,3,3)}}
+        else if(T.forma==='cristal'){for(const[dx,k]of[[-8,.6],[0,1],[9,.75]]){const alt=h*k|0;for(let i=0;i<alt;i++){const l=Math.min(4,1+i/3|0);px(x,T.perto,b+dx-l,H-alt+i,l*2,1)}px(x,'#5ff0ff',b+dx-1,H-alt+3,1,5)}}
+        else if(T.forma==='nuvem'){fe(x,b,y+14,15,10,T.perto);fe(x,b-12,y+19,10,7,T.perto);fe(x,b+13,y+18,11,8,T.perto)}
+        else if(T.forma==='doce'){px(x,'#fff6e2',b-1,y,3,h);fe(x,b,y,11,11,T.perto);fe(x,b,y,7,7,'#fff6e2');fe(x,b,y,3,3,T.perto)}
         else{px(x,T.perto,b-12,y-8,26,h+8);for(let wy=y-3;wy<H-10;wy+=9)for(let wx=b-8;wx<b+10;wx+=8)px(x,'#ffd23f',wx,wy,3,4)}
       });
     }
@@ -186,9 +204,9 @@ function bicho(P){
   let y=Math.round(h.y),img=s.f[0];
   if(anda)img=s.f[[0,1,0,2][k]];else if(!calmo()&&G.time%3.2<.13)img=s.blink;
   const x=Math.round(h.x-8);
-  if(st.fim){                                                   // some dentro do cano
-    const desce=Math.min(1,P.sai/.8)*24;y=Math.round(st.fase.meta.y-40+desce);
-    const alt=Math.max(0,st.fase.meta.y-37-(y-20));if(alt)X.drawImage(img,0,0,16,Math.min(20,alt),st.fase.meta.x-8,y-20,16,Math.min(20,alt));
+  if(st.fim){                                                   // escorrega pelo arco-íris
+    const[ax,ay]=arcoIris(st.fase.meta,posArco(P.sai));
+    X.drawImage(img,Math.round(ax-8),Math.round(ay-20));
     return;
   }
   if(h.chao)fe(X,h.x,h.chao.y,6,1,'rgba(25,30,60,.24)');
@@ -198,6 +216,25 @@ function bicho(P){
 function cano(x,y){
   const f=surprise('cano').frames.parado[0];
   fe(X,x,y,18,2,'rgba(25,30,60,.24)');X.drawImage(f.c,Math.round(x-f.w/2),Math.round(y-f.h+1));
+}
+// a borboleta voa um pouco à frente, mostrando a próxima moeda ou o cano do fim
+function guia(P){
+  const F=P.st.fase,h=P.st.h;
+  const m=F.moedas.find(m=>!m.got&&m.x>h.x+12&&m.x<h.x+110),ax=m?m.x:Math.min(h.x+44,F.meta.x),ay=m?m.y-14:h.y-34;
+  if(P.bx===null||calmo()){P.bx=ax;P.by=ay}else{P.bx+=(ax-P.bx)*.05;P.by+=(ay-P.by)*.05}
+  borboleta(X,P.bx,P.by+(calmo()?0:Math.sin(G.time*6)*3),quadro(2,8));
+}
+function arcoFinal(P){
+  const meta=P.st.fase.meta;
+  for(let i=0;i<=48;i++){
+    const[x,y]=arcoIris(meta,i/48);
+    ['#ff5a5a','#f2a03d','#ffd23f','#9be07a','#5ff0ff','#b98cf0'].forEach((c,j)=>px(X,c,x-2,y+j*2,4,2));
+  }
+  BALOES.forEach((b,i)=>{
+    const[x,y]=arcoIris(meta,b.p),by=y-18;
+    if(i>=P.estourados){fe(X,x,by,6,7,b.cor);px(X,'#ffffff',x-3,by-4,2,2);px(X,OL,x,by+7,1,6)}
+    else for(const[dx,dy]of[[-9,0],[9,0],[0,-9],[-6,-6],[6,6]])px(X,b.cor,x+dx,by+dy,2,2);
+  });
 }
 export function drawPlat(){
   const P=G.plat;if(!P||P.gen!==G.gen)return false;
@@ -212,6 +249,8 @@ export function drawPlat(){
   repetir(f.longe,cx*.2,yf-14);repetir(f.perto,cx*.45,yf);
   px(X,T.perto,0,yf+ALT_FUNDO,W,H);
   if(P.noite){X.fillStyle='rgba(12,16,56,.45)';X.fillRect(0,0,W,H);for(let i=0;i<30;i++)px(X,'#fff7a0',(i*67)%W,(i*29)%(oy+80),1,1)}
+  if(P.bioma==='noite')for(let i=0;i<14;i++){const t=calmo()?0:G.time;           // vaga-lumes
+    px(X,'#fff27a',(i*83+Math.sin(t*.7+i)*12+W)%W,oy+60+(i*37)%90+Math.cos(t*.9+i)*8,2,2)}
   X.save();X.translate(-cx,oy);
   const x0=cx-4,x1=cx+W+4,ve=(x,w=0)=>x+w>=x0-24&&x<=x1+24;
   for(const b of F.buracos)if(ve(b.x,b.w)){px(X,'#2b1b2e',b.x,b.y+10,b.w,base-b.y-10);px(X,'#2f5f9a',b.x,b.y+b.fundo,b.w,base-b.y-b.fundo);
@@ -221,11 +260,21 @@ export function drawPlat(){
     if(!ve(s.x,s.w))continue;
     if(s.k==='chao')chao(s,T,x0,x1,base);
     else if(s.k==='bloco')X.drawImage(s.usado?M.usado:M.bloco,s.x,s.y);
+    else if(s.k==='tijolo'){bloco(s.x,s.y,s.w,s.h,T.escuro);px(X,T.claro,s.x,s.y,s.w,2);for(let q=s.y+8;q<s.y+s.h;q+=8)px(X,OL,s.x,q,s.w,1)}
     else if(s.k==='plat'){bloco(s.x,s.y,s.w,s.h,'#c9a066');px(X,T.topo,s.x,s.y,s.w,2);for(let p=s.x+11;p<s.x+s.w;p+=12)px(X,'#8a5a34',p,s.y+2,1,4)}
     else{bloco(s.x,s.y,s.w,4,'#ecd09a');for(let p=s.x+3;p<s.x+s.w;p+=6)px(X,'#8a5a34',p,s.y,1,4)}
   }
+  if(F.cano&&ve(F.cano.x,20)){const{x,y}=F.cano;                     // cano deitado: é só andar para dentro
+    bloco(x-6,y-16,18,16,'#3fa34a');px(X,'#9be07a',x-6,y-13,18,3);bloco(x-10,y-19,5,19,'#3fa34a');
+    if(!st.entrou){const b=calmo()?0:Math.sin(G.time*5)*2;px(X,OL,x-4,y-31+b,9,4);px(X,'#ffd23f',x-3,y-30+b,7,2);px(X,'#ffd23f',x-1,y-27+b,3,3)}}
+  if(F.bandeira&&ve(F.bandeira.x,16)){const{x,y}=F.bandeira,sobe=st.bandeira?26:12;
+    px(X,OL,x-1,y-27,3,27);px(X,'#fff6e2',x,y-26,1,26);bloco(x+2,y-sobe,11,7,st.bandeira?'#ffd23f':'#e8483f')}
+  for(const m of F.moveis)if(m.balanco&&ve(m.x,m.w))for(const d of[4,m.w-5])px(X,'#8a5a34',Math.round(m.x)+d,m.y-90,1,90);
   for(const m of F.moveis)if(!m.off&&ve(m.x,m.w)){const x=Math.round(m.x);bloco(x,m.y,m.w,m.h,'#a86a3d');px(X,'#e8c9a0',x,m.y,m.w,2);for(const d of[6,m.w-9])px(X,'#ffd23f',x+d,m.y+3,3,2)}
-  for(const t of F.trampolins)if(ve(t.x))X.drawImage(t.t>0?M.amassado:M.cogumelo,Math.round(t.x-M.cogumelo.width/2),t.y-M.cogumelo.height+1);
+  for(const t of F.trampolins)if(ve(t.x)){
+    X.drawImage(t.t>0?M.amassado:M.cogumelo,Math.round(t.x-M.cogumelo.width/2),t.y-M.cogumelo.height+1);
+    if(t.alto)for(const d of[-9,9])px(X,'#ffd23f',t.x+d-1,t.y-18-quadro(3,5),3,3);   // o cogumelo alto brilha
+  }
   for(const c of F.caracois){
     if(!ve(c.x))continue;
     const img=c.casca>0?M.casca:M.caracol[quadro(2,2)];
@@ -233,16 +282,19 @@ export function drawPlat(){
     X.drawImage(img,-Math.round(img.width/2),0);X.restore();
   }
   for(const m of F.moedas)if(!m.got&&ve(m.x)){const img=M.moeda[quadro(4,6)];X.drawImage(img,Math.round(m.x-img.width/2),Math.round(m.y-img.height/2))}
-  if(st.fim){bicho(P);cano(F.meta.x,F.meta.y)}else{cano(F.meta.x,F.meta.y);bicho(P)}
+  cano(F.meta.x,F.meta.y);
+  if(st.fim)arcoFinal(P);
+  bicho(P);
+  if(!st.fim)guia(P);
   for(const p of P.parts){
     if(p.moeda)X.drawImage(M.moeda[quadro(4,12)],Math.round(p.x-5),Math.round(p.y-5));
     else px(X,p.c,p.x,p.y,2,2);
   }
   X.restore();
   // moedas guardadas: uma bolinha para cada, sem número
-  const n=F.moedas.length,larg=n*9+3,sx=Math.round((W-larg)/2);
+  const n=F.moedas.length,larg=n*9+3,sx=Math.round((W-larg)/2),pegas=F.moedas.filter(m=>m.got).length;
   px(X,OL,sx,5,larg,11);
-  F.moedas.forEach((m,i)=>{const cheio=i<st.pegas;fe(X,sx+6+i*9,10,3,3,cheio?'#ffd23f':'#5b4a66');if(cheio)px(X,'#fff6e2',sx+5+i*9,9,1,2)});
+  F.moedas.forEach((m,i)=>{const cheio=i<pegas;fe(X,sx+6+i*9,10,3,3,cheio?'#ffd23f':'#5b4a66');if(cheio)px(X,'#fff6e2',sx+5+i*9,9,1,2)});
   if(P.t<.4&&!calmo()){X.fillStyle=OL;X.beginPath();X.rect(0,0,W,H);X.arc(h.x-cx,h.y+oy-10,P.t/.4*Math.hypot(W,H),0,Math.PI*2,true);X.fill('evenodd')}
   return true;
 }

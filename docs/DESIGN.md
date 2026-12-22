@@ -57,17 +57,14 @@ Quando a busca demora ou acumula palpites errados, um besouro de capa desce do c
 | Formigas perdidas | Junta as formigas em fila e leva ao formigueiro | Contar |
 | Besouros e flores | Leva cada besouro à flor da mesma cor | Cores |
 | Corrida do tatu-bola | Corre bem rápido por uma trilha de argolas | Coordenação |
-| Luzes do robozinho | Repete uma sequência curta de luzes e sons | Memória |
 | Rodas do caminhão | Coloca as rodas da menor para a maior | Tamanho e ordem |
 | Sombra do lagartão | Descobre de quem é a sombra | Formas |
 | Pegadas do filhote | Segue as pegadas até o ninho | Observação |
 | Cristais do herói | Acende os cristais espalhados | Explorar o mapa |
 | Labirinto | Leva o bichinho até o fim do caminho | Planejar |
 | Letra do bicho | Acha a primeira letra do nome do bichinho | Letras |
-| Letras do nome | Junta em ordem as letras do próprio nome | Letras e ordem |
 | Quantos são? | Conta e toca no número | Quantidade |
 | Pedras do lago | Pisa nas pedras em ordem | Sequência |
-| Traço | Segue os pontinhos com o dedo | Escrita |
 
 O jardim gigante é um bioma em que os bichinhos ficam do tamanho de insetos, entre flores, folhas e um regador enormes.
 
@@ -81,6 +78,9 @@ Quem procura e entra no cano verde passa por uma fase curta, vista de lado, ante
 - **Disfarces.** Contra o robô, quem se esconde pode virar um objeto do cenário, com olhinhos, e andar de fininho enquanto o robô não olha. Quando ele olha, é "estátua!".
 - **Jogo que se ajusta sozinho.** As primeiras partidas são pequenas e simples. As novidades aparecem uma de cada vez, conforme a criança domina.
 - **Chefão bonzinho.** A cada cinco fases, um lagartão gigante brinca de se esconder com o rabo de fora.
+
+- **Cadê todo mundo?** A turma dança, corre e some na poeira, sem revelar os esconderijos. A criança procura de 3 a 6 bichinhos, e quem é achado entra na fila.
+- **Labirintos e plataforma no menu.** São os favoritos de quem inspirou o jogo. As missões de juntar letras, seguir pontinhos e repetir luzes saíram de circulação porque ele não gostou; o código continua no repositório.
 
 ## Entregas
 - [x] Protótipo publicado, CI e Pages
@@ -99,5 +99,7 @@ Quem procura e entra no cano verde passa por uma fase curta, vista de lado, ante
 - [x] Jogo instalável, que abre sem internet
 - [x] Esconderijos vivos
 - [x] Disfarces
+- [x] Modo Cadê todo mundo?
+- [x] Modos de labirinto e de plataforma
 - [ ] Jogo que se ajusta sozinho
 - [ ] Chefão bonzinho

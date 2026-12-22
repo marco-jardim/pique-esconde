@@ -1,5 +1,6 @@
 /* Desenho do timer (lagarta e borboleta), das frutas e do contador. */
-import {OL} from './util.js';
+import {$,OL,mkCanvas} from './util.js';
+import {SPR} from './sprites/chars.js';
 import {fe,px} from './biomes.js';
 import {MISC} from './sprites/misc.js';
 import {FRUIT} from './sprites/fruits.js';
@@ -31,12 +32,29 @@ function drawCounter(y){
   px(X,OL,x,y,w,15);
   for(let i=0;i<F.items.length;i++)X.drawImage(i<F.n?f.img:f.sil,x+3+i*step,y+2);
 }
+// "Cadê todo mundo?": a silhueta de quem falta; ao ser achado, ela se acende com um pulinho
+const SOMBRA=new Map();                  // um desenho por bichinho, feito uma vez só
+function silhueta(c){
+  let s=SOMBRA.get(c);
+  if(!s){s=mkCanvas(16,20);const x=s.getContext('2d');x.drawImage(SPR[c].f[0],0,0);x.globalCompositeOperation='source-in';x.fillStyle='#7d8aa0';x.fillRect(0,0,16,20);SOMBRA.set(c,s)}
+  return s;
+}
+function drawTurma(y){
+  const l=G.turma.lista,w=l.length*19+3,x=Math.round((VIEW.W-w)/2);
+  px(X,OL,x,y,w,23);
+  l.forEach((e,i)=>{
+    const aceso=e.achado||e.apareceu,p=Math.min(1,(G.time-e.quando)/.6),z=aceso&&p<1&&!calmo()?Math.round(Math.sin(p*Math.PI)*6):0;
+    if(aceso)px(X,'#ffd23f',x+2+i*19,y+1,18,21);
+    X.drawImage(aceso?SPR[e.char].f[0]:silhueta(e.char),x+3+i*19,y+2-z);
+  });
+}
 // camada de tela; G.hudH avisa aos balões e à seta até onde o alto está ocupado
 export function drawHud(){
-  const on=G.state==='seeking'||G.state==='found',t=on&&G.timer,f=on&&G.fruits;
+  const on=(G.state==='seeking'||G.state==='found')&&$('result').hidden,t=on&&G.timer,f=on&&G.fruits;
   let h=t?36:0;
   if(t)drawTimer();
   if(f){const y=t?38:23;drawCounter(y);h=y+15}
+  if(on&&G.turma){const y=Math.max(h||23,Math.ceil(64/VIEW.U)+5);drawTurma(y);h=y+23}   // abaixo do banner, que tem 64 px
   G.hudH=h;stage.classList.toggle('comHud',!!h);
 }
 export function drawFruit(f){

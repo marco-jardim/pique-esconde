@@ -40,13 +40,15 @@ export function showClue(){
   if(repetir())return;
   const c=G.clue;if(!c||G.state!=='seeking')return;
   const el=$('clue');el.dataset.kind=c.kind;el.dataset.icon=c.icon||'';el.dataset.cor=c.cor||'';
-  $('clueWho').src=SPR[G.hider.char].url;$('clueIc').src=c.cor?mancha(c.hex):ICONS[c.icon];$('clueTxt').textContent=c.fala;
+  $('clueWho').src=SPR[c.quem||G.hider.char].url;$('clueIc').src=c.cor?mancha(c.hex):ICONS[c.icon];$('clueTxt').textContent=c.fala;
   el.hidden=false;G.clueT=4;sfx.hint();speak(c.fala,true);
 }
 export function giveHint(){
   const kind=kindAt(G.clueN++),s=G.spots[G.hid];
+  if(G.turma)G.turma.ajudas++;
   if(kind==='espiar'){hideClue();s.hint=1.4;G.arrowT=3;sfx.hint();return}
-  G.clue=makeClue(kind,G.world,s,TRAITS);showClue();
+  G.clue=makeClue(kind,G.world,s,TRAITS);if(G.turma)G.clue.quem=G.hider.char;   // a pista é sobre este, mesmo que a vez mude
+  showClue();
 }
 
 /* ----------------------------------------------------------- a cada quadro */

@@ -4,36 +4,27 @@ import {$} from './util.js';
 import {speak} from './audio.js';
 import {G} from './state.js';
 import {SPR,ANIMALS} from './sprites/chars.js';
-import {miss} from './sprites/missions.js';
 import {alvo,numero} from './missions.js';
 import {DIRS,visivel,vizinho} from './maze.js';
 import {nomeDaLetra,pergunta,NOME_BICHO} from './letras.js';
-import {FIXAS} from './falas.js';
-import {folha,urlTile} from './tiles.js';
+import {FIXAS,MODOS} from './falas.js';
+import {urlTile} from './tiles.js';
+import {vestirLab,pintarLab,somLab} from './lab-cena.js';
 
 const sel=el=>{for(const b of $('mBotoes').children)b.classList.remove('sel');if(el&&G.input!=='ptr')el.classList.add('sel')};
 const img=(c,cls)=>{const im=document.createElement('img');im.alt='';im.src=urlTile(c);if(cls)im.className=cls;return im};
-const CARGA=[['formiga',()=>folha()],['besouro',()=>miss('florAzul').frames.parada[0]],['dino',()=>miss('ninho').frames.vazio[0]]];
 let CTX=null;
 
-function pintarLab(){
-  const m=CTX.P.m,[bicho,meta]=CARGA[m.carga];
-  for(const b of $('mBotoes').children){
-    const k=+b.dataset.k;b.textContent='';
-    b.classList.toggle('rastro',m.rastro.includes(k));
-    if(k===m.pos)b.appendChild(img(SPR[bicho].f[0]));
-    else if(k===m.fim)b.appendChild(img(meta()));
-  }
-}
 export const MONTA_NOVOS={
   labirinto(ctx){
     CTX=ctx;const m=ctx.P.m,el=$('mBotoes');
-    el.className='lab';el.style.setProperty('--col',m.lab.w);
+    el.className='lab';vestirLab(el,m);
     m.lab.abertas.forEach((bits,k)=>{
       const b=ctx.botao(k,'Caminho '+(k+1),ctx.apertou);b.className='casa';
       for(const[i,d]of DIRS.entries())if(!(bits&d.bit))b.classList.add('p'+i);
     });
-    pintarLab();
+    pintarLab(el.children,m);
+    if(MODOS[m.objetivo])speak(MODOS[m.objetivo],true);
   },
   letra(ctx){
     CTX=ctx;const m=ctx.P.m,q=m.rodadas[m.rodada],e=$('mCena');e.textContent='';$('mBotoes').textContent='';
@@ -66,7 +57,10 @@ function proximoPonto(){
   for(const b of $('mBotoes').children){b.classList.toggle('pulsa',b.dataset.k===k);if(b.dataset.k===k)sel(b)}
 }
 export const DEPOIS_NOVOS={
-  labirinto(){pintarLab()},
+  labirinto(){
+    const m=CTX.P.m;pintarLab($('mBotoes').children,m);somLab(m);
+    if(m.temChave&&!m.avisou){m.avisou=true;speak(MODOS.achouChave,true)}
+  },
   letra(res){speak(FIXAS.isso,true);if(res==='rodada')MONTA_NOVOS.letra(CTX)},
   quantos(res){speak(FIXAS.isso,true);if(res==='rodada')MONTA_NOVOS.quantos(CTX)},
   pedras(res,k,b){b.disabled=true;b.classList.add('pisada');speak(numero(+k),true);
