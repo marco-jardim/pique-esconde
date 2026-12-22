@@ -3,7 +3,7 @@ import {$} from './util.js';
 import {S,saveS,wake,sfx} from './audio.js';
 import {C,G,VIEW,keys,KD,isCpu,toast} from './state.js';
 import {walkTo} from './actors.js';
-import {human,thingAt,nearThing,act,goPoint,toMenu,showPick,newRound,skipCount,activate,nav,setSel,optLabels} from './rounds.js';
+import {human,thingAt,nearThing,act,goPoint,toMenu,showPick,newRound,skipCount,activate,nav,setSel,optLabels,toAlbum} from './rounds.js';
 import {fit} from './render.js';
 import {nextTempo} from './timer.js';
 import {showClue} from './aprender.js';
@@ -62,6 +62,8 @@ click('oFruit',()=>{S.fruits=!S.fruits;saveS();optLabels()});
 $('banner').addEventListener('click',()=>{wake();showClue()});   // repete a pista
 click('bHome',toMenu);
 click('bMenu',toMenu);
+click('bAlbum',toAlbum);
+click('bBack',toMenu);
 click('bNext',()=>{G.turn++;newRound()});
 click('cvBtn',()=>{const f=G.coverFn;G.coverFn=null;if(f)f()});
 $('count').addEventListener('click',()=>{wake();skipCount()});

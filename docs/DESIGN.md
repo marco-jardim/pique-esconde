@@ -48,11 +48,30 @@ Dois biomas novos: vale dos dinossauros e cidade.
 - **Contar de verdade.** Na contagem, cada número acende bolinhas, para ligar o número à quantidade.
 - **Missão de contar.** Algumas fases têm de 2 a 5 frutas espalhadas. A voz conta junto a cada fruta. É opcional.
 
+## 5. Mini-missões do Professor Besouro
+
+Quando a busca demora ou acumula palpites errados, um besouro de capa desce do céu num facho de luz e propõe um desafio curto. É sempre opcional, nunca dá para errar de vez, e o prêmio é uma ajuda forte para achar quem se escondeu, mais uma figurinha.
+
+| Missão | O que a criança faz | O que treina |
+|---|---|---|
+| Formigas perdidas | Junta as formigas em fila e leva ao formigueiro | Contar |
+| Besouros e flores | Leva cada besouro à flor da mesma cor | Cores |
+| Corrida do tatu-bola | Corre bem rápido por uma trilha de argolas | Coordenação |
+| Luzes do robozinho | Repete uma sequência curta de luzes e sons | Memória |
+| Rodas do caminhão | Coloca as rodas da menor para a maior | Tamanho e ordem |
+| Sombra do lagartão | Descobre de quem é a sombra | Formas |
+| Pegadas do filhote | Segue as pegadas até o ninho | Observação |
+| Cristais do herói | Acende os cristais espalhados | Explorar o mapa |
+
+O jardim gigante é um bioma em que os bichinhos ficam do tamanho de insetos, entre flores, folhas e um regador enormes.
+
 ## Entregas
 
 - [x] Protótipo publicado, CI e Pages
 - [x] Código em módulos
 - [x] Mundo com câmera e casas
 - [x] Biomas e móveis
-- [ ] Surpresas e álbum
-- [ ] Timer, pistas e contagem
+- [x] Surpresas e álbum
+- [x] Timer, pistas, contagem e frutas
+- [ ] Narrador com mini-missões
+- [ ] Jardim gigante, com formiga e besouro jogáveis

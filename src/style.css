@@ -73,3 +73,24 @@ box-shadow:0 0 0 calc(var(--u)*1) var(--ink),0 calc(var(--u)*3) 0 0 var(--sun-d)
 #duo:empty{display:none}
 #duo img{width:calc(var(--u)*24);height:calc(var(--u)*30);animation:pulo .6s ease-in-out infinite alternate}
 @keyframes pulo{to{transform:translateY(calc(var(--u)*-4))}}
+/* álbum de figurinhas */
+.ico{display:flex;align-items:center;justify-content:center;padding:calc(var(--u)*2) calc(var(--u)*4)}
+.ico svg{display:block;width:calc(var(--u)*16);height:calc(var(--u)*12)}
+.ico.big{padding:calc(var(--u)*4) calc(var(--u)*16)}
+.ico.big svg{width:calc(var(--u)*24);height:calc(var(--u)*18)}
+#album{gap:calc(var(--u)*8);padding:calc(var(--u)*4)}
+#albGrid{display:grid;grid-template-columns:repeat(3,calc(var(--u)*72));gap:calc(var(--u)*6);padding:calc(var(--u)*4)}
+@media (orientation:portrait){#albGrid{grid-template-columns:repeat(2,calc(var(--u)*72))}}
+#albGrid.completo{box-shadow:0 0 0 calc(var(--u)*1) var(--ink),0 0 0 calc(var(--u)*3) var(--sun),0 0 0 calc(var(--u)*4) var(--sun-d)}
+.fig{pointer-events:auto;height:calc(var(--u)*60);padding:calc(var(--u)*3);background:var(--cream);box-shadow:0 0 0 calc(var(--u)*1) var(--ink)}
+.fig span{display:block;position:relative;width:100%;height:100%}
+.fig img{position:absolute;bottom:0;max-width:none}
+.fig.falta{background:#c9b48a}
+.fig.falta img{filter:brightness(0);opacity:.45}
+#albFest{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+#albFest i{position:absolute;top:-3%;width:calc(var(--u)*2);height:calc(var(--u)*2);animation:cai 3s linear infinite}
+@keyframes cai{to{top:103%;transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#albFest i{top:calc(var(--u)*2)}}
+#albIcon{position:absolute;right:calc(var(--u)*4);top:calc(var(--u)*26);width:calc(var(--u)*20);padding:calc(var(--u)*2);background:var(--cream);box-shadow:0 0 0 calc(var(--u)*1) var(--ink)}
+#albIcon svg{display:block;width:100%}
+#fig{position:absolute;transform:translate(-50%,-50%);filter:drop-shadow(0 0 calc(var(--u)*1) #fff) drop-shadow(0 0 calc(var(--u)*1) #fff)}

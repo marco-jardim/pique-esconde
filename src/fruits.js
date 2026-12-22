@@ -18,10 +18,11 @@ export const fruitBox=f=>({x0:f.x-7,x1:f.x+7,y0:f.y-12,y1:f.y+2});
 // área que o esconderijo ou a casa ocupa, com a folga do toque
 const solidZone=o=>{const f=footprint(o);return{x0:f.x0-5,x1:f.x1+5,y0:f.y0-5,y1:f.y1+9}};
 
-export function makeFruits(world,seed){
+// ocupados: outras zonas a evitar (surpresas)
+export function makeFruits(world,seed,ocupados=[]){
   const r=mulberry(seed^0x51f17),a=world.areas[0],s=world.start;
   const kinds=Object.keys(FRUTAS),kind=kinds[r()*kinds.length|0],n=2+(r()*4|0);
-  const busy=[...a.spots.map(solidZone),...a.houses.map(solidZone),...a.doors.map(doorZone),{x0:s.x-26,x1:s.x+26,y0:s.y-30,y1:s.y+22}];
+  const busy=[...ocupados,...a.spots.map(solidZone),...a.houses.map(solidZone),...a.doors.map(doorZone),{x0:s.x-26,x1:s.x+26,y0:s.y-30,y1:s.y+22}];
   const livres=[];
   for(let y=72;y<=a.h-10;y+=6)for(let x=16;x<=a.w-16;x+=6){const box=fruitBox({x,y});if(!busy.some(z=>overlap(box,z)))livres.push({x,y})}
   shuffle(livres,r);

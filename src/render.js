@@ -8,6 +8,7 @@ import {C,X,stage,G,VIEW,follow} from './state.js';
 import {pathTo} from './world.js';
 import {human} from './rounds.js';
 import {drawHud,drawFruit,drawFly} from './hud.js';
+import {surpriseList,surpriseLights} from './scenes.js';
 
 const SHADOW='rgba(25,30,60,.24)';
 let NIGHT=null;
@@ -73,6 +74,7 @@ function drawNight(cx,cy){
     fe(n,x,y,R,R*.8|0,'rgba(0,0,0,.3)');fe(n,x,y,R*.76|0,R*.6|0,'rgba(0,0,0,.45)');fe(n,x,y,R*.52|0,R*.4|0,'rgba(0,0,0,1)')};
   for(const a of G.actors)if(a.vis&&a.area===0)light(a.x,a.y-9-(a.z||0),a.cover?16:40);
   for(const s of G.world.areas[0].spots)if(s.hint>0)light(s.x,s.y-10,24);
+  surpriseLights(light);
   X.drawImage(NIGHT,0,0);
 }
 // dica quando o escondido está fora da tela ou em outra área (aponta para a porta que leva a ele)
@@ -97,6 +99,7 @@ export function draw(){
   const list=[];
   for(const s of A.spots)if(seen(s.x-s.w/2-20,s.x+s.w/2+20,s.y-s.h-30,s.y+6))list.push([s.y,drawSpot,s]);
   if(out)for(const h of A.houses)if(seen(h.x-h.w/2,h.x+h.w/2,h.y-h.h-16,h.y+6))list.push([h.y,drawHouse,h]);
+  surpriseList(list,A,seen);
   for(const a of G.actors)if(a.vis&&a.area===A.id&&seen(a.x-10,a.x+10,a.y-32,a.y+4))list.push([a.y,drawActor,a]);
   if(out&&G.fruits&&(G.state==='seeking'||G.state==='found'))for(const f of G.fruits.items)if(!f.got&&seen(f.x-8,f.x+8,f.y-14,f.y+3))list.push([f.y,drawFruit,f]);
   list.sort((p,q)=>p[0]-q[0]);

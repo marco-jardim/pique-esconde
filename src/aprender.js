@@ -57,5 +57,5 @@ export function stepAprender(dt){
   if(G.clueT>0){G.clueT-=dt;if(G.clueT<=0)hideClue()}
   if(G.state!=='seeking'||isCpu(G.seeker.char))return;
   takeFruits();
-  if(stepTimer(G.timer,dt,!G.busy&&!G.trans&&!document.hidden))timeUp();
+  if(stepTimer(G.timer,dt,!G.busy&&!G.trans&&!G.sur.cena&&!document.hidden))timeUp();
 }
