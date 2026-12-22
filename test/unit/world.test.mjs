@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeWorld, pathTo, camera, cpuPlan, bounds, inDoor, footprint, doorZone, overlap } from '../../src/world.js';
+import { makeWorld, pathTo, camera, bounds, inDoor, footprint, doorZone, overlap } from '../../src/world.js';
+import { roteiro } from '../../src/robo.js';
 import { T } from '../../src/sprites/spots.js';
 import { BIO } from '../../src/biomes.js';
 import { FURN } from '../../src/sprites/furniture.js';
@@ -89,18 +90,16 @@ test('a câmera nunca passa da borda e centraliza o que é menor que a tela', ()
   assert.deepEqual(cam, { x: -40, y: -5 });
 });
 
-test('o robô dá de 4 a 6 palpites e desiste em cerca de metade das partidas', () => {
-  const ids = Array.from({ length: 20 }, (_, i) => i);
-  const r = mulberry(99);
+test('o roteiro do robô não repete palpite e desiste na maioria das partidas', () => {
+  const w = world(20, 3);
   let gaveUp = 0;
-  for (let i = 0; i < 2000; i++) {
-    const { guesses, gives } = cpuPlan(ids, 7, r);
+  for (let seed = 0; seed < 2000; seed++) {
+    const { acha, batidas } = roteiro({ world: w, hid: 7, seed });
+    const guesses = batidas.filter((b) => b.tipo === 'checar').map((b) => b.id);
     assert.equal(new Set(guesses).size, guesses.length);
-    assert.ok(guesses.length <= 6);
-    if (gives) {
-      gaveUp++;
-      assert.ok(guesses.length >= 4 && !guesses.includes(7));
-    } else assert.equal(guesses.at(-1), 7);
+    assert.ok(guesses.length >= 4 && !guesses.includes(7));
+    assert.deepEqual(batidas.at(-1), { tipo: acha ? 'achar' : 'desistir', id: 7 });
+    if (!acha) gaveUp++;
   }
-  assert.ok(gaveUp > 850 && gaveUp < 1150, `desistiu ${gaveUp}`);
+  assert.ok(gaveUp > 1150 && gaveUp < 1450, `desistiu ${gaveUp}`);
 });
