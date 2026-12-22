@@ -259,9 +259,85 @@ export const T={
     b.ell(20,9,9,7,'#3fa34a').ell(10,13,6,4,'#3fa34a').ell(31,13,6,4,'#3fa34a').ell(17,6,4,2,'#6cc65a');
     for(const[x,y]of[[26,7],[8,14],[33,16],[18,14]])b.rect(x,y,2,2,'#fff6e2').set(x,y,'#ffd23f');
     box(b,2,19,38,10,'#9aa1b0');b.rect(3,20,36,2,'#c3c9d4').rect(3,26,36,2,'#7d8394');box(b,0,17,42,4,'#c3c9d4');
+    return b.fin()},
+
+  /* ---- jardim gigante */
+  florGigante(){const b=new Bmp(40,52);
+    b.rect(18,28,4,23,'#3fa34a').rect(21,28,1,23,'#2a7d3b');
+    b.ell(9,44,9,4,'#3fa34a').ell(7,43,5,2,'#6cc65a').ell(30,40,9,4,'#3fa34a').ell(28,39,5,2,'#6cc65a').ell(20,50,8,1,'#2a7d3b');
+    for(let i=0;i<7;i++){const a=(i/7-.25)*Math.PI*2,x=19.5+Math.cos(a)*11,y=17+Math.sin(a)*10;
+      blob(b,x,y,7,6,i>1&&i<6?'#e8809c':'#f7a8b8');b.ell(x-2,y-2,3,2,'#fbc4d0')}
+    blob(b,19.5,17,9,8,'#ffd23f');b.ell(17,14,4,3,'#fbe88a');
+    for(const[x,y]of[[21,17],[24,20],[18,22],[15,18],[22,13],[25,15]])b.rect(x,y,2,2,'#e8a02e');
+    return b.fin()},
+  folhaGigante(){const b=new Bmp(46,40),d='#2a7d3b',m='#3fa34a',l='#6cc65a';
+    for(let y=0;y<34;y++){const hw=Math.round(22*Math.pow(Math.sin(Math.PI*(y+2)/38),.8)),cx=23+Math.round((17-y)/6);
+      b.rect(cx-hw,y,hw,1,y%9===0&&y>3?l:m).rect(cx,y,hw,1,d);
+      b.rect(cx-hw+2,y,Math.max(0,hw/3|0),1,l)}
+    for(let y=3;y<39;y++)b.rect(23+Math.round((17-y)/6),y,2,1,'#9be07a');
+    for(const y of[9,17,25])for(let i=1;i<13;i++){const cx=23+Math.round((17-y)/6);b.over(cx-i,y-(i>>1),1,1,'#9be07a');b.over(cx+i+1,y-(i>>1),1,1,'#9be07a')}
+    blob(b,13,22,2,2,'#8fd0ff');b.rect(12,21,2,1,'#ffffff');
+    return b.fin()},
+  regador(){const b=new Bmp(50,34),m='#2f8fd8',l='#4aa3ff',d='#2a6fb0';
+    for(let t=0;t<=1;t+=.04){b.ell(30+t*13,26-t*17,2.5,2.5,d);b.ell(30+t*13,25-t*17,1.5,1.5,m)}
+    blob(b,44,8,4,5,l);for(const[x,y]of[[45,5],[46,8],[45,11],[43,7],[43,10]])b.set(x,y,OL);
+    b.ell(17,11,13,10,OL).ell(17,11,10,7,l).ell(17,12,8,6,null);
+    b.rect(3,13,30,20,m).rect(5,14,4,18,l).rect(26,13,7,20,d).rect(3,31,30,2,d).rect(3,18,30,2,d);
+    b.ell(17.5,13,15,3,d).ell(17.5,13,12,2,'#1c3048');
+    b.ell(16,25,4,4,'#fff6e2').ell(16,25,1,1,'#ffd23f');
+    return b.fin()},
+  vasoTombado(){const b=new Bmp(46,30),m='#d97a4a',l='#e8926a',d='#a84e2c';
+    for(let x=10;x<42;x++){const hh=14-Math.round((x-10)/8);b.rect(x,28-hh*2,1,hh*2,m).rect(x,29-hh*2,1,4,l).rect(x,22,1,6,d)}
+    b.ell(41,18,3,9,m);
+    b.ell(10,14,7,14,OL).ell(10,14,6,13,l).ell(11,14,4,10,'#3a2418');
+    b.ell(9,27,9,3,'#6b4226').ell(5,26,4,2,'#8a5a34');
+    b.rect(3,20,1,6,'#3fa34a').ell(1.5,20,2,1,'#6cc65a').ell(5,19,2,1,'#6cc65a');
+    for(let x=16;x<40;x+=5)b.over(x,14,2,1,'#fff1d6').over(x+2,15,2,1,'#fff1d6');
+    return b.fin()},
+  morangoGigante(){const b=new Bmp(36,42),m='#e8483f',l='#ff7a6a',d='#b5352e';
+    b.ell(17.5,17,17,12,m);
+    for(let y=17;y<41;y++){const hw=Math.round(17*Math.sqrt(Math.max(0,1-((y-17)/24.5)**2)));b.rect(18-hw,y,hw*2,1,m).rect(18+hw-4,y,4,1,d)}
+    b.ell(10,15,4,5,l).ell(9,13,1,2,'#ffc4b8');
+    for(let y=14,n=0;y<38;y+=5,n++)for(let x=5+(n%2)*3;x<32;x+=7)if(b.get(x,y+1))b.rect(x,y,1,2,'#ffd23f');
+    for(const[x,y,rx,ry]of[[9,9,7,3],[27,9,7,3],[13,12,3,4],[23,12,3,4],[18,7,7,3]])blob(b,x,y,rx,ry,'#3fa34a');
+    b.rect(16,0,4,8,'#2a7d3b').ell(12,8,3,1,'#6cc65a').ell(22,7,3,1,'#6cc65a');
+    return b.fin()},
+  joaninha(){const b=new Bmp(48,30),m='#e8483f',l='#f46a5c',d='#b5352e';
+    for(const x of[10,20,32,40])b.ell(x,27,3,2,'#3a3550');
+    b.ell(28,19,18,17,m).cutBelow(26);b.ell(24,10,9,5,l).ell(21,8,3,2,'#ffc4b8').over(10,23,38,3,d);
+    for(let y=2;y<26;y++)b.over(29+(y>13?1:0),y,1,1,OL);
+    for(const[x,y,r]of[[23,17,3],[36,9,3],[40,19,3],[31,21,2]])b.ell(x,y,r,r,'#3a3550',true);
+    blob(b,10,19,9,8,'#5a4a6a');b.ell(7,14,3,2,'#7d6a90');
+    for(const x of[3,11])b.set(x,18,'#ffffff').rect(x+1,19,3,1,'#ffffff').set(x+4,18,'#ffffff');   // olhos fechados
+    b.rect(2,21,2,2,'#f7a8b8').rect(15,21,2,2,'#f7a8b8').set(7,22,'#fff6e2').rect(8,23,3,1,'#fff6e2').set(11,22,'#fff6e2');
+    for(const[x,s]of[[6,-1],[13,1]])for(let i=0;i<5;i++)b.set(x+s*(i>>1),11-i,'#3a3550');
+    b.rect(3,6,2,2,'#3a3550').rect(15,6,2,2,'#3a3550');
+    return b.fin()},
+  pinha(){const b=new Bmp(32,40),m='#8a5a34',l='#c98a52',d='#6b4226';
+    b.rect(14,0,4,6,d).ell(16,23,14,16,d);
+    for(let y=9,n=0;y<39;y+=5,n++)for(let x=(n%2)*4;x<36;x+=8)
+      if(b.get(x,y)){b.ell(x,y,4,3,d,true).ell(x,y-1,3,2,m,true).ell(x-1,y-2,1,.5,l,true)}
+    b.ell(16,6,7,2,m).ell(14,5,3,1,l);
+    return b.fin()},
+  botaBorracha(){const b=new Bmp(36,42),m='#ffd23f',l='#fbe88a',d='#e8a02e';
+    b.rect(4,3,18,30,m).ell(22,30,12,8,m).rect(4,30,18,9,m).cutBelow(38);
+    b.rect(6,5,3,28,l).rect(18,4,4,23,d).ell(28,28,3,2,l);
+    box(b,2,0,22,6,m);b.rect(3,1,20,2,l);
+    box(b,3,36,32,5,'#8a5a34');for(let x=7;x<33;x+=5)b.rect(x,39,2,2,OL);
+    b.ell(13,18,3,3,'#3fa34a').ell(12,17,1,1,'#9be07a');
+    return b.fin()},
+  trevo(){const b=new Bmp(42,38),d='#2a7d3b',m='#3fa34a',l='#6cc65a';
+    for(let y=18;y<37;y++)b.rect(20+Math.round(Math.sin((y-18)/9)*2),y,3,1,d);
+    for(const[x,y]of[[10,11],[31,11],[20.5,28]]){                     // três folhas, cada uma com seu contorno
+      for(const[dx,dy]of[[-3.5,-2],[3.5,-2],[0,3]])b.ell(x+dx,y+dy,7,7,OL);
+      for(const[dx,dy]of[[-3.5,-2],[3.5,-2],[0,3]])b.ell(x+dx,y+dy,6,6,m);
+      b.ell(x-5,y-4,2,2,l).ell(x+2,y-4,2,2,l);
+      for(let i=-4;i<=4;i++)b.set(x+i,y+2-Math.abs(i)*.6,'#9be07a')}
+    blob(b,20.5,18,2,2,d);
     return b.fin()}
 };
 // contorno interno, para separar peças dentro da silhueta
 function box(b,x,y,w,h,c){return b.rect(x,y,w,h,OL).rect(x+1,y+1,w-2,h-2,c)}
+function blob(b,x,y,rx,ry,c){return b.ell(x,y,rx+1,ry+1,OL).ell(x,y,rx,ry,c)}
 export const OBJ={};
 export function obj(type){if(!OBJ[type]){const b=(T[type]||FURN[type]||HOUSES[type])();OBJ[type]={c:b.canvas(),d:b.dark().canvas(),w:b.w,h:b.h}}return OBJ[type]}

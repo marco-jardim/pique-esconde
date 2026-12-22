@@ -8,5 +8,6 @@ export const CONTENT={
   neve:{houses:['chale'],furniture:LAR},
   deserto:{houses:['tendaGrande'],furniture:ACAMPAMENTO},
   dinos:{houses:['caverna','cabanaPalha'],furniture:ACAMPAMENTO},
-  cidade:{houses:['predio','casaAzul','casaVermelha'],furniture:LAR}
+  cidade:{houses:['predio','casaAzul','casaVermelha'],furniture:LAR},
+  jardim:{houses:['formigueiroGrande','casaCogumelo'],furniture:LAR}
 };

@@ -37,7 +37,7 @@ box-shadow:0 0 0 calc(var(--u)*1) var(--ink),0 calc(var(--u)*3) 0 0 var(--sun-d)
 #padL{color:#9be07a;margin-top:calc(var(--u)*-4)}
 .h2{font-size:calc(var(--u)*8);line-height:1.5;margin:0}
 .sub{font-size:calc(var(--u)*5);line-height:1.6;margin:0}
-.card{pointer-events:auto;background:var(--cream);padding:calc(var(--u)*5) calc(var(--u)*6) calc(var(--u)*3);box-shadow:0 0 0 calc(var(--u)*1) var(--ink),0 calc(var(--u)*3) 0 0 #c9b48a,0 calc(var(--u)*3) 0 calc(var(--u)*1) var(--ink);margin-bottom:calc(var(--u)*3)}
+.card{pointer-events:auto;background:var(--cream);padding:calc(var(--u)*4) calc(var(--u)*2) calc(var(--u)*2);box-shadow:0 0 0 calc(var(--u)*1) var(--ink),0 calc(var(--u)*3) 0 0 #c9b48a,0 calc(var(--u)*3) 0 calc(var(--u)*1) var(--ink);margin-bottom:calc(var(--u)*3)}
 .card img{display:block;width:calc(var(--u)*32);height:calc(var(--u)*40)}
 .card:disabled{opacity:.35;cursor:default}
 .card:focus-visible,.card.sel{outline:calc(var(--u)*1) solid #fff;outline-offset:calc(var(--u)*2)}
