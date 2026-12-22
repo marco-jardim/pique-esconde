@@ -11,7 +11,7 @@ import {fruitBox} from './fruits.js';
 import {achadas,guardar,colar} from './album.js';
 import {surprise} from './sprites/surprises.js';
 import * as M from './missions.js';
-import {abrirPainel,fecharPainel,stepPainel,dicaPainel,marcarAlvo,balao,quadro} from './mission-panels.js';
+import {abrirPainel,fecharPainel,stepPainel,dicaPainel,balao,quadro} from './mission-panels.js';
 import {abrirDemo,fecharDemo,pularDemo,carimbar,fecharCarimbo,stepDemo,objetivo} from './demo.js';
 import {progredir} from './numeros.js';
 import {limparNome} from './letras.js';
@@ -67,7 +67,7 @@ function montar(id){
 function comecar(){
   const s=G.mis;
   Object.assign(s,{fase:'ativa',t:0,parado:0,dica:true,ajudou:false,rastro:[]});
-  if(M.PAINEL.has(s.id)){parar();abrirPainel(s.m,{progresso:andou,fim:premiar});marcarAlvo();return}
+  if(M.PAINEL.has(s.id)){parar();abrirPainel(s.m,{progresso:andou,fim:premiar});return}   // nos painéis, a resposta só aparece na ajuda
   $('mSair').hidden=false;
   if(s.id==='tatu'){correr(2.2);s.tatu={x:G.seeker.x-14,y:G.seeker.y,area:G.seeker.area,face:1,moving:false}}
 }

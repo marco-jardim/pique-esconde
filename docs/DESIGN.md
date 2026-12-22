@@ -62,6 +62,12 @@ Quando a busca demora ou acumula palpites errados, um besouro de capa desce do c
 | Sombra do lagartão | Descobre de quem é a sombra | Formas |
 | Pegadas do filhote | Segue as pegadas até o ninho | Observação |
 | Cristais do herói | Acende os cristais espalhados | Explorar o mapa |
+| Labirinto | Leva o bichinho até o fim do caminho | Planejar |
+| Letra do bicho | Acha a primeira letra do nome do bichinho | Letras |
+| Letras do nome | Junta em ordem as letras do próprio nome | Letras e ordem |
+| Quantos são? | Conta e toca no número | Quantidade |
+| Pedras do lago | Pisa nas pedras em ordem | Sequência |
+| Traço | Segue os pontinhos com o dedo | Escrita |
 
 O jardim gigante é um bioma em que os bichinhos ficam do tamanho de insetos, entre flores, folhas e um regador enormes.
 
@@ -80,7 +86,7 @@ Quem procura e entra no cano verde passa por uma fase curta, vista de lado, ante
 - [x] Narrador com mini-missões
 - [x] Jardim gigante, com formiga e besouro jogáveis
 - [x] Pulo e fases de plataforma dentro do cano
-- [ ] Robô trapalhão, com mais suspense
-- [ ] Menus só com símbolos
-- [ ] Labirinto, letras e números
+- [x] Robô trapalhão, com mais suspense
+- [x] Menus só com símbolos
+- [x] Labirinto, letras e números
 - [ ] Voz com personalidade

@@ -189,3 +189,12 @@ test('o menu cabe nas três telas', async ({ page }) => {
     await page.locator('#cfgOk').click();
   }
 });
+
+test('nos painéis, a resposta certa não aparece antes da ajuda', async ({ page }) => {
+  await seek(page);
+  for (const id of ['letra', 'quantos', 'sombra', 'rodas', 'pedras']) {
+    await comecar(page, id);
+    await expect(page.locator('#mBotoes [data-k]').first()).toBeVisible();
+    await expect(page.locator('#mBotoes .dica')).toHaveCount(0);
+  }
+});

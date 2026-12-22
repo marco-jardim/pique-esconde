@@ -209,3 +209,9 @@ box-shadow:0 0 0 calc(var(--u)*1) var(--ink),0 calc(var(--u)*3) 0 0 var(--sun-d)
 .contar{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*3);max-width:calc(var(--u)*120)}
 .contar img{width:calc(var(--u)*20);height:calc(var(--u)*25)}
 .contar img.aceso{filter:drop-shadow(0 0 calc(var(--u)*3) var(--sun));transform:translateY(calc(var(--u)*-4))}
+/* risadinha de quem se escondeu do robô: três carinhas, num botão só com símbolo */
+#bRiso{right:calc(var(--u)*4);bottom:calc(var(--u)*4);gap:calc(var(--u)*2);border-radius:calc(var(--u)*12);padding:0 calc(var(--u)*4);height:max(64px,calc(var(--u)*22))}
+#bRiso svg{width:max(28px,calc(var(--u)*14));height:max(28px,calc(var(--u)*14))}
+#bRiso svg.usado{opacity:.22;filter:grayscale(1)}
+#bRiso.espera{opacity:.6}
+#bRiso:disabled{cursor:default}

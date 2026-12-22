@@ -109,10 +109,3 @@ export function camera(cam,alvo,area,viewW,viewH,dt=Infinity,teto=null){
   cam.y=axis(cam.y,alvo.y-10,area.h,viewH,teto);
   return cam;
 }
-
-// O robô é atrapalhado: dá de 4 a 6 palpites e, em metade das partidas, desiste sem achar.
-export function cpuPlan(ids,hid,r=Math.random){
-  const max=4+(r()*3|0),gives=r()<.5,others=shuffle(ids.filter(i=>i!==hid),r);
-  if(gives)return{guesses:others.slice(0,max),gives};
-  return{guesses:others.slice(0,1+(r()*(max-1)|0)).concat(hid),gives};
-}

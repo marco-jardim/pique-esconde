@@ -13,12 +13,6 @@ import {caminho} from './maze.js';
 import {cartao,folha,ponto} from './tiles.js';
 
 export const direcaoPainel=(dx,dy)=>!!P&&!P.festa&&!$('mPainel').hidden&&direcaoLab(P,dx,dy);
-// o botão certo já começa pulsando, com a seta
-export function marcarAlvo(){
-  if(!P||P.festa||['labirinto','traco'].includes(P.m.id))return;
-  const k=String(alvo(P.m));
-  for(const b of $('mBotoes').children)b.classList.toggle('dica',b.dataset.k===k);
-}
 
 const URLS=new WeakMap();
 export const urlDe=c=>{let u=URLS.get(c);if(!u){u=c.toDataURL();URLS.set(c,u)}return u};
