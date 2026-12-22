@@ -60,7 +60,7 @@ export function platPad(x,act,desceu,menu){
 export function abrirPlataforma({seed,char=G.p[0],nivel=nivelSalvo(),onExit}){
   const st=criarJogo(gerarFase(seed,nivel)),primeira=!(S.plat&&S.plat.demo);
   soltarTudo();hush();
-  for(const id of['hud','clue','toast','say','bPulo','mSair'])$(id).hidden=true;
+  for(const id of['hud','clue','toast','say','bPulo','mSair','bOuvir'])$(id).hidden=true;
   $('plat').hidden=false;$('pDemo').hidden=!primeira;
   G.plat={gen:G.gen,st,char,onExit,nivel,acc:0,t:0,sai:0,anda:0,demo:primeira?0:null,parts:[],
     camX:null,bioma:G.lvl.biome,noite:!!G.lvl.night};

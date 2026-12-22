@@ -59,6 +59,15 @@ async function voltou(page) {
   expect(d.dist).toBeLessThan(12);
 }
 
+// nenhum botão visível cobre outro
+async function semSobreposicao(page) {
+  const cobertos = await page.evaluate(() => {
+    const l = [...document.querySelectorAll('button')].filter((b) => b.offsetParent && getComputedStyle(b).visibility !== 'hidden').map((b) => [b.id, b.getBoundingClientRect()]);
+    return l.flatMap(([a, r], i) => l.slice(i + 1).filter(([, q]) => r.left < q.right - 1 && q.left < r.right - 1 && r.top < q.bottom - 1 && q.top < r.bottom - 1).map(([b]) => a + '+' + b));
+  });
+  expect(cobertos).toEqual([]);
+}
+
 async function centro(page, id) {
   const b = await page.locator(id).boundingBox();
   return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
@@ -73,6 +82,8 @@ test('entra pelo cano, anda e pula com dois dedos, cai, volta na bolha, termina 
   const estrelas = await page.evaluate(() => window.PE.G.run.stars);
   await expect(page.locator('#pMao')).toBeVisible();
   await expect(page.locator('#hud')).toBeHidden();
+
+  await semSobreposicao(page);
 
   // anda e pula ao mesmo tempo
   const dir = { ...(await centro(page, '#pDir')), id: 1 };
@@ -135,6 +146,7 @@ test('em retrato os botões são grandes e não cobrem o bichinho', async ({ pag
   await procurar(page);
   await page.evaluate(() => window.PE.abrirPlataforma({ seed: 7, nivel: 3 }));
   await expect(page.locator('#pPulo')).toBeVisible();
+  await semSobreposicao(page);
   for (const id of ['#pEsq', '#pDir', '#pPulo', '#pSair']) {
     await expect(page.locator(id)).toBeInViewport({ ratio: 1 });
     const b = await page.locator(id).boundingBox();
