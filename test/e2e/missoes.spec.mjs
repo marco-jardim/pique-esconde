@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 
 const MISSOES = ['formigas', 'besouros', 'tatu', 'robozinho', 'rodas', 'sombra', 'pegadas', 'cristais', 'labirinto', 'letra', 'nome', 'quantos', 'pedras', 'traco'];
 const PAINEL = ['robozinho', 'rodas', 'sombra', 'labirinto', 'letra', 'quantos', 'pedras', 'traco'];
+const FORA = ['nome', 'traco', 'robozinho'];                 // jogáveis pelos testes, sem figurinha
 const state = (page) => page.evaluate(() => window.PE.G.state);
 const fase = (page) => page.evaluate(() => window.PE.G.mis.fase);
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('pique-esconde') || '{}').album || []);
@@ -102,8 +103,9 @@ test('as catorze missões são concluídas do começo ao fim', async ({ page }) 
     expect(await page.evaluate(() => window.PE.G.mis.id)).toBe(id);
     if (PAINEL.includes(id)) await jogarNoPainel(page);
     else await jogarNoMapa(page);
-    await expect.poll(() => saved(page), { message: id }).toContain(id);
-    await expect.poll(() => fase(page), { timeout: 15000 }).toBe('livre');
+    if (!FORA.includes(id)) await expect.poll(() => saved(page), { message: id }).toContain(id);
+    await expect.poll(() => fase(page), { message: id, timeout: 15000 }).toBe('livre');
+    if (FORA.includes(id)) expect(await saved(page)).not.toContain(id);
     await expect(page.locator('#mPainel')).toBeHidden();
     expect(await page.evaluate(() => window.PE.G.run.stars)).toBe(n + 1);
   }
@@ -170,13 +172,11 @@ test('o álbum pagina e mantém as figurinhas antigas', async ({ page }) => {
   await expect(grid).toHaveAttribute('data-page', '1');
   await expect(grid.locator('.fig:not(.falta)')).toHaveCount(1);
   await page.locator('#bFwd').click();
-  await expect(grid.locator('.fig')).toHaveCount(6);
-  await page.locator('#bFwd').click();
-  await expect(grid.locator('.fig')).toHaveCount(2);
+  await expect(grid.locator('.fig')).toHaveCount(5);
   await page.locator('#bFwd').click();
   await expect(grid).toHaveAttribute('data-page', '0');
   await page.locator('#bPrev').click();
-  await expect(grid).toHaveAttribute('data-page', '3');
+  await expect(grid).toHaveAttribute('data-page', '2');
   await expect(grid).not.toHaveClass(/completo/);
 });
 
@@ -185,7 +185,8 @@ test('o menu cabe nas três telas', async ({ page }) => {
     await page.setViewportSize({ width, height });
     for (const id of ['#title', '#b2p', '#bCpu', '#bAlbum', '#bCfg']) await expect(page.locator(id)).toBeInViewport({ ratio: 1 });
     await page.locator('#bCfg').click();
-    for (const id of ['#oHint', '#oMiss', '#oNome', '#cfgOk', '#help']) await expect(page.locator(id)).toBeInViewport({ ratio: 1 });
+    for (const id of ['#oHint', '#oMiss', '#cfgOk', '#help']) await expect(page.locator(id)).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#oNome')).toBeHidden();
     await page.locator('#cfgOk').click();
   }
 });

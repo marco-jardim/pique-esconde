@@ -141,9 +141,12 @@ box-shadow:0 0 0 calc(var(--u)*1) var(--ink),0 calc(var(--u)*3) 0 0 var(--sun-d)
 .leitor,.btn>span,.mini>span{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .scr button,.mini,#mSim,#mNao,#mFecha,#mSair,#bOuvir,#banner{min-width:64px;min-height:64px}
 .btn,.mini,.card{position:relative}
-#modos .btn{width:max(64px,calc(var(--u)*52));height:max(64px,calc(var(--u)*46));justify-content:center}
-#modos .ic{width:calc(var(--u)*42);height:auto}
-#modos svg{width:calc(var(--u)*34);height:calc(var(--u)*30)}
+/* três por linha; com sete botões, quatro */
+#modos{gap:calc(var(--u)*7) calc(var(--u)*6);max-width:calc(var(--u)*164)}
+#modos:has(>:nth-child(7)){max-width:calc(var(--u)*216)}
+#modos .btn{width:max(64px,calc(var(--u)*48));height:max(64px,calc(var(--u)*38));padding:calc(var(--u)*3);justify-content:center}
+#modos .ic{width:calc(var(--u)*36);height:auto}
+#modos svg{width:calc(var(--u)*30);height:calc(var(--u)*26)}
 #bCfg{position:absolute;right:calc(var(--u)*4);top:calc(var(--u)*4)}
 #bCfg svg{width:calc(var(--u)*14);height:calc(var(--u)*14)}
 #config{gap:calc(var(--u)*6)}
@@ -189,13 +192,25 @@ box-shadow:0 0 0 calc(var(--u)*1) var(--ink),0 calc(var(--u)*3) 0 0 var(--sun-d)
 /* painéis novos */
 #mPainel[data-id=labirinto] #mCena,#mPainel[data-id=traco] #mCena{display:none}
 #mPainel[data-id=labirinto] #mFecha,#mPainel[data-id=traco] #mFecha{position:absolute;right:calc(var(--u)*2);bottom:calc(var(--u)*2)}
-#mBotoes.lab{display:grid;grid-template-columns:repeat(var(--col),max(40px,calc(var(--u)*29)));gap:0;touch-action:none;background:#d9b382}
+#mBotoes.lab{--casa:max(40px,min(calc(var(--u)*29),calc(var(--u)*150/var(--lin)),calc(var(--u)*300/var(--col))));display:grid;grid-template-columns:repeat(var(--col),var(--casa));gap:0;touch-action:none;background:var(--chao,#d9b382)}
+@media (orientation:portrait){#mBotoes.lab{--casa:max(40px,min(calc(var(--u)*29),calc(var(--u)*172/var(--col)),calc(var(--u)*230/var(--lin))))}}
 #banner #bObj{flex-wrap:wrap;justify-content:center;max-width:calc(var(--u)*90)}
-.casa{pointer-events:auto;height:max(40px,calc(var(--u)*29));padding:0;background:transparent;border:0 solid #2a6b2e;display:flex;align-items:center;justify-content:center}
+.casa{position:relative;pointer-events:auto;height:var(--casa);padding:0;background:transparent;border:0 solid var(--parede,#2a6b2e);display:flex;align-items:center;justify-content:center}
 .casa img{width:70%;height:80%;object-fit:contain;pointer-events:none}
 .casa.p0{border-top-width:calc(var(--u)*2)}.casa.p1{border-right-width:calc(var(--u)*2)}.casa.p2{border-bottom-width:calc(var(--u)*2)}.casa.p3{border-left-width:calc(var(--u)*2)}
-.casa.rastro{background:#ffd23f}
-.casa.dica{background:#fff;animation:tremer .8s infinite}
+.casa.rastro{background:var(--rastro,#ffd23f)}
+/* no escuro as paredes ficam só insinuadas; o rastro e a ajuda continuam acesos */
+.casa.breu:not(.rastro,.dica){background:#1b1733;border-color:#3a3363}
+.casa.breu img{filter:brightness(.3)}
+.casa.dica{background:#fff;filter:none;animation:tremer .8s infinite}
+.casa img.enfeite{width:45%;height:45%;opacity:.8}
+.casa img.luz{position:absolute;right:0;top:0;width:45%;height:45%;filter:drop-shadow(0 0 calc(var(--u)*3) #fff27a)}
+/* modos do menu: estrela entre um desafio e outro, e a casa para sair */
+#festa{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#234a3a;pointer-events:auto;z-index:3}
+#festaEstrelas{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*4);max-width:calc(var(--u)*150)}
+#festaEstrelas img{width:calc(var(--u)*22);height:calc(var(--u)*22)}
+#festaEstrelas img:last-child{animation:carimba .5s both}
+#bCasa{left:calc(var(--u)*4);top:calc(var(--u)*4);width:max(64px,calc(var(--u)*20));height:max(64px,calc(var(--u)*20));z-index:4}
 #mBotoes.lago{display:grid;grid-template-columns:repeat(5,max(64px,calc(var(--u)*30)));gap:calc(var(--u)*3);padding:calc(var(--u)*4);background:#4aa8e8}
 .pedra{pointer-events:auto;height:max(64px,calc(var(--u)*30));border-radius:50%;background:#c3c9d4;font-size:calc(var(--u)*10);box-shadow:0 0 0 calc(var(--u)*1) var(--ink)}
 .pedra:nth-child(even){transform:translateY(calc(var(--u)*4))}

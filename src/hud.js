@@ -1,5 +1,5 @@
 /* Desenho do timer (lagarta e borboleta), das frutas e do contador. */
-import {OL,mkCanvas} from './util.js';
+import {$,OL,mkCanvas} from './util.js';
 import {SPR} from './sprites/chars.js';
 import {fe,px} from './biomes.js';
 import {MISC} from './sprites/misc.js';
@@ -50,7 +50,7 @@ function drawTurma(y){
 }
 // camada de tela; G.hudH avisa aos balões e à seta até onde o alto está ocupado
 export function drawHud(){
-  const on=G.state==='seeking'||G.state==='found',t=on&&G.timer,f=on&&G.fruits;
+  const on=(G.state==='seeking'||G.state==='found')&&$('result').hidden,t=on&&G.timer,f=on&&G.fruits;
   let h=t?36:0;
   if(t)drawTimer();
   if(f){const y=t?38:23;drawCounter(y);h=y+15}

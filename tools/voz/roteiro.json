@@ -1,4 +1,8 @@
 {
+ "Acabou o tempo! Olha a turma aqui!": {
+  "texto": "Acabooou o tempo! <giggle> Ooolha a turma AQUIII!",
+  "estilo": "frantic then delighted surprise"
+ },
  "Acabou o tempo! Olha eu aqui!": {
   "texto": "Acabooou o tempo! <giggle> Ooolha eu a-qui!",
   "estilo": "silly clown peek-a-boo reveal"
@@ -14,6 +18,14 @@
  "Achei você!": {
   "texto": "<gasp> ACHEI... vocêêê! <giggle>",
   "estilo": "playful peekaboo discovery"
+ },
+ "Achou a chave!": {
+  "texto": "ACHOOOU a chaaave! <cheer>",
+  "estilo": "jubilant celebration"
+ },
+ "Achou todo mundo!": {
+  "texto": "<cheer> ACHOU... tooodo MUUUNDO!",
+  "estilo": "triumphant victory cheer"
  },
  "Achou!": {
   "texto": "A-CHOU! <cheer>",
@@ -54,6 +66,14 @@
  "Azul!": {
   "texto": "AAAZUUUL! <laugh>",
   "estilo": "Playful and bouncy delivery"
+ },
+ "Bandeirinha!": {
+  "texto": "BANDEIRIIINHA! <cheer>",
+  "estilo": "joyful celebratory shout"
+ },
+ "Cadê todo mundo?": {
+  "texto": "<gasp> Caaaadê... <short pause> TODO MUNDO?!",
+  "estilo": "playful suspense with wide eyes"
  },
  "Chama quem vai procurar!": {
   "texto": "CHAAAMA quem vai procuraaar! <cheer>",
@@ -183,6 +203,10 @@
   "texto": "Estooou do laaado de FOOORA! <laugh>",
   "estilo": "bursting outside with joy"
  },
+ "Está escuro! Siga o vaga-lume!": {
+  "texto": "<whispers> Está escuuuro! <short pause> SIIIIGA o vaga-lume!",
+  "estilo": "thrilling suspenseful whisper"
+ },
  "Estátua!": {
   "texto": "ESTÁÁÁTUA! <cheer>",
   "estilo": "sudden high-energy freeze command"
@@ -231,9 +255,17 @@
   "texto": "ISSO! <cheer>",
   "estilo": "ecstatic teacher affirmation"
  },
+ "Junte as frutinhas e ache a saída!": {
+  "texto": "JUUNTE as frutiiinhas... <short pause> e ACHE a saíiiida!",
+  "estilo": "bright rhythmic encouragement"
+ },
  "Junte as letras na ordem!": {
   "texto": "Juunte as leetras... <short pause> na OOORDEM!",
   "estilo": "encouraging and emphatic"
+ },
+ "Já! Corre, turma!": {
+  "texto": "JÁ! <short pause> COOORRE, tuuuurma!",
+  "estilo": "high energy starting sprint"
  },
  "Leve o besouro na flor da mesma cor!": {
   "texto": "Leeve o besouro... <gasp> na FLOR da meeesma COOOR!",
@@ -246,6 +278,10 @@
  "Lá vou eu!": {
   "texto": "Lááá... vou EEU!",
   "estilo": "dramatic robotic wind-up"
+ },
+ "Mais um!": {
+  "texto": "MAAAIS... UUUM! <giggle>",
+  "estilo": "punchy excited triumph"
  },
  "Meus amigos querem flores! Leva cada besouro na flor da mesma cor?": {
   "texto": "Meus amigos querem FLOOORES! <short pause> Leva cada besouro na flor da MEEESMA cor?",
@@ -371,6 +407,10 @@
   "texto": "OOOITO argolas! <cheer> Que CORRIIIDA!",
   "estilo": "High-octane excitement and celebration"
  },
+ "Olha a turma toda!": {
+  "texto": "OOOLHA a turma TOOOODA! <cheer>",
+  "estilo": "explosive joyful discovery"
+ },
  "Olha as suas figurinhas!": {
   "texto": "OOOLHA... as suas figuriiinhas! <cheer>",
   "estilo": "bursting with colorful clown excitement"
@@ -379,6 +419,10 @@
   "texto": "<gasp> OOOLHA essa sooombra! <short pause> De quem... seráaaa?",
   "estilo": "Curious and comically astonished professor"
  },
+ "Olha o arco-íris!": {
+  "texto": "<gasp> OOOLHA o arco-íiiiris!",
+  "estilo": "enchanted magical awe"
+ },
  "Olha só! O caminhão virou um robô!": {
   "texto": "Olha sóóó! <gasp> O caminhão virou um ROOOBÔ!",
   "estilo": "astonished revelation"
@@ -386,6 +430,10 @@
  "Olha! Tem alguém espiando no cano!": {
   "texto": "<gasp> Ooolha! <whispers> Tem alguém espiando no cano!",
   "estilo": "conspiratorial suspense"
+ },
+ "Olha! É pra lá!": {
+  "texto": "<gasp> OLHA! <short pause> É pra LÁAA!",
+  "estilo": "excited pointing gesture"
  },
  "Olha, pegadas de filhote! Vamos seguir?": {
   "texto": "OOOLHA... pegadas de filhoteee! <giggle> Vamos... SEGUIIIR?",
@@ -410,6 +458,10 @@
  "Ouvi uma risadinha! Foi para lá?": {
   "texto": "<gasp> Ouvi uma risadinha! <short pause> Foi para LÁÁÁ?",
   "estilo": "Intrigued and startled detective robot"
+ },
+ "Pegue a chave e abra a porta!": {
+  "texto": "PEEEGUE a chave... <short pause> e ABRA a POOORTA!",
+  "estilo": "animated mission instruction"
  },
  "Pise nas pedras na ordem!": {
   "texto": "PIIISE nas peeedras... <short pause> na OOORDEM!",
@@ -547,6 +599,10 @@
   "texto": "<gasp> Um laguiiiinho! Vamos PULAAAR nas peeedras?",
   "estilo": "Excited discovery with active physical urge"
  },
+ "Uma salinha de moedas!": {
+  "texto": "<gasp> Uma saliinha de... MOEEEDAS!",
+  "estilo": "awestruck treasure wonder"
+ },
  "Umas formigas se perderam! Vamos levar para o formigueiro?": {
   "texto": "<gasp> Umas formiiigas se perderam! <short pause> Vamos levar para o FORMIGUEEEIRO?",
   "estilo": "Urgent, comical mission for little heroes"
@@ -554,6 +610,10 @@
  "Vai se esconder!": {
   "texto": "<whispers> Vaaai se escondeeer! <gasp>",
   "estilo": "hushed frantic rush"
+ },
+ "Vamos aos labirintos!": {
+  "texto": "Vaaaamos aos... <short pause> LABIRIIINTOS!",
+  "estilo": "mysterious adventure call"
  },
  "Vamos brincar com as letras?": {
   "texto": "Vamos brincaaar... <giggle> com as LEEETRAS?",
@@ -571,9 +631,17 @@
   "texto": "Vamos cooontar... <short pause> os BICHIIINHOS? <giggle>",
   "estilo": "Gentle, bouncy invitation to toddlers"
  },
+ "Vamos dançar!": {
+  "texto": "VAAAMOS... dançaaar! <laugh>",
+  "estilo": "inviting party rhythm"
+ },
  "Vamos desenhar com os pontinhos?": {
   "texto": "Vamos deseeenhar... <short pause> com os PONTIIINHOS? <laugh>",
   "estilo": "Cheerful drawing teacher challenge"
+ },
+ "Vamos pular!": {
+  "texto": "VAAAMOS... PULAAR! <giggle>",
+  "estilo": "bouncy and infectious excitement"
  },
  "Vem cá me dar um abraço!": {
   "texto": "Veeem cááá... <short pause> me dar um ABRAAÇO!",

@@ -20,11 +20,12 @@ import {SPR} from './sprites/chars.js';
 import {FIXAS,COR_FALA} from './falas.js';
 import {saveS} from './audio.js';
 import {ocupados} from './turma-cena.js';
+import {OBJETIVOS,TEMAS_LAB} from './maze.js';
 
 const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COR={vermelho:'Vermelho',azul:'Azul',amarelo:'Amarelo'};
 const ESCALA=[262,294,330,392,440,523,587,659,784,880];    // sobe a cada argola
-let ultima=null,usos=0;
+let ultima=null,usos=0,labs=0;
 
 // fase: livre, oferta, ativa, pausa, festa ou saindo
 const estado=()=>({fase:'livre',g:M.mkGatilho(),id:null,m:null,t:0,parado:0,dica:false,falou:-9,nar:{x:0,y:0,area:0},rastro:[],tatu:null,varre:[],varreT:0});
@@ -48,7 +49,7 @@ function parar(){const a=G.seeker;a.tx=a.goal=null;a.moving=false;G.hold=G.pendi
 
 export function oferecer(id){
   const s=G.mis,a=G.seeker;
-  if(!id)id=M.escolher({dentro:G.world.areas[a.area].kind==='dentro',figurinhas:achadas(),ultima});
+  if(!id)id=M.escolher({dentro:G.world.areas[a.area].kind==='dentro',figurinhas:achadas(),ultima,labs});
   parar();hideClue();
   Object.assign(s,{fase:'oferta',id,m:null,t:0,parado:0,dica:false,tatu:null,rastro:[]});
   s.nar={x:a.x-30,y:a.y-4,area:a.area};
@@ -62,7 +63,8 @@ function montar(id){
   if(!M.PAINEL.has(id)&&!de)return null;
   const nivel=id==='labirinto'?S.maze||1:S.nivel?.[id]?.nivel||1;
   const nome=limparNome(S.nome)||limparNome(SPR[a.char].nome);
-  return M.gerar(id,{seed:G.lvl.seed*7+ ++usos,world:G.world,from:de,ocupados,nivel,nome});
+  const lab=id==='labirinto'?{objetivo:OBJETIVOS[labs%OBJETIVOS.length],tema:TEMAS_LAB[labs++%TEMAS_LAB.length],retrato:VIEW.H>VIEW.W}:{};
+  return M.gerar(id,{seed:G.lvl.seed*7+ ++usos,world:G.world,from:de,ocupados,nivel,nome,...lab});
 }
 // depois da demonstração: agora é a criança
 function comecar(){
@@ -131,7 +133,7 @@ function andou(){G.mis.parado=0;G.mis.dica=false}
 
 function premiar(){
   const s=G.mis,a=G.seeker,id=s.id;
-  if(id==='labirinto')S.mazeProg=progredir(S.mazeProg,s.ajudou),S.maze=S.mazeProg.nivel;
+  if(id==='labirinto')S.mazeProg=progredir(S.mazeProg,s.ajudou,5),S.maze=S.mazeProg.nivel;
   else S.nivel={...S.nivel,[id]:progredir(S.nivel?.[id],s.ajudou)};
   saveS();objetivo(s.m);carimbar();
   Object.assign(s,{fase:'festa',t:0,dica:false});$('mSair').hidden=true;

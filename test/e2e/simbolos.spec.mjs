@@ -55,7 +55,9 @@ async function procurar(page) {
 }
 
 test('menu, opções, escolha e álbum não dependem de texto', async ({ page }) => {
-  await expect(page.locator('#modos button')).toHaveCount(4);
+  const modos = await page.locator('#modos button').count();
+  expect(modos).toBeGreaterThanOrEqual(5);
+  expect(modos).toBeLessThanOrEqual(7);
   await conferir(page, 'menu');
   await page.locator('#bCfg').click();
   await conferir(page, 'opções');
@@ -115,11 +117,10 @@ test('cada opção fala o novo estado e muda de aparência', async ({ page }) =>
   await expect.poll(async () => (await dito(page)).at(-1)).toBe('Som desligado!');
 });
 
-test('o nome do adulto fica no aparelho', async ({ page }) => {
+test('sem a missão das letras do nome, o campo do nome não aparece', async ({ page }) => {
   await page.locator('#bCfg').click();
-  await page.locator('#oNome').pressSequentially('lu 1a');
   await expect(page.locator('#config')).toBeVisible();
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pique-esconde')).nome)).toBe('LUA');
+  await expect(page.locator('#oNome')).toBeHidden();
 });
 
 test('a orelha repete a instrução, e parado por 8 s o botão principal balança', async ({ page }) => {

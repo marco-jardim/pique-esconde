@@ -6,6 +6,7 @@ export const DT=1/60;
 export const VX=60,ALTURA=44,SUBIDA=.5;                    // velocidade, pulo cheio (px) e tempo até o alto (s)
 export const GRAV=2*ALTURA/(SUBIDA*SUBIDA),V0=GRAV*SUBIDA;
 const CORTE=2,VMAX=220,V_TRAMP=Math.sqrt(2*GRAV*70);       // soltar o botão encurta o pulo
+const V_ALTO=Math.sqrt(2*GRAV*100);                          // cogumelo alto
 export const COYOTE=.15,BUFFER=.18,QUINA=4,DEGRAU_QUINA=5;
 export const LIMITE=.65;                                   // todo salto exigido usa no máximo 65% do alcance
 export const ALT_TELA=180,LARG_TELA=320,CHAO=148;
@@ -16,36 +17,52 @@ const FUNDO=400,MOVEL_W=48,MOVEL_V=18,PAUSA=1.4,CARACOL_V=10,BOLHA=1.3;
 export const alcance=(rise=0)=>VX*(SUBIDA+Math.sqrt(2*Math.max(0,ALTURA-rise)/GRAV));
 
 /* ------------------------------------------------------------- geração */
-const LARGURA={degrau:112,bloco:72,plat:112,trampolim:112,movel:148,caracol:128};
+const LARGURA={degrau:112,bloco:72,plat:112,trampolim:112,movel:148,caracol:128,escada:128,cano:112,balanco:112,alto:112};
 const INICIO=56,FIM=96;
+// temas além dos biomas; o desenho de cada um fica em platview.js
+export const TEMAS_PLAT=['cristais','nuvens','noite','doce'];
+const SALA_MOEDAS=10;
 
-export function gerarFase(seed,nivel=1){
-  nivel=clamp(nivel|0,1,3);
-  const r=mulberry(Math.imul(seed|0,73856093)^Math.imul(nivel,19349663));
-  const telas=3+(r()*3|0),w=telas*LARG_TELA,livre=w-INICIO-FIM;
+// a salinha do cano: chão liso, moedas e o cano de volta
+function salinha(){
+  const moedas=Array.from({length:SALA_MOEDAS},(_,i)=>({x:64+(i%5)*40,y:CHAO-(i<5?8:34),got:false}));
+  return{sala:true,w:LARG_TELA,solidos:[{k:'chao',x:-FUNDO,y:CHAO,w:2*FUNDO+LARG_TELA,h:FUNDO}],
+    buracos:[],moveis:[],trampolins:[],caracois:[],moedas,meta:{x:LARG_TELA-40,y:CHAO}};
+}
+
+/* O nível 4 é opcional: mais comprido, com os mesmos saltos do 3. */
+export function gerarFase(seed,nivel=1,tema=null){
+  nivel=clamp(nivel|0,1,4);
+  const r=mulberry(Math.imul(seed|0,73856093)^Math.imul(nivel,19349663)^Math.imul(TEMAS_PLAT.indexOf(tema)+1,83492791));
+  const telas=(nivel===4?5:4)+(r()*2|0),w=telas*LARG_TELA,livre=w-INICIO-FIM;
   const peca=t=>{const g=t==='buraco'?(nivel===1?20+(r()*7|0):24+(r()*11|0)):0;return{t,g,w:g?80+g:LARGURA[t]}};
   const base=['degrau','buraco','bloco','plat'];
   if(nivel>=2)base.push('movel','trampolim');
   if(nivel>=3)base.push('caracol');
-  const lista=base.map(peca);
+  const extras=nivel>=2?['balanco','alto']:[];
+  const lista=[...base,'escada','cano',...(nivel===4?extras:[])].map(peca);
+  const sorteio=[...base,'escada',...extras];
   let usado=lista.reduce((s,p)=>s+p.w,0);
   for(;;){
-    let p=peca(base[r()*base.length|0]);
+    let p=peca(sorteio[r()*sorteio.length|0]);
     if(usado+p.w>livre)p=peca('bloco');
     if(usado+p.w>livre)break;
     lista.push(p);usado+=p.w;
   }
   shuffle(lista,r);
 
-  const F={seed,nivel,telas,w,solidos:[],buracos:[],moveis:[],trampolins:[],caracois:[],moedas:[],saltos:[],meta:null};
+  const F={seed,nivel,tema,telas,w,solidos:[],buracos:[],moveis:[],trampolins:[],caracois:[],moedas:[],saltos:[],meta:null,
+    cano:null,sala:salinha(),bandeira:null};
+  const meio=lista.length>>1;
   let gx=-FUNDO,h=CHAO,x=INICIO;
   const chao=ate=>F.solidos.push({k:'chao',x:gx,y:h,w:ate-gx,h:FUNDO});
   const moedas=[];const moeda=(mx,my)=>moedas.push({x:Math.round(mx),y:Math.round(my),got:false});
   const sobra=Math.floor((livre-usado)/lista.length);
   const buraco=(ini,larg,movel)=>{chao(ini);gx=ini+larg;
     F.buracos.push({x:ini,w:larg,y:h,fundo:nivel===1?16:30,quedas:0,ponte:false,movel})};
-  for(const p of lista){
+  for(const[i,p]of lista.entries()){
     x+=sobra;
+    if(i===meio)F.bandeira={x:x+6,y:h};
     if(p.t==='degrau'){
       const d=nivel===1||r()<.5?16:24,novo=h===CHAO?CHAO-d:CHAO;
       moeda(x+20,h-8);chao(x+40);gx=x+40;
@@ -63,6 +80,18 @@ export function gerarFase(seed,nivel=1){
       F.solidos.push(pl);moeda(pl.x+12,pl.y-9);moeda(pl.x+pw-12,pl.y-9);
     }else if(p.t==='trampolim'){
       F.trampolins.push({x:x+56,y:h,topo:h-9,t:0});moeda(x+56,h-50);moeda(x+56,h-68);
+    }else if(p.t==='alto'){
+      F.trampolins.push({x:x+56,y:h,topo:h-9,t:0,alto:true});moeda(x+56,h-72);moeda(x+56,h-96);
+    }else if(p.t==='escada'){
+      // três degraus de tijolo: sobe 16, sobe 16 e desce
+      [16,32,16].forEach((alt,d)=>F.solidos.push({k:'tijolo',x:x+40+d*24,y:h-alt,w:24,h:alt}));
+      F.saltos.push({tipo:'escada',rise:16,gap:0},{tipo:'escada',rise:16,gap:0});moeda(x+76,h-44);
+    }else if(p.t==='cano'){
+      F.cano={x:x+56,y:h};moeda(x+20,h-8);
+    }else if(p.t==='balanco'){
+      // passa devagar por cima do chão: é só para brincar, ninguém precisa subir
+      F.moveis.push({k:'movel',mao:true,balanco:true,x0:x+16,x:x+16,y:h-26,w:MOVEL_W,h:6,curso:32,fase:r()*3,off:false});
+      moeda(x+44,h-42);moeda(x+68,h-42);
     }else{
       F.caracois.push({x:x+64,y:h,xa:x+40,xb:x+88,dir:-1,casca:0});moeda(x+64,h-34);
     }
@@ -81,7 +110,7 @@ export function gerarFase(seed,nivel=1){
 /* -------------------------------------------------------------- física */
 export function criarJogo(fase){
   const chao=fase.solidos[0];
-  return{fase,t:0,quedas:0,pegas:0,bolha:null,fim:false,ev:[],seguro:{x:24,y:CHAO},
+  return{fase,principal:fase,entrou:false,bandeira:false,t:0,quedas:0,pegas:0,bolha:null,fim:false,ev:[],seguro:{x:24,y:CHAO},
     h:{x:24,y:CHAO,vx:0,vy:0,chao,coyote:0,buffer:0,pulando:false,empurra:0,lado:1,imune:0,face:1}};
 }
 // posição da plataforma móvel: parada numa ponta, atravessa devagar, parada na outra
@@ -130,10 +159,17 @@ function bichos(st,dt){
   for(const t of st.fase.trampolins)if(t.t>0)t.t-=dt;
 }
 
+// troca de cenário pelo cano: para a salinha e de volta
+function mudar(st,fase,x,y,ev){
+  const h=st.h;st.fase=fase;
+  h.x=x;h.y=y;h.vx=h.vy=h.empurra=h.buffer=0;h.pulando=false;h.chao=null;
+  h.chao=apoio(st);st.seguro={x,y};st.ev.push(ev);
+}
+
 /* Um passo. inp: x (-1, 0, 1), jump (botão segurado) e press (aperto novo, consumido aqui).
    Devolve os acontecimentos do passo, para som e efeitos. */
 export function passo(st,inp,dt=DT){
-  const h=st.h,F=st.fase;st.ev.length=0;
+  const h=st.h,F=st.fase;st.ev.length=0;                    // F muda ao passar pelo cano da salinha
   if(st.fim)return st.ev;
   st.t+=dt;
   for(const m of F.moveis){
@@ -172,7 +208,7 @@ export function passo(st,inp,dt=DT){
   // cogumelo e caracol vêm antes do chão
   if(h.vy>0){
     for(const t of F.trampolins)if(Math.abs(h.x-t.x)<13&&antes<=t.topo&&h.y>=t.topo){
-      h.y=t.topo;h.vy=-V_TRAMP;h.pulando=false;t.t=.25;st.ev.push('boing');
+      h.y=t.topo;h.vy=-(t.alto?V_ALTO:V_TRAMP);h.pulando=false;t.t=.25;st.ev.push('boing');
     }
   }
   for(const c of F.caracois){
@@ -206,9 +242,18 @@ export function passo(st,inp,dt=DT){
     st.seguro={x:clamp(h.x,s.x+folga,s.x+s.w-folga),y:s.y};
   }
 
+  if(F.bandeira&&!st.bandeira&&h.chao&&h.x>=F.bandeira.x){
+    st.bandeira=true;st.seguro={x:F.bandeira.x,y:F.bandeira.y};st.ev.push('bandeira');
+  }
+
   const cova=!h.chao&&F.buracos.find(b=>h.x>b.x-MEIA&&h.x<b.x+b.w+MEIA&&h.y>b.y+b.fundo);
   if(cova||h.y>ALT_TELA+40)voltar(st);
-  else if(h.x>=F.meta.x-6&&h.y<=F.meta.y+1){st.fim=true;st.ev.push('fim')}
+  else if(F.cano&&!st.entrou&&h.chao&&Math.abs(h.x-F.cano.x)<8&&Math.abs(h.y-F.cano.y)<1){
+    st.entrou=true;mudar(st,F.sala,24,CHAO,'entra');
+  }else if(h.x>=F.meta.x-6&&h.y<=F.meta.y+1){
+    if(F.sala===true){const c=st.principal.cano;mudar(st,st.principal,c.x+18,c.y,'volta')}
+    else{st.fim=true;st.ev.push('fim')}
+  }
   return st.ev;
 }
 

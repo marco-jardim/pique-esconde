@@ -24,6 +24,7 @@ import {stepRobo} from './robo-cena.js';
 import {disparar,resumo} from './graca-cena.js';
 import {stepDisfarce,disfarcar,psiu} from './disfarce-cena.js';
 import {stepTurma,quemEsta,daVez,pularAbertura,apontar} from './turma-cena.js';
+import {stepModo} from './modos.js';
 
 /* ------------------------------------------------------------- atualizar */
 const wrap=(v,from,size)=>from+((v-from)%size+size)%size;
@@ -34,6 +35,7 @@ function update(dt){
   for(let i=G.tweens.length-1;i>=0;i--){const t=G.tweens[i];if(t.gen!==G.gen){G.tweens.splice(i,1);continue}
     t.t+=dt;const p=Math.min(1,t.t/t.d);t.fn(p);if(p>=1){G.tweens.splice(i,1);if(t.done)t.done()}}
   if(stepPlat(dt))return;                   // na fase de plataforma, o mapa, o timer e a contagem esperam
+  stepModo(dt);
   stepTransition(dt);stepHop(dt);stepRobo(dt);
   stepSurprises(dt);stepAlbum(dt);
   const h=human();stepOcioso(dt);
@@ -82,7 +84,7 @@ buildChars();buildMisc();buildFruits();buildIcons();fit();toMenu();requestAnimat
 window.PE={G,S,T,BIO,obj,loadLevel,PAD,VIEW,newRound,toMenu};
 window.PE.plantSurprise=plantSurprise;
 window.PE.missao=iniciarMissao;                                      // começa uma missão específica
-window.PE.alvo=()=>G.mis.m?alvo(G.mis.m,G.seeker):null;            // o próximo passo dela
+window.PE.alvo=()=>{const m=G.modo?.mis||G.mis.m;return m?alvo(m,G.seeker):null};   // o próximo passo dela ou do modo labirinto
 window.PE.abrirPlataforma=abrirPlataforma;
 window.PE.graca=disparar;window.PE.gracas=resumo;                    // graça de um tipo e as que estão em cena
 window.PE.disfarcar=disfarcar;window.PE.psiu=psiu;

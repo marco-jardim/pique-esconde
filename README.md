@@ -32,13 +32,15 @@ Também dá para jogar contra o robô, que é atrapalhado e às vezes desiste. E
 - **Esconderijos vivos:** cada um reage do seu jeito quando é procurado. Da geladeira sai um pinguim; a pedra é uma tartaruga.
 - **Disfarces** contra o robô: a máscara (tecla M) transforma o bichinho num objeto do cenário, que anda de fininho e congela quando o robô olha.
 - **Surpresas escondidas** que viram figurinhas. O álbum recomeça a cada vez que o jogo abre.
-- **Professor Besouro**, que aparece quando a busca demora e propõe uma de 14 mini-missões: contar formigas, combinar cores, labirinto, letras, números, memória e outras. São todas opcionais, e ninguém perde.
-- **Fases de plataforma** curtas dentro do cano verde, sem vidas nem fim de jogo.
+- **Professor Besouro**, que aparece quando a busca demora e propõe uma de 11 mini-missões: contar formigas, combinar cores, labirinto, números e outras. São todas opcionais, e ninguém perde.
+- **Cadê todo mundo?** Um modo em que a turma toda corre para se esconder, e a criança procura todos.
+- **Labirintos** com chave, frutinhas e vaga-lume, em cinco temas. Têm um modo próprio no menu.
+- **Fases de plataforma** curtas, sem vidas nem fim de jogo, dentro do cano verde ou direto pelo menu.
 - **Tudo por símbolos e voz**, para quem ainda não lê. O botão de orelha repete a instrução.
 
 ## Para o adulto
 
-A engrenagem do menu abre as opções: dicas, som, tempo, frutas, missões e o nome da criança, usado na missão de juntar letras. O nome fica só no aparelho.
+A engrenagem do menu abre as opções: dicas, som, tempo, frutas e missões.
 
 Para jogar sem internet, abra o jogo uma vez com conexão e espere cerca de um minuto. Para instalar:
 

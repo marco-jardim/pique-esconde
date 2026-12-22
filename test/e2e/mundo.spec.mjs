@@ -122,8 +122,10 @@ test('partida completa em celular retrato', async ({ page }) => {
   test.setTimeout(90000);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.evaluate(() => window.PE.VIEW.W)).toBe(180);
+  // o mapa é sorteado: usa um esconderijo que não esteja embaixo de um botão
   const spot = await page.evaluate(() => {
-    const s = window.PE.G.world.areas[0].spots[0];
+    const A = window.PE.G.world.areas[0], meio = A.h / 2;
+    const s = [...A.spots].sort((a, b) => Math.abs(a.y - meio) + Math.abs(a.x - A.w / 2) - Math.abs(b.y - meio) - Math.abs(b.x - A.w / 2))[0];
     return { x: s.x, y: s.y, h: s.h };
   });
   await teleport(page, 'hider', 0, spot.x, spot.y + 14);
