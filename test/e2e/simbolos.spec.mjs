@@ -7,7 +7,8 @@ let errors;
 test.beforeEach(async ({ page }) => {
   errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  // voz falsa: só registra o que foi pedido
+  // sem gravações e com uma voz falsa, que só registra o que foi pedido
+  await page.route('**/assets/voz/**', (r) => r.fulfill({ status: 404 }));
   await page.addInitScript(() => {
     window.DITO = [];
     Object.defineProperty(window, 'speechSynthesis', {

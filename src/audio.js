@@ -28,17 +28,62 @@ export const sfx={
   hint(){[1200,1500,1200,1500].forEach((f,i)=>tone(f,.06,'square',.05,i*.09))}
 };
 export const NUM=['um','dois','três','quatro','cinco','seis','sete','oito','nove','dez'];
-// queue: espera a fala atual terminar em vez de cortar
+/* ------------------------------------------------------------------- voz */
+// Cada fala toca o áudio gravado pelo elenco (assets/voz). Sem gravação, usa a voz do aparelho.
+let INDICE={};
+const BUF=new Map(),PASTA='assets/voz/',FILA_MAX=3;
+try{fetch(PASTA+'indice.json').then(r=>r.ok?r.json():{}).then(j=>{INDICE=j}).catch(()=>{INDICE={}})}catch{/* recurso opcional indisponível */}
+function carregar(t){
+  if(!BUF.has(t)){
+    const p=fetch(PASTA+INDICE[t]).then(r=>{if(!r.ok)throw new Error('áudio '+r.status);return r.arrayBuffer()}).then(b=>AC.decodeAudioData(b));
+    p.catch(()=>BUF.delete(t));BUF.set(t,p);
+  }
+  return BUF.get(t);
+}
 // a voz pt-BR mais natural que o aparelho tiver
 let VOZ=null;
 const nota=v=>(/natural|neural/i.test(v.name)?8:0)+(/premium|enhanced|aprimorad/i.test(v.name)?6:0)+(/google|luciana|francisca|thalita/i.test(v.name)?3:0)+(/pt.br/i.test(v.lang)?20:0);
 function escolherVoz(){VOZ=speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang)).sort((a,b)=>nota(b)-nota(a))[0]||null}
 try{escolherVoz();speechSynthesis.addEventListener('voiceschanged',escolherVoz)}catch{/* recurso opcional indisponível */}
+
+const fila=[];
+let atual=null;                             // {t,rate,parar}
+const avisa=(ev,t)=>dispatchEvent(new CustomEvent('voz',{detail:{ev,t}}));
+function proxima(){
+  atual=fila.shift()||null;if(!atual)return;
+  const f=atual,fim=()=>{if(atual!==f)return;avisa('fim',f.t);proxima()};
+  avisa('ini',f.t);
+  if(!INDICE[f.t]||!AC||AC.state!=='running'){doAparelho(f,fim);return}
+  carregar(f.t).then(b=>{
+    if(atual!==f)return;
+    const s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.onended=fim;
+    f.parar=()=>{s.onended=null;s.stop()};s.start();
+  }).catch(()=>{if(atual===f)doAparelho(f,fim)});
+}
+// a síntese do navegador nem sempre avisa quando termina: confere de tempos em tempos, com limite
+function doAparelho(f,fim){
+  try{
+    const u=new SpeechSynthesisUtterance(f.t);u.lang='pt-BR';u.rate=f.rate;u.pitch=1.3;if(VOZ)u.voice=VOZ;
+    speechSynthesis.speak(u);
+    const limite=Date.now()+1500+f.t.length*120;
+    const id=setInterval(()=>{if(Date.now()<limite&&(speechSynthesis.speaking||speechSynthesis.pending))return;clearInterval(id);fim()},60);
+    f.parar=()=>{clearInterval(id);speechSynthesis.cancel()};
+  }catch{fim()}
+}
+export function calar(){
+  const f=atual;fila.length=0;atual=null;
+  if(f){avisa('corte',f.t);if(f.parar)f.parar()}
+}
+// queue: espera a fala atual terminar em vez de cortar
 export function speak(t,queue,rate=1.25){
   if(!S.sound)return;
-  try{const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=rate;u.pitch=1.3;if(VOZ)u.voice=VOZ;if(!queue)speechSynthesis.cancel();speechSynthesis.speak(u)}catch{/* recurso opcional indisponível */}
+  if(!queue)calar();
+  fila.push({t,rate,parar:null});
+  if(fila.length>FILA_MAX)fila.shift();     // fala velha demais já perdeu a hora
+  if(!atual)proxima();
 }
-export const falando=()=>{try{return S.sound&&(speechSynthesis.speaking||speechSynthesis.pending)}catch{return false}};
+export const falando=()=>S.sound&&!!atual;
 // contagem: fala mais rápida, para caber no segundo em que o número aparece
 export const speakNum=n=>speak(NUM[n-1],!falando(),1.6);
+export function prepararNumeros(){if(AC)for(const n of NUM)if(INDICE[n])carregar(n).catch(()=>{/* cai na voz do aparelho */})}
 export const FOLGA=.8;                      // quanto a contagem espera a voz terminar, no máximo

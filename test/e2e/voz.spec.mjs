@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 
 // Voz falsa e lenta: cada fala leva 1,3 s na velocidade 1. Registra as que terminaram e as cortadas.
 async function vozLenta(page) {
+  await page.route('**/assets/voz/**', (r) => r.fulfill({ status: 404 }));   // sem gravações: voz do aparelho
   await page.addInitScript(() => {
     const log = { fim: [], cortadas: [] };
     const fila = [];
@@ -51,4 +52,27 @@ test('a contagem enquanto a criança se esconde fala todos os números inteiros'
   const voz = await page.evaluate(() => window.VOZ);
   expect(numeros(voz.fim)).toEqual(NUMEROS);
   expect(numeros(voz.cortadas)).toEqual([]);
+});
+
+// anota o que as gravações tocaram e se a voz do aparelho foi chamada
+async function anotar(page) {
+  await page.addInitScript(() => {
+    window.DIARIO = { ini: [], fim: [], corte: [], aparelho: [] };
+    addEventListener('voz', (e) => window.DIARIO[e.detail.ev].push(e.detail.t));
+    const falar = SpeechSynthesis.prototype.speak;
+    SpeechSynthesis.prototype.speak = function (u) { window.DIARIO.aparelho.push(u.text); return falar.call(this, u); };
+  });
+}
+
+test('com as gravações, a contagem toca os dez números inteiros, sem a voz do aparelho', async ({ page }) => {
+  test.setTimeout(60000);
+  await anotar(page);
+  await page.goto('/');
+  await page.locator('#bCpu').click();
+  await page.locator('#pickRow button').first().click();
+  await expect.poll(async () => numeros((await page.evaluate(() => window.DIARIO)).fim).length, { timeout: 40000 }).toBe(10);
+  const d = await page.evaluate(() => window.DIARIO);
+  expect(numeros(d.fim)).toEqual(NUMEROS);
+  expect(numeros(d.corte)).toEqual([]);
+  expect(numeros(d.aparelho)).toEqual([]);
 });
