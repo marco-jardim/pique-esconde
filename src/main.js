@@ -14,6 +14,7 @@ import {fit,draw} from './render.js';
 import {PAD,pollPad,holdStep} from './input.js';
 import {stepSurprises,plantSurprise} from './scenes.js';
 import {stepAlbum} from './album.js';
+import {ligarOffline} from './offline.js';
 import {stepMissao,pausado,iniciarMissao} from './narrador.js';
 import {alvo} from './missions.js';
 import {stepPlat,abrirPlataforma} from './platview.js';
@@ -72,7 +73,7 @@ let last=0;
 function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;for(let i=0;i<G.turbo;i++)update(dt);draw();requestAnimationFrame(frame)}
 
 /* ------------------------------------------------------------------ boot */
-buildChars();buildMisc();buildFruits();buildIcons();fit();toMenu();requestAnimationFrame(frame);
+buildChars();buildMisc();buildFruits();buildIcons();fit();toMenu();requestAnimationFrame(frame);ligarOffline();
 window.PE={G,S,T,BIO,obj,loadLevel,PAD,VIEW,newRound,toMenu};
 window.PE.plantSurprise=plantSurprise;
 window.PE.missao=iniciarMissao;                                      // começa uma missão específica

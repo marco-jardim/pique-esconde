@@ -13,6 +13,7 @@ export default defineConfig({
     baseURL: `http://127.0.0.1:${port}`,
     viewport: { width: 1280, height: 720 },
     trace: 'retain-on-failure',
+    serviceWorkers: 'block', // só offline.spec.mjs liga
   },
   webServer: {
     command: `node tools/serve.mjs _site ${port}`,
