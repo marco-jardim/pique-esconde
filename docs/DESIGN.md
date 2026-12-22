@@ -90,3 +90,4 @@ Quem procura e entra no cano verde passa por uma fase curta, vista de lado, ante
 - [x] Menus só com símbolos
 - [x] Labirinto, letras e números
 - [x] Voz com personalidade e sotaque carioca
+- [x] Jogo instalável, que abre sem internet
