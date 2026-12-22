@@ -78,12 +78,13 @@ export function adiar(g){g.t=0;g.erros=0}
 export function concluir(g){adiar(g);g.feitas++;g.espera=60;g.limite=5}
 
 // labs: quantos labirintos já saíram; até o segundo, ele ainda vale como novidade
-export function escolher({dentro=false,figurinhas=[],ultima=null,labs=2,r=Math.random}={}){
+// gosto: quanto a criança gosta de cada uma (ritmo.js)
+export function escolher({dentro=false,figurinhas=[],ultima=null,labs=2,r=Math.random,gosto=()=>1}={}){
   const todas=ATIVAS.filter(id=>(!dentro||PAINEL.has(id))&&id!==ultima);
   const novas=todas.filter(id=>!figurinhas.includes(id)||(id==='labirinto'&&labs<2)),l=novas.length?novas:todas;
   // alterna entre missão de mapa e de painel, quando dá
   const outras=ultima?l.filter(id=>PAINEL.has(id)!==PAINEL.has(ultima)):[],fim=outras.length?outras:l;
-  const peso=id=>id==='labirinto'?PESO_LAB:1;
+  const peso=id=>(id==='labirinto'?PESO_LAB:1)*gosto(id);
   let k=r()*fim.reduce((s,id)=>s+peso(id),0);
   return fim.find(id=>(k-=peso(id))<0)??fim[fim.length-1];
 }

@@ -30,12 +30,14 @@ import {FIXAS} from './falas.js';
 import {graca,repetirGraca} from './graca-cena.js';
 import {comecarTurma,quemEsta,achar,tempoDaTurma,pularAbertura} from './turma-cena.js';
 import {comecarModo,limparModo} from './modos.js';
+import {ligado,dosar} from './ritmo.js';
+import {novoRitmo,gostou,terminou,abandonou} from './ritmo-cena.js';
 
 /* ----------------------------------------------------------------- fases */
 const sizeOf=type=>{const o=obj(type);return{w:o.w,h:o.h}};
 export function loadLevel(Lv,maior){
   G.lvl=Lv;const B=BIO[Lv.biome],K=CONTENT[Lv.biome];
-  G.world=makeWorld(Lv,{viewW:GEN_W,viewH:GEN_H,sizeOf,outdoor:B.objs,houses:K.houses,furniture:K.furniture,maior});
+  G.world=makeWorld(Lv,{viewW:GEN_W,viewH:GEN_H,sizeOf,outdoor:B.objs,houses:K.houses,furniture:K.furniture,maior,ajuste:Lv.ajuste});
   G.spots=[];G.bgs=new Map();
   for(const a of G.world.areas){
     for(const s of a.spots)G.spots[s.i]=Object.assign(s,obj(s.type),{checked:false,shake:0,hint:0});
@@ -84,9 +86,10 @@ export function optLabels(){iconLabels()}
 function reset(){G.gen++;G.timers=[];G.tweens=[];G.parts=[];G.busy=false;G.hid=-1;G.tries=0;G.cnt=null;G.hover=G.keyHot=null;
   G.pending=G.trans=G.hold=null;G.arrowT=0;hush();
   G.timer=G.fruits=G.fly=G.clue=G.disf=G.turma=null;G.clueN=G.hudH=0;hideClue();novaRodada();limparModo();$('duo').classList.remove('turma');
-  calar();}
+  calar();novoRitmo();}
 
 export function toMenu(){
+  abandonou();                       // antes do reset, que apaga o que estava em andamento
   reset();G.state='menu';G.run=null;
   loadLevel({seed:Math.random()*1e6|0,biome:pick(Object.keys(BIO)),night:false,fase:1});
   const s=G.world.start;
@@ -124,12 +127,14 @@ function showCover(lines,btn,fn){
 /* -------------------------------------------------------------- rodadas */
 export function newRound(){
   reset();
+  gostou(G.mode,'i');
   if(G.mode==='turma'){comecarTurma(nextLevel());return}
-  loadLevel(nextLevel());
+  loadLevel(dosar(S.ritmo,nextLevel()));
+  G.dicaEm=G.lvl.ajuste.dica;
   const hc=G.p[G.turn%2],sc=G.p[(G.turn+1)%2],s=G.world.start;
   G.hider=mkActor(hc,s.x,s.y);G.seeker=mkActor(sc,s.x,s.y+8);G.hider.vis=G.seeker.vis=false;
   G.actors=[G.hider,G.seeker];
-  if(S.fruits&&!isCpu(sc))G.fruits=makeFruits(G.world,G.lvl.seed,G.sur.itens.map(ocupa));
+  if(S.fruits&&ligado(S.ritmo,'frutas')&&!isCpu(sc))G.fruits=makeFruits(G.world,G.lvl.seed,G.sur.itens.map(ocupa));
   if(isCpu(hc)){G.hid=Math.random()*G.spots.length|0;startCount()}
   else if(isCpu(sc)){beginHiding();toast(lvlName(),iconeCenario(G.lvl.biome))}
   else{G.state='cover';showCover([{img:iconeCenario(G.lvl.biome),txt:lvlName(),cls:'cenario'},{img:SPR[sc].coverUrl,txt:'FECHA OS OLHOS!'},{img:SPR[hc].url,txt:'VAI SE ESCONDER!',cls:'anda'}],'COMEÇAR',beginHiding);speak('Feche os olhos!')}
@@ -215,6 +220,7 @@ export function timeUp(){
 }
 export function addStar(cls){const im=document.createElement('img');im.src=MISC.star;im.alt='';if(cls)im.className=cls;$('stars').appendChild(im)}
 export function showResult(gaveUp,acabou){
+  terminou(null,acabou);
   hush();hideClue();const cpuFound=isCpu(G.seeker.char)&&!gaveUp&&!acabou;
   $('resT').textContent=acabou?'QUE FESTA!':gaveUp?'VOCÊ GANHOU!':cpuFound?'O ROBÔ ACHOU!':'ACHOU!';
   $('stars').textContent='';const q=G.tries/G.spots.length,n=acabou?1:cpuFound||gaveUp||q<=.35?3:q<=.7?2:1;

@@ -17,6 +17,8 @@ import {calmo} from './hud.js';
 import {NOME_BICHO} from './letras.js';
 import {TURMA,FIXAS} from './falas.js';
 import * as T from './turma.js';
+import {ligado} from './ritmo.js';
+import {terminou} from './ritmo-cena.js';
 
 const SUSTO={gato:'pulo',coelho:'cambalhota',urso:'danca',cachorro:'giro',dino:'danca',formiga:'cambalhota',besouro:'giro'};
 const PASSO_FILA=7,ESPERA_DICA=15;
@@ -40,14 +42,14 @@ function mirar(){const e=daVez();G.hid=e?e.spot:-1;if(e)G.hider=e.a}
 /* ------------------------------------------------------------- abertura */
 export function comecarTurma(lv){
   const n=T.quantos(S.turma);
-  loadLevel({...lv,fase:T.faseDaTurma(n),night:false},T.MAIOR);
+  loadLevel({...lv,fase:T.faseDaTurma(n),night:false,ajuste:{faseMax:ligado(S.ritmo,'grandes')?99:1}},T.MAIOR);
   const s=G.world.start,meu=G.p[0],chars=T.sorteados(ANIMALS,meu,n,lv.seed),onde=T.esconderijos(G.world,n,lv.seed);
   const eu=mkActor(meu,s.x+56,s.y+8);eu.cover=true;
   const plano=T.abertura(G.world,onde,lv.seed);
   const lista=chars.map((c,i)=>{const a=mkActor(c,plano[i].de.x,plano[i].de.y);a.amigo=true;return{char:c,a,spot:onde[i],plano:plano[i],achado:false,quando:-9,ordem:0}});
   G.seeker=eu;G.hider=lista[0].a;G.actors=[eu,...lista.map(e=>e.a)];
   G.turma={n,lista,fase:'abertura',t:0,achados:0,ajudas:0,dicaT:0,aponta:null,rastro:[],nuvens:[],ja:false,po:0,boing:0,acabou:false};
-  if(S.fruits)G.fruits=makeFruits(G.world,G.lvl.seed,G.sur.itens.map(ocupa));
+  if(S.fruits&&ligado(S.ritmo,'frutas'))G.fruits=makeFruits(G.world,G.lvl.seed,G.sur.itens.map(ocupa));
   G.state='turma';show(null);prepararNumeros();speak(TURMA.olha,true);
 }
 // um toque pula a abertura (depois de um instante, para o toque que escolheu o bichinho não pular)
@@ -187,7 +189,7 @@ function roda(dt){
   if(antes<6&&t.t>=6)resultado();
 }
 function resultado(){
-  const t=G.turma;hush();hideClue();
+  const t=G.turma;terminou(null);hush();hideClue();
   const q=Math.max(0,G.tries-t.achados)/G.spots.length,n=t.acabou?1:q<=.35?3:q<=.7?2:1;
   G.run.stars+=n;$('stars').textContent='';
   for(let i=0;i<(t.acabou?1:3);i++)addStar(i>=n?'off':'');

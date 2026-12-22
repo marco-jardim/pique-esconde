@@ -14,6 +14,7 @@ import {iniciarBusca,oficina} from './robo-cena.js';
 import {abrirDemo} from './demo.js';
 import {desvio,V_ANDA} from './robo.js';
 import * as D from './disfarce.js';
+import {ligado} from './ritmo.js';
 import {DISFARCE} from './falas.js';
 import {FALA_HA,FALA_OBJETO,FALA_CUTUCA,FALA_PSIU,FALA_ENCOSTA,FALA_EM_CIMA,FALA_QUASE,FALA_DESISTO,FALA_GANHOU,FALA_ACHEI,FALA_ABRACO} from './robo-falas.js';
 
@@ -21,7 +22,7 @@ const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fala=t=>speak(t,true);
 const SHADOW='rgba(25,30,60,.24)',VERDE='rgba(110,220,100,.55)',AMARELO='rgba(255,210,63,.65)';
 
-export const podeDisfarcar=()=>G.state==='hiding'&&!G.disf&&!!G.seeker&&isCpu(G.seeker.char)&&!G.busy&&!G.trans&&!G.sur.cena&&!G.plat;
+export const podeDisfarcar=()=>ligado(S.ritmo,'disfarce')&&G.state==='hiding'&&!G.disf&&!!G.seeker&&isCpu(G.seeker.char)&&!G.busy&&!G.trans&&!G.sur.cena&&!G.plat;
 
 /* ---- virar objeto */
 export function disfarcar(){

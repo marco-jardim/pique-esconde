@@ -2,7 +2,9 @@
 import {C,X,G,VIEW,tween,isCpu} from './state.js';
 import {SPD,walkTo,enter} from './actors.js';
 import {fe} from './biomes.js';
-import {sfx,speak} from './audio.js';
+import {sfx,speak,S} from './audio.js';
+import {ligado} from './ritmo.js';
+import {gostou} from './ritmo-cena.js';
 import {MISC} from './sprites/misc.js';
 import {surprise,SURPRISES} from './sprites/surprises.js';
 import {placeSurprises,anchorX,ocupa,luzDe,ELEVA} from './surprises.js';
@@ -16,7 +18,7 @@ const DUR={cano:3,blocoSurpresa:3.6,lagartao:4.8,caminhao:4.6,ovo:3.4,heroi:4.4}
 const BATIDAS=[.4,1.4,2.4];                                // instantes em que o bloco solta moeda
 const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-export function setupSurprises(){G.sur={itens:placeSurprises(G.world,achadas()),cena:null,filhote:null};G.quadro=null;tremor(null)}
+export function setupSurprises(){G.sur={itens:ligado(S.ritmo,'surpresas')?placeSurprises(G.world,achadas()):[],cena:null,filhote:null};G.quadro=null;tremor(null)}
 // durante a cena a câmera abre espaço para a surpresa inteira ficar abaixo do HUD
 function enquadrar(c){
   if(!c||c.curta){G.quadro=null;return}
@@ -32,10 +34,11 @@ function play(a,it){
   G.busy=true;
   if(it.vazio){sfx.empty();G.sur.cena={it,a,t:0,d:.5,curta:true};return}
   G.sur.cena={it,a,t:0,d:DUR[it.id],nova:guardar(it.id),moedas:0};
-  jingle(it.id);speak(SURPRISES[it.id].fala,true);
+  jingle(it.id);speak(SURPRISES[it.id].fala,true);gostou(it.id,'i');
 }
 function fim(c){
   const U=G.sur,it=c.it;U.cena=null;G.busy=false;c.a.z=0;
+  if(!c.largou)gostou(it.id,'t');
   if(it.id==='ovo'){it.nascido=true;U.filhote={x:it.x,y:it.y,area:0,segue:G.state==='seeking',t:0,moving:false,face:-1}}
   if(c.nova)colar(it.id,c.a.x-G.cam.x,c.a.y-24-G.cam.y);       // sai de perto do bicho, que está na tela
 }
@@ -52,7 +55,7 @@ function viajar(c){
     // quem procura passa por uma fase de plataforma no caminho; quem se esconde vai direto
     if(G.state!=='seeking'||a!==G.seeker||isCpu(a.char)){sair(false);return}
     hideClue();G.platVisitas=(G.platVisitas||0)+1;
-    abrirPlataforma({seed:G.lvl.seed*31+G.platVisitas,char:a.char,onExit:sair});
+    abrirPlataforma({seed:G.lvl.seed*31+G.platVisitas,char:a.char,onExit:ok=>{if(!ok){c.largou=true;gostou(it.id,'a',true)}sair(ok)}});
   });
 }
 // o bichinho pula e bate no bloco por baixo

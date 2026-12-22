@@ -2,7 +2,8 @@
    morre junto com a fase (G.gen), sem atrasar o jogo: nada aqui mexe em G.busy. */
 import {OL,clamp} from './util.js';
 import {X,G,VIEW,tween} from './state.js';
-import {tone} from './audio.js';
+import {tone,sfx,S} from './audio.js';
+import {ligado} from './ritmo.js';
 import {fe,px} from './biomes.js';
 import {obj} from './sprites/spots.js';
 import {GRACAS,CURTA,variante} from './gracas.js';
@@ -19,6 +20,7 @@ function ativas(){
 }
 export function graca(s,{curta=false}={}){
   const d=GRACAS[s.type];if(!d)return null;
+  if(!ligado(S.ritmo,'gracas')){sfx.empty();return null}   // ainda não apresentadas: só o "vazio"
   const vez=VEZES.get(s)||0;VEZES.set(s,vez+1);
   const g={s,d,gen:G.gen,p:0,curta,dur:curta?Math.min(CURTA,d.dur):d.dur,v:variante(G.lvl.seed,s.i,vez),estouradas:new Set()};
   ativas();ATIVAS.set(s.i,g);

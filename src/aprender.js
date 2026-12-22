@@ -45,6 +45,7 @@ export function showClue(){
 }
 export function giveHint(){
   const kind=kindAt(G.clueN++),s=G.spots[G.hid];
+  G.ajudas++;
   if(G.turma)G.turma.ajudas++;
   if(kind==='espiar'){hideClue();s.hint=1.4;G.arrowT=3;sfx.hint();return}
   G.clue=makeClue(kind,G.world,s,TRAITS);if(G.turma)G.clue.quem=G.hider.char;   // a pista é sobre este, mesmo que a vez mude

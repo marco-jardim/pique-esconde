@@ -153,6 +153,16 @@ box-shadow:0 0 0 calc(var(--u)*1) var(--ink),0 calc(var(--u)*3) 0 0 var(--sun-d)
 #config .ic{height:calc(var(--u)*16)}
 #opts .btn.sm{width:max(64px,calc(var(--u)*44));min-height:max(64px,calc(var(--u)*36));justify-content:center}
 #opts .btn>span{position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;white-space:normal;font-size:calc(var(--u)*3)}
+/* MENU e SOM quadrados, no tamanho que bordas.js usa para a margem da câmera */
+#hud .mini{width:max(64px,calc(var(--u)*18));height:max(64px,calc(var(--u)*18))}
+/* ritmo: os dois botões do adulto ao lado do voltar, e o brilho de estreia */
+#cfgRow{flex-wrap:nowrap;align-items:center}
+#oRitmo[data-tudo="0"] .tudo,#oRitmo[data-tudo="1"] .poucos{display:none}
+#oZero{touch-action:none;-webkit-touch-callout:none}
+#oZero .ic{height:calc(var(--u)*16)}
+#oZero .anel{stroke-dasharray:100;stroke-dashoffset:100}
+.estreia{animation:brilhar .5s ease-in-out infinite alternate;box-shadow:0 0 0 calc(var(--u)*2) #fff,0 0 calc(var(--u)*10) calc(var(--u)*4) var(--sun)}
+@keyframes brilhar{to{filter:brightness(1.25);scale:1.12}}
 .btn.desl{background:#c3c9d4}
 .btn.desl .ic{filter:grayscale(1) opacity(.55)}
 .btn.desl::after{content:"";position:absolute;left:10%;right:10%;top:45%;height:calc(var(--u)*3);background:#c0392b;transform:rotate(-30deg)}

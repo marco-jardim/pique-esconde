@@ -15,6 +15,7 @@ import {desenharRobo,roboList,roboTopo} from './robo-cena.js';
 import {desenharCorpo,gracaList,gracaLights} from './graca-cena.js';
 import {desenharDisfarce,disfarceList,disfarceLights,disfarceTopo,disfarceTela} from './disfarce-cena.js';
 import {desenharAmigo,quemEsta,turmaTopo,turmaTela} from './turma-cena.js';
+import {ritmoTopo} from './ritmo-cena.js';
 
 const SHADOW='rgba(25,30,60,.24)';
 let NIGHT=null;
@@ -112,12 +113,26 @@ function ajudaArrow(cx,cy){
   arrow(px,py,(x-px)/l,(y-py)/l,3);
 }
 
+// a margem além do mapa é pintada no tom do chão (em cima, no tom do alto): nunca se vê vazio
+const TONS=new WeakMap();
+function tom(bg){
+  let t=TONS.get(bg);
+  if(!t){
+    const c=mkCanvas(1,1),x=c.getContext('2d',{willReadFrequently:true});
+    t=[0,bg.height-8].map(y=>{x.drawImage(bg,0,y,bg.width,8,0,0,1,1);const[r,g,b]=x.getImageData(0,0,1,1).data;return`rgb(${r},${g},${b})`});
+    TONS.set(bg,t);
+  }
+  return t;
+}
+
 export function draw(){
   if(!G.world)return;
   if(G.plat&&drawPlat())return;
   const A=G.world.areas[G.view],{W,H}=VIEW,cx=Math.round(G.cam.x),cy=Math.round(G.cam.y),out=A.kind==='fora';
   const seen=(x0,x1,y0,y1)=>x1>=cx&&x0<=cx+W&&y1>=cy&&y0<=cy+H;
-  if(A.w<W||A.h<H){X.fillStyle='#2b1b2e';X.fillRect(0,0,W,H)}
+  if(G.margem){const[alto,chao]=tom(G.bgs.get(A.id));X.fillStyle=chao;X.fillRect(0,0,W,H);
+    if(cy<0){X.fillStyle=alto;X.fillRect(0,0,W,-cy)}}
+  else if(A.w<W||A.h<H){X.fillStyle='#2b1b2e';X.fillRect(0,0,W,H)}
   X.drawImage(G.bgs.get(A.id),-cx,-cy);
   X.save();X.translate(-cx,-cy);
   if(!out)for(const d of A.doors)drawDoor(d);
@@ -148,6 +163,7 @@ export function draw(){
   disfarceTopo(A);
   roboTopo(A);
   turmaTopo(A);
+  ritmoTopo(A);
   X.restore();
   disfarceTela(cx,cy);
   turmaTela();

@@ -25,6 +25,7 @@ import {disparar,resumo} from './graca-cena.js';
 import {stepDisfarce,disfarcar,psiu} from './disfarce-cena.js';
 import {stepTurma,quemEsta,daVez,pularAbertura,apontar} from './turma-cena.js';
 import {stepModo} from './modos.js';
+import {stepRitmo} from './ritmo-cena.js';
 
 /* ------------------------------------------------------------- atualizar */
 const wrap=(v,from,size)=>from+((v-from)%size+size)%size;
@@ -52,6 +53,7 @@ function update(dt){
   }
   stepDisfarce(dt);
   stepTurma(dt);
+  stepRitmo(dt,PAD.pAct);
   const me=human();
   G.keyHot=me?nearThing(me):null;
   if(me&&me.moving){G.stepT-=dt;if(G.stepT<=0){G.stepT=.24;sfx.step()}}
@@ -60,7 +62,7 @@ function update(dt){
   if(G.state==='hiding'&&G.cnt&&!G.sur.cena){const c=G.cnt;c.t-=dt;    // a contagem espera a surpresa
     if(c.t<=0&&(c.t<=-FOLGA||!falando())){if(c.n<10){c.n++;c.t=1;say(String(c.n),G.seeker);sfx.count(c.n);speakNum(c.n)}else{c.t=1e9;say('...',G.seeker)}}}
   if(G.state==='seeking'&&!G.sur.cena&&!pausado()&&S.hints&&!isCpu(G.seeker.char)&&G.hid>=0){
-    G.hintT+=dt;if(G.hintT>13){G.hintT=6;giveHint()}}
+    G.hintT+=dt;if(G.hintT>G.dicaEm){G.hintT=G.dicaEm-7;giveHint()}}   // a primeira pista vem conforme o ritmo; as outras, a cada 7 s
   stepAprender(dt);
   stepMissao(dt);
   follow(dt);

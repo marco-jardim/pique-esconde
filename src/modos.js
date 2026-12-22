@@ -12,12 +12,14 @@ import {abrirPlataforma} from './platview.js';
 import {TEMAS_PLAT} from './platform.js';
 import {MODOS,DEMO} from './falas.js';
 import {toMenu} from './rounds.js';
+import {gostou,terminou} from './ritmo-cena.js';
 
 const DUR_FESTA=1.8;
 
 export function comecarModo(id,char){
   G.modo={id,char,n:0,gen:G.gen,fase:'jogo',t:0,parado:0,ajudou:false,seed:Math.random()*1e6|0,fala:MODOS[id]};
   $('bCasa').hidden=false;
+  gostou(id,'i');
   speak(MODOS[id],true);
   proximo();
 }
@@ -49,6 +51,7 @@ function plataforma(m){
 function festa(){
   const m=G.modo;if(!m)return;
   m.fase='festa';m.t=0;m.n++;
+  terminou(m.id);                       // cada desafio vencido conta como uma partida
   const l=$('festaEstrelas'),im=document.createElement('img');im.alt='';im.src=MISC.star;
   if(l.children.length>=10)l.textContent='';
   l.appendChild(im);$('festa').hidden=false;
