@@ -27,6 +27,7 @@ import {iconeCenario} from './simbolos.js';
 import {lupa,urlTile} from './tiles.js';
 import {NOME_BICHO} from './letras.js';
 import {FIXAS} from './falas.js';
+import {graca,repetirGraca} from './graca-cena.js';
 
 /* ----------------------------------------------------------------- fases */
 const sizeOf=type=>{const o=obj(type);return{w:o.w,h:o.h}};
@@ -159,16 +160,17 @@ function beginSeeking(){
 }
 export function skipCount(){if(G.state!=='count')return;G.gen++;G.timers=[];calar();beginSeeking()}
 function check(s,cb){
-  if(G.busy)return;G.busy=true;s.shake=.5;sfx.shake();
+  if(G.busy)return;
+  if(s.checked){repetirGraca(s);if(cb)cb();return}   // de novo! sem contar tentativa nem parar o jogo
+  G.busy=true;s.shake=.5;sfx.shake();
   after(.55,()=>{
     if(s.checked){G.busy=false;if(cb)cb();return}
     G.tries++;
     if(s.i===G.hid){found(s);return}
-    s.checked=true;sfx.empty();palpiteErrado();
-    G.parts.push({kind:pick(BIO[G.lvl.biome].crit),area:s.area,x:s.x,y:s.y-s.h*.6,t:0,dir:Math.random()<.5?-1:1});
+    s.checked=true;palpiteErrado();graca(s);
     if(isCpu(G.seeker.char))say('?',G.seeker,.7);
     G.hintT=Math.min(G.hintT,6);
-    after(.35,()=>{G.busy=false;if(cb)cb()});
+    after(.25,()=>{G.busy=false;if(cb)cb()});   // .55 + .25: livre antes de 0,9 s mesmo com quadro lento; a graça segue em cena
   });
 }
 export function confetti(area){

@@ -12,6 +12,7 @@ import {surpriseList,surpriseLights} from './scenes.js';
 import {missionList,missionLights,drawNarrador,alvoSeta} from './narrador.js';
 import {drawPlat} from './platview.js';
 import {desenharRobo,roboList,roboTopo} from './robo-cena.js';
+import {desenharCorpo,gracaList,gracaLights} from './graca-cena.js';
 
 const SHADOW='rgba(25,30,60,.24)';
 let NIGHT=null;
@@ -41,6 +42,7 @@ function drawSpot(s){
     const hx=Math.round(s.x+side*(s.w/2-9+k*9)-8),hy=Math.round(s.y-21);
     X.drawImage(SPR[G.hider.char].f[0],0,0,16,13,hx,hy,16,13);
     if(k>.5)X.drawImage(MISC.note,hx+(side>0?14:-7),hy-9)}
+  if(desenharCorpo(s,ox))return;   // fazendo graça: aceso, em movimento e sem o X
   X.drawImage(s.checked?s.d:s.c,Math.round(s.x-s.w/2)+ox,Math.round(s.y-s.h+1));
   if(s.checked)X.drawImage(MISC.x,Math.round(s.x-3),Math.round(s.y-s.h-8));
 }
@@ -81,6 +83,7 @@ function drawNight(cx,cy){
   for(const s of G.world.areas[0].spots)if(s.hint>0)light(s.x,s.y-10,24);
   surpriseLights(light);
   missionLights(light);
+  gracaLights(light);
   X.drawImage(NIGHT,0,0);
 }
 // dica quando o escondido está fora da tela ou em outra área (aponta para a porta que leva a ele)
@@ -118,6 +121,7 @@ export function draw(){
   surpriseList(list,A,seen);
   missionList(list,A,seen);
   roboList(list,A);
+  gracaList(list,A);
   for(const a of G.actors)if(a.vis&&a.area===A.id&&seen(a.x-10,a.x+10,a.y-32,a.y+4))list.push([a.y,drawActor,a]);
   if(out&&G.fruits&&(G.state==='seeking'||G.state==='found'))for(const f of G.fruits.items)if(!f.got&&seen(f.x-8,f.x+8,f.y-14,f.y+3))list.push([f.y,drawFruit,f]);
   list.sort((p,q)=>p[0]-q[0]);

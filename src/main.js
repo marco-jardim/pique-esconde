@@ -21,6 +21,7 @@ import {stepPlat,abrirPlataforma} from './platview.js';
 import {stepHop} from './hop.js';
 import {stepOcioso} from './simbolos.js';
 import {stepRobo} from './robo-cena.js';
+import {disparar,resumo} from './graca-cena.js';
 
 /* ------------------------------------------------------------- atualizar */
 const wrap=(v,from,size)=>from+((v-from)%size+size)%size;
@@ -79,3 +80,4 @@ window.PE.plantSurprise=plantSurprise;
 window.PE.missao=iniciarMissao;                                      // começa uma missão específica
 window.PE.alvo=()=>G.mis.m?alvo(G.mis.m,G.seeker):null;            // o próximo passo dela
 window.PE.abrirPlataforma=abrirPlataforma;
+window.PE.graca=disparar;window.PE.gracas=resumo;                    // graça de um tipo e as que estão em cena

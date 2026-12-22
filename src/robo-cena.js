@@ -4,7 +4,7 @@ import {sfx,tone,speak,falando,wake} from './audio.js';
 import {X,G,VIEW,isCpu,after,tween} from './state.js';
 import {walkTo,enter} from './actors.js';
 import {pathTo,bounds} from './world.js';
-import {BIO} from './biomes.js';
+import {graca} from './graca-cena.js';
 import {MISC} from './sprites/misc.js';
 import {POSES,PROPS,icone} from './sprites/robot.js';
 import {popOut,confetti,showResult} from './rounds.js';
@@ -81,9 +81,7 @@ function checar(c,s,fim){
     c.esp(.45,()=>{
       s.shake=.5;sfx.shake();c.r.pose='espiaD';
       c.esp(.55,()=>{
-        s.checked=true;G.tries++;c.R.erros++;sfx.empty();
-        const crit=BIO[G.lvl.biome].crit;
-        G.parts.push({kind:crit[Math.random()*crit.length|0],area:s.area,x:s.x,y:s.y-s.h*.6,t:0,dir:Math.random()<.5?-1:1});
+        s.checked=true;G.tries++;c.R.erros++;graca(s,{curta:true});
         c.r.pose=null;balao('duvida',.8);c.esp(.9,fim);
       });
     });

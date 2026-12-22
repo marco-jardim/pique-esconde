@@ -20,6 +20,7 @@ import {limparNome} from './letras.js';
 import {OPCOES,TEMPO_FALA} from './falas.js';
 import {ICONS} from './sprites/icons.js';
 import {risadinha} from './robo-cena.js';
+import {estourar} from './graca-cena.js';
 
 const screenPt=e=>{const r=C.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*VIEW.W,y:(e.clientY-r.top)/r.height*VIEW.H}};
 const toWorld=p=>({x:p.x+Math.round(G.cam.x),y:p.y+Math.round(G.cam.y)});
@@ -28,6 +29,7 @@ C.addEventListener('pointerdown',e=>{
   if(e.button>0||G.plat)return;
   wake();G.input='ptr';setSel(null);const a=human(),p=screenPt(e);
   if(tocarNarrador(toWorld(p))){e.preventDefault();return}
+  if(estourar(toWorld(p))){e.preventDefault();return}   // bolha de sabão: estoura no dedo
   if(risadinha()){e.preventDefault();return}   // escondido do robô, tocar na tela faz rir
   if(!a){if((G.busy||G.trans)&&G.state==='seeking'&&!isCpu(G.seeker.char))G.pending={...toWorld(p),area:G.view};return}
   e.preventDefault();
