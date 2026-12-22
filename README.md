@@ -4,23 +4,46 @@ Jogo de pique-esconde em pixel art, no espírito dos videogames de 16 bits, feit
 
 **Jogar agora: <https://marco-jardim.github.io/pique-esconde/>**
 
+| | |
+|---|---|
+| ![Jardim gigante, com um formigueiro que é uma casa](docs/img/jardim.png) | ![Dentro de uma casa, com móveis para se esconder](docs/img/casa.png) |
+| ![O Professor Besouro propõe levar cada besouro à flor da mesma cor](docs/img/missao.png) | ![Fase de plataforma dentro do cano](docs/img/plataforma.png) |
+
 Funciona no navegador do celular, do tablet ou do computador. Não tem anúncio, compra, cadastro nem coleta de dados.
 
 ## Como se joga
 
 1. Cada jogador escolhe um bichinho.
-2. Um fecha os olhos e o outro escolhe um esconderijo.
+2. Um fecha os olhos e o outro escolhe um esconderijo, do lado de fora ou dentro de uma casa.
 3. Depois da contagem até dez, quem fechou os olhos sai procurando.
 4. Na rodada seguinte, os papéis se invertem.
 
-Também dá para jogar contra o robô.
+Também dá para jogar contra o robô, que é atrapalhado e às vezes desiste. Enquanto ele procura, quem se escondeu pode dar uma risadinha para despistá-lo.
 
-| Controle | Andar | Esconder ou procurar |
-|---|---|---|
-| Toque ou mouse | tocar no lugar | tocar no esconderijo |
-| Teclado | setas ou WASD | espaço ou Enter |
-| Controle | direcional | qualquer botão de ação |
+| Controle | Andar | Esconder, procurar, entrar | Pular |
+|---|---|---|---|
+| Toque ou mouse | tocar no lugar ou segurar | tocar no esconderijo ou na casa | botão de seta para cima |
+| Teclado | setas ou WASD | espaço ou Enter | J (na plataforma, espaço) |
+| Controle | direcional | qualquer botão de ação | o mesmo botão, longe de um esconderijo |
 
+## O que tem no jogo
+
+- **Oito cenários** que rolam nos quatro sentidos, com casas para entrar, e sete bichinhos.
+- **Surpresas escondidas** que viram figurinhas. O álbum recomeça a cada vez que o jogo abre.
+- **Professor Besouro**, que aparece quando a busca demora e propõe uma de 14 mini-missões: contar formigas, combinar cores, labirinto, letras, números, memória e outras. São todas opcionais, e ninguém perde.
+- **Fases de plataforma** curtas dentro do cano verde, sem vidas nem fim de jogo.
+- **Tudo por símbolos e voz**, para quem ainda não lê. O botão de orelha repete a instrução.
+
+## Para o adulto
+
+A engrenagem do menu abre as opções: dicas, som, tempo, frutas, missões e o nome da criança, usado na missão de juntar letras. O nome fica só no aparelho.
+
+Para jogar sem internet, abra o jogo uma vez com conexão e espere cerca de um minuto. Para instalar:
+
+- **Android:** no menu do navegador, toque em "Instalar app" ou "Adicionar à tela inicial".
+- **iPhone e iPad:** no Safari, toque em Compartilhar e em "Adicionar à Tela de Início".
+
+Uma versão nova é baixada em segundo plano e entra quando o jogo é aberto de novo.
 ## Para onde o jogo vai
 
 O plano, com as decisões de design e o que já foi entregue, está em [docs/DESIGN.md](docs/DESIGN.md).
@@ -40,6 +63,8 @@ npm run test:e2e   # testa o que está em _site/
 ```
 
 As falas ficam em `src/falas.js`. Ao mudar alguma, regrave com `node tools/voz/gravar.mjs` (pede `GEMINI_API_KEY` e ffmpeg).
+
+Os ícones e as imagens deste README saem do próprio jogo, com `node tools/imagens.mjs`.
 
 Cada push em `main` que passa na CI é publicado no GitHub Pages.
 
