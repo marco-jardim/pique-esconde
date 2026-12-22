@@ -39,12 +39,14 @@ npx playwright install chromium
 npm run test:e2e   # testa o que está em _site/
 ```
 
+As falas ficam em `src/falas.js`. Ao mudar alguma, regrave com `node tools/voz/gravar.mjs` (pede `GEMINI_API_KEY` e ffmpeg).
+
 Cada push em `main` que passa na CI é publicado no GitHub Pages.
 
 Quer ajudar? Leia o [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licença
 
-[GPL-3.0-or-later](LICENSE). Os gráficos e sons são gerados por código e seguem a mesma licença. A fonte Press Start 2P usa a [SIL Open Font License](assets/fonts/OFL.txt).
+[GPL-3.0-or-later](LICENSE). Os gráficos e efeitos sonoros são gerados por código e seguem a mesma licença. As falas usam vozes sintéticas, geradas com o Gemini TTS e guardadas em `assets/voz`; o jogo não chama nenhum serviço de voz. A fonte Press Start 2P usa a [SIL Open Font License](assets/fonts/OFL.txt).
 
 As surpresas escondidas são homenagens com desenhos originais. O projeto não tem vínculo com nenhuma marca ou estúdio.

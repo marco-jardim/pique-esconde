@@ -4,7 +4,7 @@ import {SPR,ANIMALS} from './sprites/chars.js';
 import {obj} from './sprites/spots.js';
 import {MISC} from './sprites/misc.js';
 import {BIO,mkBG} from './biomes.js';
-import {S,sfx,speak,speakNum,falando,FOLGA,wake} from './audio.js';
+import {S,sfx,speak,calar,prepararNumeros,speakNum,falando,FOLGA,wake} from './audio.js';
 import {G,VIEW,isCpu,follow,after,tween,say,hush,toast} from './state.js';
 import {mkActor,walkTo,enter,lookAt} from './actors.js';
 import {makeWorld,bounds,GEN_W,GEN_H} from './world.js';
@@ -77,7 +77,7 @@ export function optLabels(){iconLabels()}
 function reset(){G.gen++;G.timers=[];G.tweens=[];G.parts=[];G.busy=false;G.hid=-1;G.tries=0;G.cnt=null;G.hover=G.keyHot=null;
   G.pending=G.trans=G.hold=null;G.arrowT=0;hush();
   G.timer=G.fruits=G.fly=G.clue=null;G.clueN=G.hudH=0;hideClue();novaRodada();
-  try{speechSynthesis.cancel()}catch{/* recurso opcional indisponível */}}
+  calar();}
 
 export function toMenu(){
   reset();G.state='menu';G.run=null;
@@ -100,7 +100,7 @@ export function showPick(){
     b.addEventListener('click',()=>{if(row.dataset.escolhido)return;row.dataset.escolhido=c;wake();sfx.sel();b.classList.add('pula');speak(NOME_BICHO[c],true);
       const segue=n=>{if(falando()&&n<10)after(.1,()=>segue(n+1));else picked(c)};after(.6,()=>segue(0))});row.appendChild(b)});   // o nome não é cortado
   delete row.dataset.escolhido;
-  show('pick');speak(G.pickIdx?FIXAS.outro:FIXAS.escolher,true);
+  show('pick');prepararNumeros();speak(G.pickIdx?FIXAS.outro:FIXAS.escolher,true);
 }
 function picked(c){
   if(G.mode==='2p'){if(G.pickIdx===0){G.p[0]=c;G.pickIdx=1;showPick();return}G.p[1]=c}
@@ -155,7 +155,7 @@ function beginSeeking(){
   G.focus=a;follow(Infinity);banner(a.char,'PROCURE!');show(null);
   G.timer=mkTimer(S.timer);speak('Agora procure!',true);
 }
-export function skipCount(){if(G.state!=='count')return;G.gen++;G.timers=[];try{speechSynthesis.cancel()}catch{/* recurso opcional indisponível */}beginSeeking()}
+export function skipCount(){if(G.state!=='count')return;G.gen++;G.timers=[];calar();beginSeeking()}
 function check(s,cb){
   if(G.busy)return;G.busy=true;s.shake=.5;sfx.shake();
   after(.55,()=>{

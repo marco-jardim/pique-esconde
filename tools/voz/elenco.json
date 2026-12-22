@@ -1,0 +1,17 @@
+{
+  "besouro": {
+    "voz": "voice_ljdj4lc8wr8l",
+    "genero": "male",
+    "persona": "A wildly over-the-top beetle professor in a Brazilian children's puppet show. Cartoon character voice, nasal and elastic, cracks into squeaks when excited, swoops from low conspiratorial rumble to high delighted shriek within one sentence, stretches vowels, rolls words, giggles and snorts. Maximum theatrical energy. Native Brazilian Portuguese."
+  },
+  "narradora": {
+    "voz": "voice_m7aur7ag8a1u",
+    "genero": "female",
+    "persona": "A hyper-expressive Brazilian clown and children's theater actress performing for a room of four-year-olds. Huge smile in the voice, enormous pitch swings, long stretched vowels, loud gasps, sudden whispers, bubbling laughter. Maximum theatrical energy. Native Brazilian Portuguese."
+  },
+  "robo": {
+    "voz": "voice_lnl8c8vu22tm",
+    "genero": "male",
+    "persona": "An extremely silly, clumsy cartoon robot from a Brazilian children's show. Very high squeaky voice that wobbles, hiccups and cracks, panics over nothing, melodramatic, adorable, slapstick comic timing. Maximum theatrical energy. Native Brazilian Portuguese."
+  }
+}
