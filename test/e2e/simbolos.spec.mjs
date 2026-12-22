@@ -55,7 +55,7 @@ async function procurar(page) {
 }
 
 test('menu, opções, escolha e álbum não dependem de texto', async ({ page }) => {
-  await expect(page.locator('#modos button')).toHaveCount(3);
+  await expect(page.locator('#modos button')).toHaveCount(4);
   await conferir(page, 'menu');
   await page.locator('#bCfg').click();
   await conferir(page, 'opções');

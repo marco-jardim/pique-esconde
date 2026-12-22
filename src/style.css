@@ -71,6 +71,8 @@ box-shadow:0 0 0 calc(var(--u)*1) var(--ink),0 calc(var(--u)*3) 0 0 var(--sun-d)
 #stage.comHud #toast{top:calc(var(--u)*57)}
 #duo{display:flex;gap:calc(var(--u)*10)}
 #duo:empty{display:none}
+#duo.turma{flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*4)}
+#duo.turma img{width:calc(var(--u)*20);height:calc(var(--u)*25)}
 #duo img{width:calc(var(--u)*24);height:calc(var(--u)*30);animation:pulo .6s ease-in-out infinite alternate}
 @keyframes pulo{to{transform:translateY(calc(var(--u)*-4))}}
 /* álbum de figurinhas */

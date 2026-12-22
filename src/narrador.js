@@ -19,6 +19,7 @@ import {cartao} from './tiles.js';
 import {SPR} from './sprites/chars.js';
 import {FIXAS,COR_FALA} from './falas.js';
 import {saveS} from './audio.js';
+import {ocupados} from './turma-cena.js';
 
 const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COR={vermelho:'Vermelho',azul:'Azul',amarelo:'Amarelo'};
@@ -137,7 +138,7 @@ function premiar(){
   if(id==='tatu')correr(1);
   M.concluir(s.g);G.run.stars++;G.hintT=0;
   confetti(a.area);sfx.found();fala(M.festejo(s.m));
-  const lista=M.ajudaForte(G.spots,G.hid);
+  const lista=M.ajudaForte(G.spots,ocupados());if(G.turma)G.turma.ajudas+=3;
   s.varre=lista.map(i=>G.spots[i]);s.varreT=lista.length?3:0;
   for(const x of s.varre)x.checked=true;
   G.arrowT=4;

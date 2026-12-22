@@ -14,6 +14,7 @@ import {drawPlat} from './platview.js';
 import {desenharRobo,roboList,roboTopo} from './robo-cena.js';
 import {desenharCorpo,gracaList,gracaLights} from './graca-cena.js';
 import {desenharDisfarce,disfarceList,disfarceLights,disfarceTopo,disfarceTela} from './disfarce-cena.js';
+import {desenharAmigo,quemEsta,turmaTopo,turmaTela} from './turma-cena.js';
 
 const SHADOW='rgba(25,30,60,.24)';
 let NIGHT=null;
@@ -30,6 +31,7 @@ function shadow(x,y,rx,ry){fe(X,x,y,rx,ry,SHADOW)}
 function drawActor(a){
   if(a.pose){shadow(a.x,a.y,7,2);desenharRobo(a);return}
   if(a.disf){desenharDisfarce(a);return}
+  if(a.amigo){desenharAmigo(a);return}
   const s=SPR[a.char];let img=s.f[0],bob=0;
   if(a.cover)img=s.cover;
   else if(a.moving){const k=(a.t*9|0)%4;img=s.f[[0,1,0,2][k]];bob=k%2}
@@ -40,9 +42,10 @@ function drawActor(a){
 function drawSpot(s){
   const ox=s.shake>0||s.hint>0?(Math.sin(G.time*42)>0?1:-1):0;
   shadow(s.x,s.y,s.w/2-1,3);
-  if(s.hint>0&&G.hider){const k=Math.sin(Math.min(1,s.hint/1.4)*Math.PI),side=s.x<G.world.areas[s.area].w/2?1:-1;   // o bichinho espia pelo lado
+  const q=s.hint>0&&(G.turma?quemEsta(s):G.hider);
+  if(q){const k=Math.sin(Math.min(1,s.hint/1.4)*Math.PI),side=s.x<G.world.areas[s.area].w/2?1:-1;   // o bichinho espia pelo lado
     const hx=Math.round(s.x+side*(s.w/2-9+k*9)-8),hy=Math.round(s.y-21);
-    X.drawImage(SPR[G.hider.char].f[0],0,0,16,13,hx,hy,16,13);
+    X.drawImage(SPR[q.char].f[0],0,0,16,13,hx,hy,16,13);
     if(k>.5)X.drawImage(MISC.note,hx+(side>0?14:-7),hy-9)}
   if(desenharCorpo(s,ox))return;   // fazendo graça: aceso, em movimento e sem o X
   X.drawImage(s.checked?s.d:s.c,Math.round(s.x-s.w/2)+ox,Math.round(s.y-s.h+1));
@@ -144,8 +147,10 @@ export function draw(){
   drawNarrador(A);
   disfarceTopo(A);
   roboTopo(A);
+  turmaTopo(A);
   X.restore();
   disfarceTela(cx,cy);
+  turmaTela();
   if(!G.trans)ajudaArrow(cx,cy);
   if(G.arrowT>0&&G.state==='seeking'&&G.hid>=0&&!G.trans)hintArrow(cx,cy);
   const T=G.trans;

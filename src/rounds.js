@@ -28,12 +28,13 @@ import {lupa,urlTile} from './tiles.js';
 import {NOME_BICHO} from './letras.js';
 import {FIXAS} from './falas.js';
 import {graca,repetirGraca} from './graca-cena.js';
+import {comecarTurma,quemEsta,achar,tempoDaTurma,pularAbertura} from './turma-cena.js';
 
 /* ----------------------------------------------------------------- fases */
 const sizeOf=type=>{const o=obj(type);return{w:o.w,h:o.h}};
-export function loadLevel(Lv){
+export function loadLevel(Lv,maior){
   G.lvl=Lv;const B=BIO[Lv.biome],K=CONTENT[Lv.biome];
-  G.world=makeWorld(Lv,{viewW:GEN_W,viewH:GEN_H,sizeOf,outdoor:B.objs,houses:K.houses,furniture:K.furniture});
+  G.world=makeWorld(Lv,{viewW:GEN_W,viewH:GEN_H,sizeOf,outdoor:B.objs,houses:K.houses,furniture:K.furniture,maior});
   G.spots=[];G.bgs=new Map();
   for(const a of G.world.areas){
     for(const s of a.spots)G.spots[s.i]=Object.assign(s,obj(s.type),{checked:false,shake:0,hint:0});
@@ -63,12 +64,13 @@ function focusables(){const s=curScreen();return s?[...s.querySelectorAll('butto
 export function setSel(el){if(SEL)SEL.classList.remove('sel');SEL=el||null;if(SEL)SEL.classList.add('sel')}
 export function nav(d){const f=focusables();if(!f.length)return;let i=f.indexOf(SEL);i=i<0?0:(i+d+f.length)%f.length;setSel(f[i]);sfx.step()}
 export function activate(){
+  if(pularAbertura())return;
   const s=curScreen();if(!s)return;
   if(s.id==='count'){skipCount();return}
   if(s.id==='demo'){pularDemo();return}
   const f=focusables();if(f.length)(f.includes(SEL)?SEL:f[0]).click();
 }
-function show(name){
+export function show(name){
   for(const s of SCR)$(s).hidden=s!==name;
   $('hud').hidden=!['hiding','hidden','seeking','found'].includes(G.state);
   setSel(null);if(G.input!=='ptr'){const f=focusables();if(f.length)setSel(f[0])}
@@ -79,7 +81,7 @@ export function fecharConfig(){show('menu')}
 export function optLabels(){iconLabels()}
 function reset(){G.gen++;G.timers=[];G.tweens=[];G.parts=[];G.busy=false;G.hid=-1;G.tries=0;G.cnt=null;G.hover=G.keyHot=null;
   G.pending=G.trans=G.hold=null;G.arrowT=0;hush();
-  G.timer=G.fruits=G.fly=G.clue=G.disf=null;G.clueN=G.hudH=0;hideClue();novaRodada();
+  G.timer=G.fruits=G.fly=G.clue=G.disf=G.turma=null;G.clueN=G.hudH=0;hideClue();novaRodada();$('duo').classList.remove('turma');
   calar();}
 
 export function toMenu(){
@@ -118,7 +120,9 @@ function showCover(lines,btn,fn){
 
 /* -------------------------------------------------------------- rodadas */
 export function newRound(){
-  reset();loadLevel(nextLevel());
+  reset();
+  if(G.mode==='turma'){comecarTurma(nextLevel());return}
+  loadLevel(nextLevel());
   const hc=G.p[G.turn%2],sc=G.p[(G.turn+1)%2],s=G.world.start;
   G.hider=mkActor(hc,s.x,s.y);G.seeker=mkActor(sc,s.x,s.y+8);G.hider.vis=G.seeker.vis=false;
   G.actors=[G.hider,G.seeker];
@@ -141,7 +145,7 @@ function hideAt(s){
       else{G.state='cover';showCover([{img:SPR[G.seeker.char].url,txt:'PRONTO! CHAMA QUEM VAI PROCURAR',cls:'chama'}],'CHEGUEI!',startCount);speak('Chama quem vai procurar!')}
     })});
 }
-function startCount(){
+export function startCount(){
   G.state='count';const el=$('num');el.className='shadow';
   const cena=document.createElement('img');cena.src=iconeCenario(G.lvl.biome);cena.alt=lvlName();$('cntL').textContent='';$('cntL').appendChild(cena);show('count');
   const gen=G.gen;let n=0;dezQuadro(0);
@@ -166,7 +170,7 @@ function check(s,cb){
   after(.55,()=>{
     if(s.checked){G.busy=false;if(cb)cb();return}
     G.tries++;
-    if(s.i===G.hid){found(s);return}
+    if(quemEsta(s)){if(G.turma)achar(s);else found(s);return}
     s.checked=true;palpiteErrado();graca(s);
     if(isCpu(G.seeker.char))say('?',G.seeker,.7);
     G.hintT=Math.min(G.hintT,6);
@@ -193,6 +197,7 @@ function found(s){
 // acabou o tempo: a lagarta vira borboleta, voa até o esconderijo e todo mundo comemora
 export function timeUp(){
   if(G.state!=='seeking')return;
+  if(G.turma){tempoDaTurma();return}
   const h=G.hider,k=G.seeker,s=G.spots[G.hid],from=timerHead(),calm=calmo();
   G.state='found';G.hold=G.pending=null;G.arrowT=0;hideClue();hush();
   k.tx=k.goal=null;k.moving=false;
@@ -205,7 +210,7 @@ export function timeUp(){
     after(3.2,()=>showResult(false,true));
   });
 }
-function addStar(cls){const im=document.createElement('img');im.src=MISC.star;im.alt='';if(cls)im.className=cls;$('stars').appendChild(im)}
+export function addStar(cls){const im=document.createElement('img');im.src=MISC.star;im.alt='';if(cls)im.className=cls;$('stars').appendChild(im)}
 export function showResult(gaveUp,acabou){
   hush();hideClue();const cpuFound=isCpu(G.seeker.char)&&!gaveUp&&!acabou;
   $('resT').textContent=acabou?'QUE FESTA!':gaveUp?'VOCÊ GANHOU!':cpuFound?'O ROBÔ ACHOU!':'ACHOU!';

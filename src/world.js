@@ -26,9 +26,9 @@ function place(r,o,box,taken,gap){
   return best;
 }
 
-export function makeWorld({seed,biome,night=false,fase=1},{viewW=GEN_W,viewH=GEN_H,sizeOf,outdoor,houses,furniture}){
-  const r=mulberry(seed^0x9e3779b9),t=clamp((fase-1)/5,0,1);
-  const fora={id:0,kind:'fora',w:Math.round(viewW*(1.5+1.5*t)),h:Math.max(MIN_H,Math.round(viewH*(1.5+t))),spots:[],doors:[],houses:[]};
+export function makeWorld({seed,biome,night=false,fase=1},{viewW=GEN_W,viewH=GEN_H,sizeOf,outdoor,houses,furniture,maior=1}){
+  const r=mulberry(seed^0x9e3779b9),t=clamp((fase-1)/5,0,1);   // maior: amplia o lado de fora (1 = mapa comum)
+  const fora={id:0,kind:'fora',w:Math.round(viewW*(1.5+1.5*t)*maior),h:Math.round(Math.max(MIN_H,viewH*(1.5+t))*maior),spots:[],doors:[],houses:[]};
   const areas=[fora],start={area:0,x:Math.round(fora.w/2),y:Math.round(fora.h/2)+20};
   let id=0;
   const addSpot=(a,type,size,p)=>a.spots.push({i:id++,area:a.id,type,x:p.x,y:p.y,w:size.w,h:size.h});
@@ -45,7 +45,7 @@ export function makeWorld({seed,biome,night=false,fase=1},{viewW=GEN_W,viewH=GEN
     taken.push(footprint(house),doorZone(door),arrivalZone(door.x,door.y+14));
   }
 
-  const types=shuffle(outdoor.slice(),r),nOut=12+3*(clamp(fase,1,6)-1);
+  const types=shuffle(outdoor.slice(),r),nOut=Math.round((12+3*(clamp(fase,1,6)-1))*maior);
   for(let n=0;n<nOut;n++){
     const type=types[n%types.length],s=sizeOf(type);
     const p=place(r,s,{x0:7+s.w/2,x1:fora.w-7-s.w/2,y0:Math.max(52+s.h*.9,66),y1:fora.h-9},taken,4);

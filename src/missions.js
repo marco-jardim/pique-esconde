@@ -281,8 +281,9 @@ export function apertar(m,k){
 
 /* ------------------------------------------------------------- ajuda forte */
 // quais esconderijos errados o narrador já procura: até metade, nunca o certo, sobrando pelo menos 2
+// hid: um índice, ou a lista deles quando há vários escondidos
 export function ajudaForte(spots,hid,r=Math.random){
-  const abertos=spots.filter(s=>!s.checked),errados=abertos.filter(s=>s.i!==hid);
+  const tem=[].concat(hid),abertos=spots.filter(s=>!s.checked),errados=abertos.filter(s=>!tem.includes(s.i));
   const n=Math.max(0,Math.min(errados.length>>1,abertos.length-2));
   return shuffle(errados.map(s=>s.i),r).slice(0,n);
 }
