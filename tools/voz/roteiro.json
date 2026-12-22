@@ -184,8 +184,8 @@
   "estilo": "shocked clown wonder"
  },
  "Frutas desligadas!": {
-  "texto": "Frutas... des-li-ga-das! <sigh>",
-  "estilo": "comically disappointed clown"
+  "texto": "FRUtas... desliGAdas!",
+  "estilo": "playful, very clear diction"
  },
  "Frutas ligadas!": {
   "texto": "<gasp> Fruuutas... LI-GA-DAS!",
@@ -472,8 +472,8 @@
   "estilo": "booming celebratory clown announce"
  },
  "Tempo grande!": {
-  "texto": "TEEEMPO... <short pause> GRAAANDE! <cheer>",
-  "estilo": "Joyful and energetic announcement"
+  "texto": "TEMpo... GRANde!",
+  "estilo": "playful, very clear diction"
  },
  "Tempo pequeno!": {
   "texto": "Tempo... <whispers> pe-QUEEE-NO!",
