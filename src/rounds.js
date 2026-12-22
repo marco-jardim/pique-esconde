@@ -27,6 +27,7 @@ import {iconeCenario} from './simbolos.js';
 import {lupa,urlTile} from './tiles.js';
 import {NOME_BICHO} from './letras.js';
 import {FIXAS} from './falas.js';
+import {graca,repetirGraca} from './graca-cena.js';
 
 /* ----------------------------------------------------------------- fases */
 const sizeOf=type=>{const o=obj(type);return{w:o.w,h:o.h}};
@@ -72,13 +73,13 @@ function show(name){
   $('hud').hidden=!['hiding','hidden','seeking','found'].includes(G.state);
   setSel(null);if(G.input!=='ptr'){const f=focusables();if(f.length)setSel(f[0])}
 }
-function banner(ch,txt){$('bIcon').src=SPR[ch].url;$('bTxt').textContent=txt;$('bAcao').src=txt.startsWith('PROCUR')?urlTile(lupa()):ICONS.casa}
+export function banner(ch,txt){$('bIcon').src=SPR[ch].url;$('bTxt').textContent=txt;$('bAcao').src=txt.startsWith('PROCUR')?urlTile(lupa()):ICONS.casa}
 export function toConfig(){show('config')}
 export function fecharConfig(){show('menu')}
 export function optLabels(){iconLabels()}
 function reset(){G.gen++;G.timers=[];G.tweens=[];G.parts=[];G.busy=false;G.hid=-1;G.tries=0;G.cnt=null;G.hover=G.keyHot=null;
   G.pending=G.trans=G.hold=null;G.arrowT=0;hush();
-  G.timer=G.fruits=G.fly=G.clue=null;G.clueN=G.hudH=0;hideClue();novaRodada();
+  G.timer=G.fruits=G.fly=G.clue=G.disf=null;G.clueN=G.hudH=0;hideClue();novaRodada();
   calar();}
 
 export function toMenu(){
@@ -159,16 +160,17 @@ function beginSeeking(){
 }
 export function skipCount(){if(G.state!=='count')return;G.gen++;G.timers=[];calar();beginSeeking()}
 function check(s,cb){
-  if(G.busy)return;G.busy=true;s.shake=.5;sfx.shake();
+  if(G.busy)return;
+  if(s.checked){repetirGraca(s);if(cb)cb();return}   // de novo! sem contar tentativa nem parar o jogo
+  G.busy=true;s.shake=.5;sfx.shake();
   after(.55,()=>{
     if(s.checked){G.busy=false;if(cb)cb();return}
     G.tries++;
     if(s.i===G.hid){found(s);return}
-    s.checked=true;sfx.empty();palpiteErrado();
-    G.parts.push({kind:pick(BIO[G.lvl.biome].crit),area:s.area,x:s.x,y:s.y-s.h*.6,t:0,dir:Math.random()<.5?-1:1});
+    s.checked=true;palpiteErrado();graca(s);
     if(isCpu(G.seeker.char))say('?',G.seeker,.7);
     G.hintT=Math.min(G.hintT,6);
-    after(.35,()=>{G.busy=false;if(cb)cb()});
+    after(.25,()=>{G.busy=false;if(cb)cb()});   // .55 + .25: livre antes de 0,9 s mesmo com quadro lento; a graça segue em cena
   });
 }
 export function confetti(area){
@@ -210,6 +212,7 @@ export function showResult(gaveUp,acabou){
   $('stars').textContent='';const q=G.tries/G.spots.length,n=acabou?1:cpuFound||gaveUp||q<=.35?3:q<=.7?2:1;
   G.run.stars+=n;for(let i=0;i<(acabou?1:3);i++)addStar(i>=n?'off':'');   // ser achado pelo robô também vale
   if(G.fruits&&G.fruits.done)addStar('extra');   // já somada quando pegou a última fruta
+  for(let i=0;i<(G.disf?.pegas||0);i++)addStar('extra');   // estrelas pegas de fininho, já somadas
   const duo=$('duo');duo.textContent='';
   if(acabou||cpuFound)for(const c of[G.hider.char,G.seeker.char]){const im=document.createElement('img');im.src=SPR[c].url;im.alt='';duo.appendChild(im)}
   $('resS').textContent='FASE '+G.run.fase+(acabou?'':' · TENTATIVAS: '+G.tries)+' · ESTRELAS: '+G.run.stars;
@@ -220,6 +223,7 @@ export function human(){
   if(G.busy||G.trans||modal())return null;
   if(G.state==='hiding')return G.hider;
   if(G.state==='seeking'&&!isCpu(G.seeker.char))return G.seeker;
+  if(G.state==='seeking'&&G.disf?.jogando&&!G.disf.investigando)return G.hider;   // disfarçada, a criança controla
   return null;
 }
 // esconderijo, casa ou porta sob o ponto (coordenadas do mapa); o da frente ganha
@@ -242,7 +246,7 @@ function interativos(A){
   for(const s of surprisesIn(A.id))l.push({t:s,caixa:caixa(s),x:s.x,y:s.y});
   return l;
 }
-export const nearThing=a=>maisPerto(a,interativos(G.world.areas[a.area]));
+export const nearThing=a=>G.disf?null:maisPerto(a,interativos(G.world.areas[a.area]));   // disfarçada, só anda
 export function act(a,t){
   if(!a||!t)return;
   if(t.sur){goSurprise(a,t);return}
@@ -251,6 +255,6 @@ export function act(a,t){
   walkTo(a,t.x,t.y+5,fn);
 }
 export function goPoint(a,p){
-  const t=thingAt(p.x,p.y);if(t)act(a,t);else walkTo(a,p.x,p.y);
+  const t=G.disf?null:thingAt(p.x,p.y);if(t)act(a,t);else walkTo(a,p.x,p.y);
   return t;
 }

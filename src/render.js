@@ -12,6 +12,8 @@ import {surpriseList,surpriseLights} from './scenes.js';
 import {missionList,missionLights,drawNarrador,alvoSeta} from './narrador.js';
 import {drawPlat} from './platview.js';
 import {desenharRobo,roboList,roboTopo} from './robo-cena.js';
+import {desenharCorpo,gracaList,gracaLights} from './graca-cena.js';
+import {desenharDisfarce,disfarceList,disfarceLights,disfarceTopo,disfarceTela} from './disfarce-cena.js';
 
 const SHADOW='rgba(25,30,60,.24)';
 let NIGHT=null;
@@ -27,6 +29,7 @@ export function fit(){
 function shadow(x,y,rx,ry){fe(X,x,y,rx,ry,SHADOW)}
 function drawActor(a){
   if(a.pose){shadow(a.x,a.y,7,2);desenharRobo(a);return}
+  if(a.disf){desenharDisfarce(a);return}
   const s=SPR[a.char];let img=s.f[0],bob=0;
   if(a.cover)img=s.cover;
   else if(a.moving){const k=(a.t*9|0)%4;img=s.f[[0,1,0,2][k]];bob=k%2}
@@ -41,6 +44,7 @@ function drawSpot(s){
     const hx=Math.round(s.x+side*(s.w/2-9+k*9)-8),hy=Math.round(s.y-21);
     X.drawImage(SPR[G.hider.char].f[0],0,0,16,13,hx,hy,16,13);
     if(k>.5)X.drawImage(MISC.note,hx+(side>0?14:-7),hy-9)}
+  if(desenharCorpo(s,ox))return;   // fazendo graça: aceso, em movimento e sem o X
   X.drawImage(s.checked?s.d:s.c,Math.round(s.x-s.w/2)+ox,Math.round(s.y-s.h+1));
   if(s.checked)X.drawImage(MISC.x,Math.round(s.x-3),Math.round(s.y-s.h-8));
 }
@@ -81,6 +85,8 @@ function drawNight(cx,cy){
   for(const s of G.world.areas[0].spots)if(s.hint>0)light(s.x,s.y-10,24);
   surpriseLights(light);
   missionLights(light);
+  gracaLights(light);
+  disfarceLights(light);
   X.drawImage(NIGHT,0,0);
 }
 // dica quando o escondido está fora da tela ou em outra área (aponta para a porta que leva a ele)
@@ -118,6 +124,8 @@ export function draw(){
   surpriseList(list,A,seen);
   missionList(list,A,seen);
   roboList(list,A);
+  gracaList(list,A);
+  disfarceList(list,A);
   for(const a of G.actors)if(a.vis&&a.area===A.id&&seen(a.x-10,a.x+10,a.y-32,a.y+4))list.push([a.y,drawActor,a]);
   if(out&&G.fruits&&(G.state==='seeking'||G.state==='found'))for(const f of G.fruits.items)if(!f.got&&seen(f.x-8,f.x+8,f.y-14,f.y+3))list.push([f.y,drawFruit,f]);
   list.sort((p,q)=>p[0]-q[0]);
@@ -128,14 +136,16 @@ export function draw(){
     if(p.k==='snow'){X.fillStyle='#ffffff';X.fillRect(p.x|0,p.y|0,p.v>20?2:1,p.v>20?2:1)}
     else if(p.k==='leaf'){X.fillStyle=p.c;X.fillRect(p.x|0,p.y|0,2,1);X.fillRect((p.x|0)+((G.time*4+p.ph|0)%2),(p.y|0)+1,1,1)}
     else if(p.y>56&&Math.sin(G.time*2+p.ph)>.2){X.fillStyle='#fff7a0';X.fillRect(p.x+Math.sin(G.time*.7+p.ph)*6|0,p.y+Math.cos(G.time*.5+p.ph)*4|0,1,1)}}
-  if(human()){const t=G.keyHot||G.hover,bob=Math.sin(G.time*7)*1.5;
+  if(human()&&!G.disf){const t=G.keyHot||G.hover,bob=Math.sin(G.time*7)*1.5;
     if(t&&t.i!==undefined&&t.area===A.id)X.drawImage(MISC.arrow,Math.round(t.x-4),Math.round(t.y-t.h-(t.checked?16:9)+bob));
     else if(t&&out&&t.house!==undefined){const h=A.houses[t.house];arrow(h.x,h.y-h.h-8+bob,0,1,2)}}
   for(const p of G.parts)if(p.area===A.id&&seen(p.x-60,p.x+60,p.y-90,p.y+40))drawPart(p);
   drawFly();
   drawNarrador(A);
+  disfarceTopo(A);
   roboTopo(A);
   X.restore();
+  disfarceTela(cx,cy);
   if(!G.trans)ajudaArrow(cx,cy);
   if(G.arrowT>0&&G.state==='seeking'&&G.hid>=0&&!G.trans)hintArrow(cx,cy);
   const T=G.trans;

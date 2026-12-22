@@ -4,7 +4,7 @@ import {speak,falando,S} from './audio.js';
 import {G} from './state.js';
 import {BIO} from './biomes.js';
 import {obj} from './sprites/spots.js';
-import {FIXAS} from './falas.js';
+import {FIXAS,DISFARCE} from './falas.js';
 import {rever} from './narrador.js';
 import {urlTile} from './tiles.js';
 
@@ -24,7 +24,7 @@ function tela(){
   if(on('album'))return[FIXAS.album,'bBack'];
   if(on('mOferta'))return[null,'mSim'];
   if(G.state==='hiding')return[FIXAS.esconder,null];
-  if(G.state==='seeking')return[FIXAS.procure,null];
+  if(G.state==='seeking')return[G.disf?DISFARCE.estatua:FIXAS.procure,null];
   return[null,null];
 }
 // devolve true se disse ou mostrou algo; não corta fala nem contagem

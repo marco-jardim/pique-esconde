@@ -38,10 +38,11 @@ export const OPCOES={
   missions:['Missões ligadas!','Missões desligadas!']
 };
 export const TEMPO_FALA={0:'Sem tempo!',180:'Tempo grande!',90:'Tempo pequeno!'};
+export const DISFARCE={virei:'Virei um disfarce!',estatua:'Estátua!'};
 export const COR_FALA={vermelho:'Vermelho!',azul:'Azul!',amarelo:'Amarelo!'};
 
 export function todasAsFalas(){
-  const l=[AGORA,...Object.values(DEMO),...Object.values(FIXAS),...Object.values(OPCOES).flat(),...Object.values(TEMPO_FALA),...Object.values(COR_FALA),...Object.values(ROBO)];
+  const l=[AGORA,...Object.values(DEMO),...Object.values(FIXAS),...Object.values(OPCOES).flat(),...Object.values(TEMPO_FALA),...Object.values(COR_FALA),...Object.values(DISFARCE),...Object.values(ROBO)];
   l.push(...Object.values(PROPOSTA),...Object.values(NOMES).map(n=>n.toLowerCase()));
   for(let n=1;n<=10;n++)l.push(numero(n),numero(n,true));
   for(const id of MISSOES){
