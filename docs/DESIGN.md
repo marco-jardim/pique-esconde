@@ -89,4 +89,4 @@ Quem procura e entra no cano verde passa por uma fase curta, vista de lado, ante
 - [x] Robô trapalhão, com mais suspense
 - [x] Menus só com símbolos
 - [x] Labirinto, letras e números
-- [ ] Voz com personalidade
+- [x] Voz com personalidade e sotaque carioca
