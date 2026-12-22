@@ -1,0 +1,224 @@
+/* Telas, fases, rodadas e o que dá para tocar no mundo. */
+import {$,clamp,rnd,pick,mulberry} from './util.js';
+import {SPR,ANIMALS} from './sprites/chars.js';
+import {obj} from './sprites/spots.js';
+import {MISC} from './sprites/misc.js';
+import {BIO,mkBG} from './biomes.js';
+import {S,sfx,NUM,speak,wake} from './audio.js';
+import {G,VIEW,isCpu,follow,after,tween,say,hush,toast} from './state.js';
+import {SPD,mkActor,walkTo,enter,lookAt} from './actors.js';
+import {makeWorld,pathTo,cpuPlan,bounds,GEN_W,GEN_H} from './world.js';
+import {CONTENT,HOUSE_SCALE,isHouse,outdoorOf} from './content.js';
+import {paintRoom} from './rooms.js';
+
+/* ----------------------------------------------------------------- fases */
+const sizeOf=type=>{const o=obj(type),k=isHouse(type)?HOUSE_SCALE:1;return{w:o.w*k,h:o.h*k}};
+export function loadLevel(Lv){
+  G.lvl=Lv;const B=BIO[Lv.biome],K=CONTENT[Lv.biome];
+  G.world=makeWorld(Lv,{viewW:GEN_W,viewH:GEN_H,sizeOf,outdoor:outdoorOf(B.objs),houses:K.houses,furniture:K.furniture});
+  G.spots=[];G.bgs=new Map();
+  for(const a of G.world.areas){
+    for(const s of a.spots)G.spots[s.i]=Object.assign(s,obj(s.type),{checked:false,shake:0,hint:0});
+    G.bgs.set(a.id,a.kind==='fora'?mkBG(Lv,a.w,a.h):paintRoom(Lv.seed*13+a.id,a.w,a.h));
+  }
+  G.amb=[];const at=()=>({x:rnd(0,400),y:rnd(0,340)});
+  if(B.amb==='snow')for(let i=0;i<46;i++)G.amb.push({k:'snow',...at(),v:rnd(10,26),ph:rnd(0,9)});
+  if(B.amb==='leaf')for(let i=0;i<9;i++)G.amb.push({k:'leaf',...at(),v:rnd(8,16),ph:rnd(0,9),c:pick(['#e8483f','#f2a03d','#ffd23f'])});
+  if(Lv.night)for(let i=0;i<12;i++)G.amb.push({k:'fire',...at(),v:0,ph:rnd(0,9)});
+  G.focus=null;G.view=0;G.cam.x=G.cam.y=0;follow(Infinity);
+}
+// "Roguelike": cada partida tem uma semente; cada fase sorteia bioma, hora do dia e um mapa maior.
+function startRun(){G.run={seed:1000+(Math.random()*9000|0),fase:0,stars:0,last:null}}
+function nextLevel(){
+  const R=G.run;R.fase++;const r=mulberry(R.seed*131+R.fase*977),ks=Object.keys(BIO);
+  let b;do{b=ks[r()*ks.length|0]}while(b===R.last);R.last=b;
+  return{seed:R.seed*100+R.fase,biome:b,night:R.fase>1&&r()<.28,fase:R.fase};
+}
+function lvlName(){const Lv=G.lvl;return'FASE '+G.run.fase+' · '+BIO[Lv.biome].nome+(Lv.night?' · NOITE':'')}
+
+/* ---------------------------------------------------------------- telas */
+const SCR=['menu','pick','cover','count','result'];
+let SEL=null;
+function curScreen(){for(const s of SCR)if(!$(s).hidden)return $(s);return null}
+function focusables(){const s=curScreen();return s?[...s.querySelectorAll('button:not(:disabled)')]:[]}
+export function setSel(el){if(SEL)SEL.classList.remove('sel');SEL=el||null;if(SEL)SEL.classList.add('sel')}
+export function nav(d){const f=focusables();if(!f.length)return;let i=f.indexOf(SEL);i=i<0?0:(i+d+f.length)%f.length;setSel(f[i]);sfx.step()}
+export function activate(){
+  const s=curScreen();if(!s)return;
+  if(s.id==='count'){skipCount();return}
+  const f=focusables();if(f.length)(f.includes(SEL)?SEL:f[0]).click();
+}
+function show(name){
+  for(const s of SCR)$(s).hidden=s!==name;
+  $('hud').hidden=!['hiding','hidden','seeking','found'].includes(G.state);
+  setSel(null);if(G.input!=='ptr'){const f=focusables();if(f.length)setSel(f[0])}
+}
+function banner(ch,txt){$('bIcon').src=SPR[ch].url;$('bTxt').textContent=txt}
+export function optLabels(){$('oHint').textContent='DICAS: '+(S.hints?'SIM':'NÃO');
+  $('oSnd').textContent='SOM: '+(S.sound?'SIM':'NÃO');$('bSnd').textContent=S.sound?'SOM':'MUDO'}
+function reset(){G.gen++;G.timers=[];G.tweens=[];G.parts=[];G.busy=false;G.hid=-1;G.tries=0;G.cnt=null;G.hover=G.keyHot=null;
+  G.pending=G.trans=G.hold=null;G.arrowT=0;hush();
+  try{speechSynthesis.cancel()}catch{/* recurso opcional indisponível */}}
+
+export function toMenu(){
+  reset();G.state='menu';G.run=null;
+  loadLevel({seed:Math.random()*1e6|0,biome:pick(Object.keys(BIO)),night:false,fase:1});
+  const s=G.world.start;
+  G.actors=ANIMALS.map((c,i)=>{const a=mkActor(c,s.x+(i-1.5)*40,s.y+rnd(-10,20));a.wander=rnd(.3,2);return a});
+  G.hider=G.seeker=null;optLabels();show('menu');
+}
+export function showPick(){
+  G.state='pick';
+  $('pickT').textContent=G.mode==='2p'?'JOGADOR '+(G.pickIdx+1)+': ESCOLHA SEU BICHO':'ESCOLHA SEU BICHO';
+  const row=$('pickRow');row.textContent='';
+  ANIMALS.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='card';b.setAttribute('aria-label',SPR[c].nome);
+    const im=document.createElement('img');im.src=SPR[c].url;im.alt='';b.appendChild(im);
+    if(G.mode==='2p'&&G.pickIdx===1&&c===G.p[0])b.disabled=true;
+    b.addEventListener('click',()=>{wake();sfx.sel();picked(c)});row.appendChild(b)});
+  show('pick');
+}
+function picked(c){
+  if(G.mode==='2p'){if(G.pickIdx===0){G.p[0]=c;G.pickIdx=1;showPick();return}G.p[1]=c}
+  else G.p=[c,'robo'];
+  G.turn=0;startRun();newRound();
+}
+function showCover(lines,btn,fn){
+  const body=$('cvBody');body.textContent='';
+  lines.forEach(l=>{const d=document.createElement('div');d.className=l.img?'line':'line head';
+    if(l.img){const im=document.createElement('img');im.src=l.img;im.alt='';d.appendChild(im)}
+    const sp=document.createElement('span');sp.textContent=l.txt;d.appendChild(sp);body.appendChild(d)});
+  $('cvBtn').textContent=btn;G.coverFn=fn;show('cover');
+}
+
+/* -------------------------------------------------------------- rodadas */
+export function newRound(){
+  reset();loadLevel(nextLevel());
+  const hc=G.p[G.turn%2],sc=G.p[(G.turn+1)%2],s=G.world.start;
+  G.hider=mkActor(hc,s.x,s.y);G.seeker=mkActor(sc,s.x,s.y+8);G.hider.vis=G.seeker.vis=false;
+  G.actors=[G.hider,G.seeker];
+  if(isCpu(hc)){G.hid=Math.random()*G.spots.length|0;startCount()}
+  else if(isCpu(sc)){beginHiding();toast(lvlName())}
+  else{G.state='cover';showCover([{txt:lvlName()},{img:SPR[sc].coverUrl,txt:'FECHA OS OLHOS!'},{img:SPR[hc].url,txt:'VAI SE ESCONDER!'}],'COMEÇAR',beginHiding)}
+}
+function beginHiding(){
+  G.state='hiding';G.hider.vis=true;G.focus=G.hider;follow(Infinity);banner(G.hider.char,'ESCONDA-SE!');show(null);
+  if(isCpu(G.seeker.char)){const r=G.seeker,s=G.world.start;r.vis=true;r.cover=true;r.x=s.x;r.y=s.y-28;G.cnt={n:0,t:.5}}
+}
+function hideAt(s){
+  if(G.busy)return;G.busy=true;const a=G.hider,x0=a.x,y0=a.y;sfx.hide();
+  tween(.28,p=>{a.x=x0+(s.x-x0)*p;a.y=y0+(s.y-1-y0)*p;a.z=Math.sin(p*Math.PI)*6},()=>{
+    a.vis=false;a.z=0;s.shake=.35;G.hid=s.i;G.state='hidden';G.cnt=null;hush();
+    after(.9,()=>{G.busy=false;
+      if(isCpu(G.seeker.char)){const r=G.seeker;r.cover=false;say('LÁ VOU EU!',r,1.2);sfx.go();speak('Lá vou eu!');
+        G.state='seeking';banner(r.char,'PROCURANDO...');lookAt(r);after(1.3,cpuSeek)}
+      else{G.state='cover';showCover([{img:SPR[G.seeker.char].url,txt:'PRONTO! CHAMA QUEM VAI PROCURAR'}],'CHEGUEI!',startCount)}
+    })});
+}
+function startCount(){
+  G.state='count';const el=$('num');el.className='shadow';$('cntL').textContent=lvlName();show('count');
+  const gen=G.gen;let n=0;
+  const tick=()=>{if(gen!==G.gen||G.state!=='count')return;n++;
+    if(n<=10){el.textContent=n;sfx.count(n);speak(NUM[n-1]);after(.85,tick)}
+    else{el.className='shadow go';el.textContent='LÁ VOU EU!';sfx.go();speak('Lá vou eu!');after(1.1,beginSeeking)}};
+  tick();
+}
+function beginSeeking(){
+  if(G.state==='seeking')return;
+  G.state='seeking';G.busy=false;G.hintT=0;const a=G.seeker,s=G.world.start;a.vis=true;a.cover=false;a.area=0;a.x=s.x;a.y=s.y;
+  G.focus=a;follow(Infinity);banner(a.char,'PROCURE!');show(null);
+}
+export function skipCount(){if(G.state!=='count')return;G.gen++;G.timers=[];try{speechSynthesis.cancel()}catch{/* recurso opcional indisponível */}beginSeeking()}
+function check(s,cb){
+  if(G.busy)return;G.busy=true;s.shake=.5;sfx.shake();
+  after(.55,()=>{
+    if(s.checked){G.busy=false;if(cb)cb();return}
+    G.tries++;
+    if(s.i===G.hid){found(s);return}
+    s.checked=true;sfx.empty();
+    G.parts.push({kind:pick(BIO[G.lvl.biome].crit),area:s.area,x:s.x,y:s.y-s.h*.6,t:0,dir:Math.random()<.5?-1:1});
+    if(isCpu(G.seeker.char))say('?',G.seeker,.7);
+    G.hintT=Math.min(G.hintT,6);
+    after(.35,()=>{G.busy=false;if(cb)cb()});
+  });
+}
+function confetti(area){
+  const cols=['#ffd23f','#ff5a5a','#5ff0ff','#f7a8b8','#ffffff','#9be07a'];
+  for(let i=0;i<70;i++)G.parts.push({kind:'conf',area,x:G.cam.x+rnd(0,VIEW.W),y:G.cam.y+rnd(-40,0),vx:rnd(-12,12),vy:rnd(40,90),c:pick(cols),t:0});
+}
+// o bichinho pula para fora do esconderijo
+function popOut(s,done){
+  const h=G.hider,A=G.world.areas[s.area],b=bounds(A);h.area=s.area;h.vis=true;h.x=s.x;h.y=s.y-1;
+  const dir=s.x<A.w/2?1:-1,x1=clamp(s.x+dir*24,b.x0,b.x1),y1=Math.min(s.y+6,b.y1),x0=h.x,y0=h.y;
+  tween(.4,p=>{h.x=x0+(x1-x0)*p;h.y=y0+(y1-y0)*p;h.z=Math.sin(p*Math.PI)*10},()=>{h.z=0;done()});
+}
+function found(s){
+  G.state='found';const h=G.hider,k=G.seeker;
+  sfx.found();speak(isCpu(k.char)?'Achei você!':'Achou!');say(isCpu(k.char)?'ACHEI!':'ACHOU!',k,2.2);
+  popOut(s,()=>{h.joy=k.joy=true});
+  confetti(s.area);
+  after(2.4,()=>showResult(false));
+}
+function giveUp(){
+  if(G.state!=='seeking')return;
+  G.state='found';const h=G.hider,s=G.spots[G.hid];
+  say('Desisto! Cadê você?',G.seeker,2.4);speak('Desisto! Cadê você?');
+  after(2.6,()=>{
+    h.area=s.area;h.x=s.x;h.y=s.y-1;
+    // o confete espera a câmera chegar
+    lookAt(h,()=>{sfx.found();speak('Você ganhou!');popOut(s,()=>{h.joy=true});after(.6,()=>confetti(s.area));after(2.8,()=>showResult(true))});
+  });
+}
+function showResult(gaveUp){
+  hush();const cpuFound=isCpu(G.seeker.char)&&!gaveUp;
+  $('resT').textContent=gaveUp?'VOCÊ GANHOU!':cpuFound?'O ROBÔ ACHOU!':'ACHOU!';
+  const st=$('stars');st.textContent='';const n=gaveUp||G.tries<=2?3:G.tries<=4?2:1;
+  if(!cpuFound){G.run.stars+=n;for(let i=0;i<3;i++){const im=document.createElement('img');im.src=MISC.star;im.alt='';if(i>=n)im.className='off';st.appendChild(im)}}
+  $('resS').textContent='FASE '+G.run.fase+' · TENTATIVAS: '+G.tries+' · ESTRELAS: '+G.run.stars;
+  show('result');$('hud').hidden=true;
+}
+// o robô anda até a área, porta por porta
+function goArea(a,area,then){
+  const door=pathTo(G.world,a.area,area)[0];
+  if(!door){then();return}
+  walkTo(a,door.x,door.y,()=>enter(a,door,()=>goArea(a,area,then)));
+}
+function cpuSeek(){
+  const plan=cpuPlan(G.spots.map(s=>s.i),G.hid),r=G.seeker;let i=0;r.speed=SPD*1.7;
+  const next=()=>{if(G.state!=='seeking')return;
+    const id=plan.guesses[i++];if(id===undefined){if(plan.gives)giveUp();return}
+    const s=G.spots[id];goArea(r,s.area,()=>walkTo(r,s.x,s.y+5,()=>check(s,()=>after(.4,next))))};
+  next();
+}
+
+/* ---------------------------------------------------------- o que tocar */
+export function human(){
+  if(G.busy||G.trans)return null;
+  if(G.state==='hiding')return G.hider;
+  if(G.state==='seeking'&&!isCpu(G.seeker.char))return G.seeker;
+  return null;
+}
+// esconderijo, casa ou porta sob o ponto (coordenadas do mapa); o da frente ganha
+export function thingAt(x,y){
+  const A=G.world.areas[G.view];let best=null,by=-1;
+  const hit=(t,x0,x1,y0,y1,depth)=>{if(x>=x0&&x<=x1&&y>=y0&&y<=y1&&depth>by){by=depth;best=t}};
+  for(const s of A.spots)hit(s,s.x-s.w/2-4,s.x+s.w/2+4,s.y-s.h-4,s.y+5,s.y);
+  if(A.houses)for(const h of A.houses)hit(h.door,h.x-h.w/2,h.x+h.w/2,h.y-h.h,h.y+8,h.y);
+  else for(const d of A.doors)hit(d,d.x-20,d.x+20,d.y-26,d.y+12,d.y);
+  return best;
+}
+export function nearThing(a){
+  const A=G.world.areas[a.area];let best=null,bd=1e9;
+  for(const s of A.spots){const dx=Math.max(0,Math.abs(a.x-s.x)-s.w/2),dy=a.y-(s.y+5),d=Math.hypot(dx,dy*1.2);if(d<16&&d<bd){bd=d;best=s}}
+  for(const o of A.doors){const d=Math.hypot(a.x-o.x,a.y-o.y);if(d<18&&d<bd){bd=d;best=o}}
+  return best;
+}
+export function act(a,t){
+  if(!a||!t)return;
+  if(t.to!==undefined){walkTo(a,t.x,t.y,()=>enter(a,t));return}
+  const fn=G.state==='hiding'?()=>hideAt(t):()=>check(t);
+  walkTo(a,t.x,t.y+5,fn);
+}
+export function goPoint(a,p){
+  const t=thingAt(p.x,p.y);if(t)act(a,t);else walkTo(a,p.x,p.y);
+  return t;
+}
