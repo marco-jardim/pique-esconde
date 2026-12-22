@@ -1,0 +1,53 @@
+import { test, expect } from '@playwright/test';
+
+// Voz falsa e lenta: cada fala leva 1,3 s na velocidade 1. Registra as que terminaram e as cortadas.
+async function vozLenta(page) {
+  await page.addInitScript(() => {
+    const log = { fim: [], cortadas: [] };
+    const fila = [];
+    let atual = null;
+    const proxima = () => {
+      atual = fila.shift() || null;
+      if (!atual) return;
+      const u = atual;
+      setTimeout(() => { if (atual === u) { log.fim.push(u.text); proxima(); } }, 1300 / u.rate);
+    };
+    const voz = {
+      get speaking() { return !!atual; },
+      get pending() { return fila.length > 0; },
+      speak(u) { fila.push(u); if (!atual) proxima(); },
+      cancel() { if (atual) log.cortadas.push(atual.text); log.cortadas.push(...fila.map((u) => u.text)); fila.length = 0; atual = null; },
+      getVoices: () => [],
+    };
+    Object.defineProperty(window, 'speechSynthesis', { value: voz });
+    window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; this.rate = 1; } };
+    window.VOZ = log;
+  });
+}
+const NUMEROS = ['um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez'];
+const numeros = (l) => l.filter((t) => NUMEROS.includes(t));
+
+test('a contagem do robô na tela cheia fala todos os números inteiros', async ({ page }) => {
+  test.setTimeout(60000);
+  await vozLenta(page);
+  await page.goto('/');
+  await page.locator('#bCpu').click();
+  await page.locator('#pickRow button').first().click();
+  await page.evaluate(() => { window.PE.G.turn = 1; window.PE.newRound(); });
+  await expect.poll(() => page.evaluate(() => window.PE.G.state), { timeout: 30000 }).toBe('seeking');
+  const voz = await page.evaluate(() => window.VOZ);
+  expect(numeros(voz.fim)).toEqual(NUMEROS);
+  expect(numeros(voz.cortadas)).toEqual([]);
+});
+
+test('a contagem enquanto a criança se esconde fala todos os números inteiros', async ({ page }) => {
+  test.setTimeout(60000);
+  await vozLenta(page);
+  await page.goto('/');
+  await page.locator('#bCpu').click();
+  await page.locator('#pickRow button').first().click();
+  await expect.poll(async () => numeros((await page.evaluate(() => window.VOZ)).fim).length, { timeout: 30000 }).toBe(10);
+  const voz = await page.evaluate(() => window.VOZ);
+  expect(numeros(voz.fim)).toEqual(NUMEROS);
+  expect(numeros(voz.cortadas)).toEqual([]);
+});

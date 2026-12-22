@@ -4,7 +4,7 @@ import {SPR,ANIMALS} from './sprites/chars.js';
 import {obj} from './sprites/spots.js';
 import {MISC} from './sprites/misc.js';
 import {BIO,mkBG} from './biomes.js';
-import {S,sfx,NUM,speak,wake} from './audio.js';
+import {S,sfx,speak,speakNum,falando,FOLGA,wake} from './audio.js';
 import {G,VIEW,isCpu,follow,after,tween,say,hush,toast} from './state.js';
 import {SPD,mkActor,walkTo,enter,lookAt} from './actors.js';
 import {makeWorld,pathTo,cpuPlan,bounds,GEN_W,GEN_H} from './world.js';
@@ -129,8 +129,10 @@ function hideAt(s){
 function startCount(){
   G.state='count';const el=$('num');el.className='shadow';$('cntL').textContent=lvlName();show('count');
   const gen=G.gen;let n=0;dezQuadro(0);
-  const tick=()=>{if(gen!==G.gen||G.state!=='count')return;n++;
-    if(n<=10){el.textContent=n;dezQuadro(n);sfx.count(n);speak(NUM[n-1]);after(.85,tick)}
+  const tick=(espera=0)=>{if(gen!==G.gen||G.state!=='count')return;
+    if(espera<FOLGA&&falando()){after(.1,()=>tick(espera+.1));return}
+    n++;
+    if(n<=10){el.textContent=n;dezQuadro(n);sfx.count(n);speakNum(n);after(1,tick)}
     else{el.className='shadow go';el.textContent='LÁ VOU EU!';sfx.go();speak('Lá vou eu!');after(1.1,beginSeeking)}};
   tick();
 }

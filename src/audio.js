@@ -28,7 +28,11 @@ export const sfx={
 };
 export const NUM=['um','dois','três','quatro','cinco','seis','sete','oito','nove','dez'];
 // queue: espera a fala atual terminar em vez de cortar
-export function speak(t,queue){
+export function speak(t,queue,rate=1.05){
   if(!S.sound)return;
-  try{const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=1.05;u.pitch=1.3;if(!queue)speechSynthesis.cancel();speechSynthesis.speak(u)}catch{/* recurso opcional indisponível */}
+  try{const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=rate;u.pitch=1.3;if(!queue)speechSynthesis.cancel();speechSynthesis.speak(u)}catch{/* recurso opcional indisponível */}
 }
+export const falando=()=>{try{return S.sound&&(speechSynthesis.speaking||speechSynthesis.pending)}catch{return false}};
+// contagem: fala mais rápida, para caber no segundo em que o número aparece
+export const speakNum=n=>speak(NUM[n-1],!falando(),1.6);
+export const FOLGA=.8;                      // quanto a contagem espera a voz terminar, no máximo

@@ -3,7 +3,7 @@ import {buildChars} from './sprites/chars.js';
 import {T,obj} from './sprites/spots.js';
 import {buildMisc} from './sprites/misc.js';
 import {BIO} from './biomes.js';
-import {S,sfx,NUM,speak} from './audio.js';
+import {S,sfx,speakNum,falando,FOLGA} from './audio.js';
 import {buildFruits} from './sprites/fruits.js';
 import {buildIcons} from './sprites/icons.js';
 import {stepAprender,giveHint} from './aprender.js';
@@ -45,7 +45,7 @@ function update(dt){
   for(const s of G.spots){if(s.shake>0)s.shake-=dt;if(s.hint>0)s.hint-=dt}
   if(G.arrowT>0)G.arrowT-=dt;
   if(G.state==='hiding'&&G.cnt&&!G.sur.cena){const c=G.cnt;c.t-=dt;    // a contagem espera a surpresa
-    if(c.t<=0){if(c.n<10){c.n++;c.t=1;say(String(c.n),G.seeker);sfx.count(c.n);speak(NUM[c.n-1])}else{c.t=1e9;say('...',G.seeker)}}}
+    if(c.t<=0&&(c.t<=-FOLGA||!falando())){if(c.n<10){c.n++;c.t=1;say(String(c.n),G.seeker);sfx.count(c.n);speakNum(c.n)}else{c.t=1e9;say('...',G.seeker)}}}
   if(G.state==='seeking'&&!G.sur.cena&&!pausado()&&S.hints&&!isCpu(G.seeker.char)&&G.hid>=0){
     G.hintT+=dt;if(G.hintT>13){G.hintT=6;giveHint()}}
   stepAprender(dt);
