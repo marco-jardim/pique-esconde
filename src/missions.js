@@ -1,5 +1,6 @@
 /* Mini-missões do Professor Besouro: quando oferecer, qual, onde nascem as coisas e o progresso.
    Sem DOM: roda no Node. */
+import {encosta} from './alcance.js';
 import {mulberry,shuffle} from './util.js';
 import {bounds,overlap} from './world.js';
 import {obstaculos} from './surprises.js';
@@ -202,35 +203,34 @@ export function itensDe(m){
 }
 
 /* ---------------------------------------------------------------- progresso */
-const perto=(p,o,raio)=>Math.hypot(p.x-o.x,(p.y-o.y)*1.2)<=raio;
 const FEM={vermelho:'vermelha',azul:'azul',amarelo:'amarela'};
 
 // o jogador está em p (lado de fora): devolve o que aconteceu, em ordem
 export function tocar(m,p){
   const ev=[];
   if(m.id==='formigas'){
-    for(const f of m.formigas)if(!f.segue&&perto(p,f,13)){f.segue=true;m.n++;ev.push({ev:'pegou',n:m.n,fala:numero(m.n,true)})}
-    if(m.n===m.formigas.length&&perto(p,m.formigueiro,28))ev.push({ev:'fim'});
+    for(const f of m.formigas)if(!f.segue&&encosta(p,f,18)){f.segue=true;m.n++;ev.push({ev:'pegou',n:m.n,fala:numero(m.n,true)})}
+    if(m.n===m.formigas.length&&encosta(p,m.formigueiro,34,28))ev.push({ev:'fim'});
   }else if(m.id==='besouros'){
-    if(!m.leva){const b=m.besouros.find(b=>!b.feito&&perto(p,b,13));if(b){m.leva=b.cor;ev.push({ev:'pegou',cor:b.cor})}}
-    const flor=m.flores.find(f=>perto(p,f,18));
+    if(!m.leva){const b=m.besouros.find(b=>!b.feito&&encosta(p,b,18));if(b){m.leva=b.cor;ev.push({ev:'pegou',cor:b.cor})}}
+    const flor=m.flores.find(f=>encosta(p,f,22,24));
     if(!flor)m.bateu=null;
     else if(m.leva===flor.cor){
       m.besouros.find(b=>b.cor===flor.cor).feito=true;flor.feito=true;m.leva=null;m.n++;ev.push({ev:'certo',cor:flor.cor,n:m.n});
       if(m.n===3)ev.push({ev:'fim'});
     }else if(m.leva&&m.bateu!==flor.cor){m.bateu=flor.cor;ev.push({ev:'errado',fala:'Hum, procure a flor '+FEM[m.leva]+'!'})}
   }else if(m.id==='tatu'){
-    for(const a of m.argolas)if(!a.got&&perto(p,a,15)){a.got=true;m.n++;ev.push({ev:'pegou',n:m.n})}
+    for(const a of m.argolas)if(!a.got&&encosta(p,a,20)){a.got=true;m.n++;ev.push({ev:'pegou',n:m.n})}
     if(m.n===m.argolas.length)ev.push({ev:'fim'});
   }else if(m.id==='pegadas'){
-    if(m.n<m.pegadas.length){if(perto(p,m.pegadas[m.n],14)){m.n++;ev.push({ev:'pegou',n:m.n})}}
-    else if(perto(p,m.ninho,28))ev.push({ev:'fim'});
+    if(m.n<m.pegadas.length){if(encosta(p,m.pegadas[m.n],19,4)){m.n++;ev.push({ev:'pegou',n:m.n})}}
+    else if(encosta(p,m.ninho,34,20))ev.push({ev:'fim'});
   }else if(m.id==='cristais'){
-    for(const c of m.cristais)if(!c.aceso&&perto(p,c,15)){c.aceso=true;m.n++;ev.push({ev:'pegou',n:m.n})}
+    for(const c of m.cristais)if(!c.aceso&&encosta(p,c,20,24)){c.aceso=true;m.n++;ev.push({ev:'pegou',n:m.n})}
     if(m.n===3)ev.push({ev:'fim'});
   }else if(m.id==='nome'){
     const l=m.letras[m.n];
-    if(l&&perto(p,l,15)){l.pega=true;m.n++;ev.push({ev:'pegou',n:m.n,fala:nomeDaLetra(l.c)})}
+    if(l&&encosta(p,l,20)){l.pega=true;m.n++;ev.push({ev:'pegou',n:m.n,fala:nomeDaLetra(l.c)})}
     if(m.n===m.letras.length)ev.push({ev:'fim'});
   }
   return ev;

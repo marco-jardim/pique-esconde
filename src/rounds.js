@@ -18,6 +18,8 @@ import {calmo,timerHead} from './hud.js';
 import {setBtn,iconLabels,dezQuadro,hideClue} from './aprender.js';
 import {setupSurprises,surprisesIn,goSurprise} from './scenes.js';
 import {ocupa} from './surprises.js';
+import {itensDe} from './missions.js';
+import {caixa,encosta,maisPerto,pertoDoToque} from './alcance.js';
 import {renderAlbum} from './album.js';
 import {novaRodada,modal,palpiteErrado} from './narrador.js';
 import {pularDemo} from './demo.js';
@@ -228,15 +230,19 @@ export function thingAt(x,y){
   if(A.houses)for(const h of A.houses)hit(h.door,h.x-h.w/2,h.x+h.w/2,h.y-h.h,h.y+8,h.y);
   else for(const d of A.doors)hit(d,d.x-20,d.x+20,d.y-26,d.y+12,d.y);
   for(const s of surprisesIn(A.id))hit(s,s.x-s.w/2,s.x+s.w/2,s.y-s.h,s.y+5,s.y);
-  return best;
+  return best||(noItem(x,y)?null:pertoDoToque(x,y,interativos(A)));
 }
-export function nearThing(a){
-  const A=G.world.areas[a.area];let best=null,bd=1e9;
-  for(const s of A.spots){const dx=Math.max(0,Math.abs(a.x-s.x)-s.w/2),dy=a.y-(s.y+5),d=Math.hypot(dx,dy*1.2);if(d<16&&d<bd){bd=d;best=s}}
-  for(const o of A.doors){const d=Math.hypot(a.x-o.x,a.y-o.y);if(d<18&&d<bd){bd=d;best=o}}
-  for(const s of surprisesIn(a.area)){const d=Math.hypot(Math.max(0,Math.abs(a.x-s.x)-s.w/2),(a.y-(s.y+5))*1.2);if(d<16&&d<bd){bd=d;best=s}}
-  return best;
+// o toque foi numa fruta ou num item de missão: é para andar até lá, não para procurar ao lado
+const noItem=(x,y)=>G.view===0&&[...(G.fruits?G.fruits.items.filter(f=>!f.got):[]),...(G.mis&&G.mis.m?itensDe(G.mis.m):[])].some(o=>encosta({x,y},o,12));
+// tudo com que dá para interagir numa área, com o espaço que ocupa na tela
+function interativos(A){
+  const l=A.spots.map(s=>({t:s,caixa:caixa(s),x:s.x,y:s.y,pena:s.checked&&G.state==='seeking'?14:0}));
+  if(A.houses)for(const h of A.houses)l.push({t:h.door,caixa:caixa(h),x:h.door.x,y:h.door.y});
+  else for(const d of A.doors)l.push({t:d,caixa:{x0:d.x-14,x1:d.x+14,y0:d.y-20,y1:d.y+8},x:d.x,y:d.y,alcance:14});
+  for(const s of surprisesIn(A.id))l.push({t:s,caixa:caixa(s),x:s.x,y:s.y});
+  return l;
 }
+export const nearThing=a=>maisPerto(a,interativos(G.world.areas[a.area]));
 export function act(a,t){
   if(!a||!t)return;
   if(t.sur){goSurprise(a,t);return}
