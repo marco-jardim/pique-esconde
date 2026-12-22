@@ -65,6 +65,10 @@ Quando a busca demora ou acumula palpites errados, um besouro de capa desce do c
 
 O jardim gigante é um bioma em que os bichinhos ficam do tamanho de insetos, entre flores, folhas e um regador enormes.
 
+## 6. Plataforma
+
+Quem procura e entra no cano verde passa por uma fase curta, vista de lado, antes de sair pelo outro cano. O pulo perdoa atraso, não há vidas, e uma bolha traz de volta quem cai. Depois de três quedas no mesmo lugar, surge uma ponte.
+
 ## Entregas
 
 - [x] Protótipo publicado, CI e Pages
@@ -73,5 +77,10 @@ O jardim gigante é um bioma em que os bichinhos ficam do tamanho de insetos, en
 - [x] Biomas e móveis
 - [x] Surpresas e álbum
 - [x] Timer, pistas, contagem e frutas
-- [ ] Narrador com mini-missões
-- [ ] Jardim gigante, com formiga e besouro jogáveis
+- [x] Narrador com mini-missões
+- [x] Jardim gigante, com formiga e besouro jogáveis
+- [x] Pulo e fases de plataforma dentro do cano
+- [ ] Robô trapalhão, com mais suspense
+- [ ] Menus só com símbolos
+- [ ] Labirinto, letras e números
+- [ ] Voz com personalidade

@@ -1,6 +1,7 @@
 /* ------------------------------------------------------------------- som */
-export const S={sound:true,hints:true,timer:0,fruits:true};
+export const S={sound:true,hints:true,timer:0,fruits:true,missions:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem('pique-esconde')||'{}'))}catch{/* recurso opcional indisponível */}
+S.album=[];                                  // as figurinhas recomeçam a cada vez que o jogo abre
 export function saveS(){try{localStorage.setItem('pique-esconde',JSON.stringify(S))}catch{/* recurso opcional indisponível */}}
 export let AC=null;
 export function wake(){
@@ -28,7 +29,16 @@ export const sfx={
 };
 export const NUM=['um','dois','três','quatro','cinco','seis','sete','oito','nove','dez'];
 // queue: espera a fala atual terminar em vez de cortar
-export function speak(t,queue){
+// a voz pt-BR mais natural que o aparelho tiver
+let VOZ=null;
+const nota=v=>(/natural|neural/i.test(v.name)?8:0)+(/premium|enhanced|aprimorad/i.test(v.name)?6:0)+(/google|luciana|francisca|thalita/i.test(v.name)?3:0)+(/pt.br/i.test(v.lang)?20:0);
+function escolherVoz(){VOZ=speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang)).sort((a,b)=>nota(b)-nota(a))[0]||null}
+try{escolherVoz();speechSynthesis.addEventListener('voiceschanged',escolherVoz)}catch{/* recurso opcional indisponível */}
+export function speak(t,queue,rate=1.25){
   if(!S.sound)return;
-  try{const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=1.05;u.pitch=1.3;if(!queue)speechSynthesis.cancel();speechSynthesis.speak(u)}catch{/* recurso opcional indisponível */}
+  try{const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=rate;u.pitch=1.3;if(VOZ)u.voice=VOZ;if(!queue)speechSynthesis.cancel();speechSynthesis.speak(u)}catch{/* recurso opcional indisponível */}
 }
+export const falando=()=>{try{return S.sound&&(speechSynthesis.speaking||speechSynthesis.pending)}catch{return false}};
+// contagem: fala mais rápida, para caber no segundo em que o número aparece
+export const speakNum=n=>speak(NUM[n-1],!falando(),1.6);
+export const FOLGA=.8;                      // quanto a contagem espera a voz terminar, no máximo

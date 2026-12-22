@@ -15,6 +15,7 @@ export const ICON_ROWS={
   t0:['.bbb...bbb.','b...b.b...b','b....b....b','b...b.b...b','.bbb...bbb.'],
   t180:['.......ggggg...','.....ggggggggg.','....ggglgggggg.','...gggglggggggg','..ggggglllllggg','...ggggggglgggg','llo.ggggggggg..','llllllggggg....','l.ll.l.........'],
   t90:['.......gg..','.....ggggg.','.....gglggg','llo..ggglg.','llllll.gg..','l.ll.l.....'],
+  missoes:['..o.....o..','...o...o...','...ooooo...','..owowowo..','rrooooooorr','rrbbbobbbrr','.rbbbobbbr.','.rbbbobbbr.','..bbbobbb..','...bbobb...'],
   seguir:['yo.......','yyyo.....','yyyyyo...','yyyyyyyo.','yyyyyo...','yyyo.....','yo.......']
 };
 export const ICONS={};
@@ -28,6 +29,7 @@ function dupla(a,b){
 export function buildIcons(){
   for(const k in ICON_ROWS)ICONS[k]=fin(ICON_ROWS[k]).canvas().toDataURL();
   ICONS.semDica=fin(ICON_ROWS.lampada).dark().canvas().toDataURL();
+  ICONS.semMissoes=fin(ICON_ROWS.missoes).dark().canvas().toDataURL();
   ICONS.dois=dupla('gato','coelho');ICONS.robo=dupla('gato','robo');
   ICONS.frutas=FRUIT.maca.url;
   const c=mkCanvas(FRUIT.maca.img.width,FRUIT.maca.img.height),x=c.getContext('2d');

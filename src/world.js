@@ -96,11 +96,17 @@ export function pathTo(world,from,to){
 }
 
 // cam é o canto superior esquerdo da tela no mapa. Sem dt, vai direto ao alvo.
-export function camera(cam,alvo,area,viewW,viewH,dt=Infinity){
+// teto: o que precisa aparecer inteiro abaixo do HUD ({topo,base,margem}), se o mapa deixar
+export function camera(cam,alvo,area,viewW,viewH,dt=Infinity,teto=null){
   const k=1-Math.exp(-7*dt);
-  const axis=(pos,target,size,view)=>size<=view?(size-view)/2:clamp(pos+(clamp(target-view/2,0,size-view)-pos)*k,0,size-view);
+  const axis=(pos,target,size,view,t)=>{
+    if(size<=view)return(size-view)/2;
+    let meta=clamp(target-view/2,0,size-view);
+    if(t)meta=clamp(Math.min(Math.max(meta,t.base-view),t.topo-t.margem),0,size-view);
+    return clamp(pos+(meta-pos)*k,0,size-view);
+  };
   cam.x=axis(cam.x,alvo.x,area.w,viewW);
-  cam.y=axis(cam.y,alvo.y-10,area.h,viewH);
+  cam.y=axis(cam.y,alvo.y-10,area.h,viewH,teto);
   return cam;
 }
 

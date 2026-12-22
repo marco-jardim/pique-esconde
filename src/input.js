@@ -7,13 +7,18 @@ import {human,thingAt,nearThing,act,goPoint,toMenu,showPick,newRound,skipCount,a
 import {fit} from './render.js';
 import {nextTempo} from './timer.js';
 import {showClue} from './aprender.js';
+import {aceitar,recusar,desistir,pedirPausa,tocarNarrador} from './narrador.js';
+import {virar} from './album.js';
+import {platKey,platPad,platBlur} from './platview.js';
+import {hop} from './hop.js';
 
 const screenPt=e=>{const r=C.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*VIEW.W,y:(e.clientY-r.top)/r.height*VIEW.H}};
 const toWorld=p=>({x:p.x+Math.round(G.cam.x),y:p.y+Math.round(G.cam.y)});
 
 C.addEventListener('pointerdown',e=>{
-  if(e.button>0)return;
+  if(e.button>0||G.plat)return;
   wake();G.input='ptr';setSel(null);const a=human(),p=screenPt(e);
+  if(tocarNarrador(toWorld(p))){e.preventDefault();return}
   if(!a){if((G.busy||G.trans)&&G.state==='seeking'&&!isCpu(G.seeker.char))G.pending={...toWorld(p),area:G.view};return}
   e.preventDefault();
   const t=goPoint(a,toWorld(p));
@@ -39,8 +44,11 @@ $('ui').addEventListener('pointerdown',()=>{G.input='ptr';setSel(null)},true);
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   wake();G.input='key';const k=e.key.length===1?e.key.toLowerCase():e.key;
+  if(G.plat){if(platKey(k,true,e.repeat))e.preventDefault();return}
+  if(k==='j'){const a=human();if(a&&!e.repeat)hop(a);return}
   if(KD[k]){e.preventDefault();if(human())keys[k]=true;else if(!e.repeat)nav(KD[k][0]+KD[k][1]>0?1:-1);return}
   if(k==='Escape'){toMenu();return}
+  if(k==='x'){if(!e.repeat)pedirPausa();return}   // desistir da missão
   if(k===' '||k==='Enter'){
     e.preventDefault();if(e.repeat)return;
     const a=human();
@@ -49,8 +57,8 @@ addEventListener('keydown',e=>{
   }
   if(G.state==='pick'&&'1234567'.includes(k)){const b=$('pickRow').children[+k-1];if(b&&!b.disabled)b.click()}
 });
-addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;delete keys[k]});
-addEventListener('blur',()=>{for(const k in keys)delete keys[k];drop()});
+addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;delete keys[k];platKey(k,false)});
+addEventListener('blur',()=>{for(const k in keys)delete keys[k];drop();platBlur()});
 const click=(id,fn)=>$(id).addEventListener('click',()=>{wake();sfx.sel();fn()});
 click('b2p',()=>{G.mode='2p';G.pickIdx=0;showPick()});
 click('bCpu',()=>{G.mode='cpu';G.pickIdx=0;showPick()});
@@ -59,7 +67,14 @@ click('oSnd',()=>{S.sound=!S.sound;saveS();optLabels();sfx.sel()});
 click('bSnd',()=>{S.sound=!S.sound;saveS();optLabels();sfx.sel()});
 click('oTime',()=>{S.timer=nextTempo(S.timer);saveS();optLabels()});
 click('oFruit',()=>{S.fruits=!S.fruits;saveS();optLabels()});
-$('banner').addEventListener('click',()=>{wake();showClue()});   // repete a pista
+$('banner').addEventListener('click',()=>{wake();showClue()});   // repete a pista ou a missão
+click('mSim',aceitar);
+click('mNao',recusar);
+click('mSair',desistir);
+click('mFecha',desistir);
+click('oMiss',()=>{S.missions=!S.missions;saveS();optLabels()});
+click('bPrev',()=>virar(-1));
+click('bFwd',()=>virar(1));
 click('bHome',toMenu);
 click('bMenu',toMenu);
 click('bAlbum',toAlbum);
@@ -72,7 +87,12 @@ addEventListener('resize',fit);
 /* ---- controle (Gamepad API). O 8BitDo M30 não tem analógico: conforme o modo em que é ligado,
     o direcional chega como botões 12-15 (mapeamento "standard", modo X-input/Switch), como eixos 0/1
     ou como um eixo "hat" único (D-input). Lemos as três formas. Qualquer botão de ação serve. */
-export const PAD={seen:false,rest:{},hat:{},pAct:false,pMenu:false,pDir:0,rep:0,x:0,y:0,n:0};
+export const PAD={seen:false,rest:{},hat:{},pAct:false,pMenu:false,pDir:0,rep:0,x:0,y:0,n:0,segura:-1};
+// ação segurada por 1 s sem nada por perto abre continuar/desistir; -1 espera um novo aperto
+function segurar(a,dt,act){
+  if(!act||PAD.segura<0||nearThing(a)){PAD.segura=-1;return}
+  PAD.segura+=dt;if(PAD.segura>=1){PAD.segura=-1;pedirPausa()}
+}
 const HX=[0,1,1,1,0,-1,-1,-1],HY=[-1,-1,0,1,1,1,0,-1];
 function readPads(){
   let x=0,y=0,act=false,menu=false,n=0,list;
@@ -102,14 +122,17 @@ function readPads(){
 }
 export function pollPad(dt){
   const p=readPads();PAD.x=PAD.y=0;
-  if(!p||!p.n){PAD.n=0;PAD.pAct=PAD.pMenu=false;return}
+  if(!p||!p.n){PAD.n=0;PAD.pAct=PAD.pMenu=false;platPad(0,false);return}
   if(!PAD.n){toast('CONTROLE CONECTADO');$('padL').hidden=false}
   PAD.n=p.n;
   const actDown=p.act&&!PAD.pAct,menuDown=p.menu&&!PAD.pMenu;PAD.pAct=p.act;PAD.pMenu=p.menu;
   if(p.x||p.y||p.act||p.menu){G.input='pad';wake()}
+  const naFase=!!G.plat;platPad(p.x,p.act,actDown,menuDown);if(naFase)return;   // lá dentro, o menu é a porta
   if(menuDown&&G.state!=='menu'){toMenu();return}
   const a=human();
-  if(a){PAD.x=p.x;PAD.y=p.y;PAD.pDir=0;if(actDown){const t=nearThing(a);if(t)act(a,t);else showClue()}return}
+  if(a){PAD.x=p.x;PAD.y=p.y;PAD.pDir=0;
+    if(actDown){const t=nearThing(a);PAD.segura=t?-1:0;if(t)act(a,t);else hop(a)}else segurar(a,dt,p.act);
+    return}
   const dir=p.x>0||p.y>0?1:p.x<0||p.y<0?-1:0;
   if(dir&&dir!==PAD.pDir){nav(dir);PAD.rep=.35}
   else if(dir){PAD.rep-=dt;if(PAD.rep<=0){nav(dir);PAD.rep=.22}}

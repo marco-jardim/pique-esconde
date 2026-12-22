@@ -1,19 +1,27 @@
 /* Surpresas em jogo: tocar, cena de cada uma, filhote que segue e desenho. */
-import {C,X,G,VIEW,tween} from './state.js';
+import {C,X,G,VIEW,tween,isCpu} from './state.js';
 import {SPD,walkTo,enter} from './actors.js';
 import {fe} from './biomes.js';
 import {sfx,speak} from './audio.js';
 import {MISC} from './sprites/misc.js';
 import {surprise,SURPRISES} from './sprites/surprises.js';
-import {placeSurprises,anchorX,ELEVA} from './surprises.js';
+import {placeSurprises,anchorX,ocupa,luzDe,ELEVA} from './surprises.js';
 import {achadas,guardar,colar} from './album.js';
 import {jingle} from './jingles.js';
+import {abrirPlataforma} from './platview.js';
+import {hideClue} from './aprender.js';
+import {confetti} from './rounds.js';
 
 const DUR={cano:3,blocoSurpresa:3.6,lagartao:4.8,caminhao:4.6,ovo:3.4,heroi:4.4};
 const BATIDAS=[.4,1.4,2.4];                                // instantes em que o bloco solta moeda
 const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-export function setupSurprises(){G.sur={itens:placeSurprises(G.world,achadas()),cena:null,filhote:null};tremor(null)}
+export function setupSurprises(){G.sur={itens:placeSurprises(G.world,achadas()),cena:null,filhote:null};G.quadro=null;tremor(null)}
+// durante a cena a câmera abre espaço para a surpresa inteira ficar abaixo do HUD
+function enquadrar(c){
+  if(!c||c.curta){G.quadro=null;return}
+  const b=ocupa(c.foco||c.it);G.quadro={topo:b.y0,base:b.y1+4,margem:Math.max(26,G.hudH+3)};
+}
 // usado pelos testes: troca as surpresas da fase por uma específica
 export function plantSurprise(id){G.sur.itens=placeSurprises(G.world,[],id);G.sur.cena=null;return G.sur.itens}
 export const surprisesIn=area=>G.sur.itens.filter(it=>it.area===area&&!it.nascido);
@@ -36,10 +44,15 @@ function viajar(c){
   const{a,it}=c,b=G.sur.itens[it.par],x0=a.x,y0=a.y;c.viaja=true;sfx.hide();
   tween(.35,p=>{a.x=x0+(it.x-x0)*p;a.y=y0+(it.y+1-y0)*p;a.z=Math.sin(p*Math.PI/2)*38},()=>{
     a.vis=false;a.z=0;
-    enter(a,{to:b.area,tx:b.x,ty:b.y+6},()=>{
-      a.vis=true;a.y=b.y+1;a.z=38;
+    const sair=terminou=>enter(a,{to:b.area,tx:b.x,ty:b.y+6},()=>{
+      a.vis=true;a.y=b.y+1;a.z=38;c.foco=b;
+      if(terminou){G.run.stars++;confetti(b.area)}
       tween(.35,p=>{a.y=b.y+1+5*p;a.z=38*(1-p)},()=>fim(c));
     });
+    // quem procura passa por uma fase de plataforma no caminho; quem se esconde vai direto
+    if(G.state!=='seeking'||a!==G.seeker||isCpu(a.char)){sair(false);return}
+    hideClue();G.platVisitas=(G.platVisitas||0)+1;
+    abrirPlataforma({seed:G.lvl.seed*31+G.platVisitas,char:a.char,onExit:sair});
   });
 }
 // o bichinho pula e bate no bloco por baixo
@@ -74,6 +87,7 @@ export function stepSurprises(dt){
     if(c.t>=c.d){if(c.it.id==='cano')viajar(c);else if(c.curta){G.sur.cena=null;G.busy=false;c.a.z=0}else fim(c)}
   }
   tremor(G.sur.cena);
+  enquadrar(G.sur.cena);
   seguir(dt);
 }
 
@@ -162,6 +176,6 @@ export function surpriseList(list,A,seen){
 }
 export function surpriseLights(light){
   const{itens,cena,filhote}=G.sur;
-  for(const it of itens)if(!it.nascido)light(it.x,it.y-16,cena&&cena.it===it?48:18);
+  for(const it of itens)if(!it.nascido){const l=luzDe(it,!!cena&&(cena.it===it||cena.foco===it));light(l.x,l.y,l.rx,l.ry)}
   if(filhote&&filhote.area===0)light(filhote.x,filhote.y-9,18);
 }

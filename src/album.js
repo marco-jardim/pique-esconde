@@ -1,12 +1,15 @@
 /* Álbum de figurinhas: o que já foi achado (S.album), a tela e a figurinha que voa. */
-import {$,pick,rnd} from './util.js';
+import {$,pick,rnd,mkCanvas} from './util.js';
+import {miss} from './sprites/missions.js';
+import {MISSOES,NOMES} from './missions.js';
 import {S,saveS,sfx,speak,wake} from './audio.js';
 import {VIEW} from './state.js';
 import {surprise,SURPRISES} from './sprites/surprises.js';
 import {IDS,anchorX} from './surprises.js';
 import {jingle} from './jingles.js';
 
-export const achadas=()=>Array.isArray(S.album)?S.album.filter(id=>IDS.includes(id)):[];
+export const FIGS=[...IDS,...MISSOES],POR_PAGINA=6;
+export const achadas=()=>Array.isArray(S.album)?S.album.filter(id=>FIGS.includes(id)):[];
 export function guardar(id){const a=achadas();if(a.includes(id))return false;S.album=[...a,id];saveS();return true}
 
 // sequências [estado, quadro]; a capa é o quadro parado da figurinha
@@ -20,33 +23,66 @@ const ANIM={
   ovo:[...seq('inteiro',0),...seq('rachando',0,1,2,2),...seq('dinoFilhote',0,1,0,1)],
   heroi:[...seq('pose',0,0),...seq('espada',0,1,0,1),...seq('tchau',0,1,0,1)]
 };
-const URLS={};
-const url=(id,e,i)=>URLS[id+e+i]||(URLS[id+e+i]=surprise(id).frames[e][i].c.toDataURL());
+// figurinhas das missões: capa e animação tiradas dos sprites delas
+const MFIG={
+  formigas:['formiga',['parada',0],['andando',0],['andando',1]],
+  besouros:['besouroAzul',['parado',0],['andando',0],['andando',1]],
+  tatu:['tatu',['parado',0],['correndo',0],['correndo',1]],
+  robozinho:['robozinho',['feliz',0],['feliz',1],['tchau',0]],
+  rodas:['rodaG',['parada',0]],
+  pegadas:['ninho',['festa',0],['festa',1]],
+  cristais:['cristal',['aceso',0],['aceso',1]]
+};
+let SOMBRA=null;
+// a sombra é o lagartão pintado de uma cor só
+function sombra(){
+  if(!SOMBRA)SOMBRA=surprise('lagartao').frames.acenando.map(f=>{
+    const c=mkCanvas(f.w,f.h),x=c.getContext('2d');x.drawImage(f.c,0,0);
+    x.globalCompositeOperation='source-in';x.fillStyle='#3d3f9a';x.fillRect(0,0,f.w,f.h);return c});
+  return SOMBRA;
+}
+const solto=c=>({c,w:c.width,h:c.height,dx:-Math.round(c.width/2)});
+function quadros(id){
+  if(IDS.includes(id)){
+    const f=surprise(id).frames,q=([e,i])=>({c:f[e][i].c,w:f[e][i].w,h:f[e][i].h,dx:anchorX(id,e,i)});
+    return{capa:q(CAPA[id]),anim:ANIM[id].map(q)};
+  }
+  if(id==='sombra'){const l=sombra().map(solto);return{capa:l[0],anim:[l[0],l[1],l[0],l[1]]}}
+  const[s,capa,...resto]=MFIG[id],q=([e,i])=>solto(miss(s).frames[e][i]);
+  return{capa:q(capa),anim:(resto.length?resto:[capa]).map(q)};
+}
+const URLS=new WeakMap();
+const url=c=>{let u=URLS.get(c);if(!u){u=c.toDataURL();URLS.set(c,u)}return u};
 
-// desenha o quadro na figurinha, com a base no chão e o corpo no centro, numa escala única por surpresa
+// desenha o quadro na figurinha, com a base no chão e o corpo no centro, numa escala única por figurinha
 const BOX={w:66,h:54};
-function quadro(img,id,e,i){
-  const f=surprise(id).frames;let mw=0,mh=0;
-  for(const q of ANIM[id].concat([CAPA[id]])){const b=f[q[0]][q[1]];mw=Math.max(mw,b.w);mh=Math.max(mh,b.h)}
-  const k=Math.min(1.5,BOX.w/mw,BOX.h/mh),b=f[e][i];
-  img.src=url(id,e,i);
+function quadro(img,id,b){
+  const f=quadros(id);let mw=0,mh=0;
+  for(const q of f.anim.concat(f.capa)){mw=Math.max(mw,q.w);mh=Math.max(mh,q.h)}
+  const k=Math.min(1.5,BOX.w/mw,BOX.h/mh);
+  img.src=url(b.c);
   img.style.width=`calc(var(--u)*${b.w*k})`;img.style.height=`calc(var(--u)*${b.h*k})`;
-  img.style.left=`calc(50% + var(--u)*${anchorX(id,e,i)*k})`;
+  img.style.left=`calc(50% + var(--u)*${b.dx*k})`;
 }
 
-let anim=null;
+let anim=null,pagina=0;
+const nome=id=>SURPRISES[id]?SURPRISES[id].nome:NOMES[id];
 function tocar(id,img){
   wake();
   if(!achadas().includes(id)){sfx.shake();return}
-  if(anim)quadro(anim.img,anim.id,...CAPA[anim.id]);
-  anim={id,img,t:0,i:-1};jingle(id);speak(SURPRISES[id].fala);
+  if(anim)quadro(anim.img,anim.id,quadros(anim.id).capa);
+  anim={id,img,t:0,i:-1};
+  if(SURPRISES[id]){jingle(id);speak(SURPRISES[id].fala)}
+  else{jingle('figurinha');speak(NOMES[id].toLowerCase())}
 }
-export function renderAlbum(){
-  const grid=$('albGrid'),tem=achadas(),completo=tem.length===IDS.length;anim=null;grid.textContent='';
-  for(const id of IDS){
+export function virar(d){const n=Math.ceil(FIGS.length/POR_PAGINA);renderAlbum((pagina+d+n)%n)}
+export function renderAlbum(p=pagina){
+  const grid=$('albGrid'),tem=achadas(),completo=FIGS.every(id=>tem.includes(id));anim=null;grid.textContent='';
+  pagina=p;grid.dataset.page=p;
+  for(const id of FIGS.slice(p*POR_PAGINA,(p+1)*POR_PAGINA)){
     const ok=tem.includes(id),b=document.createElement('button'),box=document.createElement('span'),img=document.createElement('img');
-    b.type='button';b.className=ok?'fig':'fig falta';b.dataset.id=id;b.setAttribute('aria-label',ok?SURPRISES[id].nome:'FALTA ACHAR');
-    img.alt='';quadro(img,id,...CAPA[id]);box.appendChild(img);b.appendChild(box);
+    b.type='button';b.className=ok?'fig':'fig falta';b.dataset.id=id;b.setAttribute('aria-label',ok?nome(id):'FALTA ACHAR');
+    img.alt='';quadro(img,id,quadros(id).capa);box.appendChild(img);b.appendChild(box);
     b.addEventListener('click',()=>tocar(id,img));grid.appendChild(b);
   }
   grid.classList.toggle('completo',completo);
@@ -61,11 +97,11 @@ export function renderAlbum(){
 
 /* ---- figurinha nova voando até o ícone do álbum (x,y em pixels do jogo) */
 let voo=null;
-export function colar(id,x,y){
-  const fig=$('fig');fig.src=url(id,...CAPA[id]);
-  voo={t:0,x,y,w:surprise(id).frames[CAPA[id][0]][CAPA[id][1]].w};
+export function colar(id,x,y,depois=false){
+  const fig=$('fig'),capa=quadros(id).capa;fig.src=url(capa.c);
+  voo={t:0,x,y,w:capa.w};
   fig.hidden=false;$('albIcon').hidden=false;mover();
-  jingle('figurinha');speak('Figurinha nova!');
+  jingle('figurinha');speak('Figurinha nova!',depois);
 }
 function mover(){
   const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches,p=calmo?1:Math.min(1,Math.max(0,voo.t-.3)/.9),k=p*p*(3-2*p);
@@ -75,6 +111,6 @@ function mover(){
 }
 export function stepAlbum(dt){
   if(voo){voo.t+=dt;mover();if(voo.t>2){voo=null;$('fig').hidden=true;$('albIcon').hidden=true}}
-  if(anim){anim.t+=dt;const q=ANIM[anim.id],i=anim.t/.2|0;
-    if(i!==anim.i){anim.i=i;quadro(anim.img,anim.id,...(q[i]||CAPA[anim.id]));if(i>=q.length)anim=null}}
+  if(anim){anim.t+=dt;const f=quadros(anim.id),i=anim.t/.2|0;
+    if(i!==anim.i){anim.i=i;quadro(anim.img,anim.id,f.anim[i]||f.capa);if(i>=f.anim.length)anim=null}}
 }

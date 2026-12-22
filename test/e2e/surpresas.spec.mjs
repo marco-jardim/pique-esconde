@@ -32,7 +32,7 @@ async function play(page, id) {
   await expect.poll(() => page.evaluate(() => !window.PE.G.sur.cena && !window.PE.G.busy), { timeout: 20000 }).toBe(true);
 }
 
-test('as seis surpresas disparam e as figurinhas continuam depois de recarregar', async ({ page }) => {
+test('as seis surpresas viram figurinhas, e recarregar recomeça o álbum', async ({ page }) => {
   test.setTimeout(90000);
   await startHiding(page);
   await page.evaluate(() => { window.PE.G.turbo = 4; });
@@ -48,11 +48,21 @@ test('as seis surpresas disparam e as figurinhas continuam depois de recarregar'
   }
   expect(await page.evaluate(() => window.PE.G.tries)).toBe(0);
   expect(await state(page)).toBe('hiding');
-  await page.reload();
   expect((await saved(page)).sort()).toEqual([...IDS].sort());
+  await page.locator('#bHome').click();
   await page.locator('#bAlbum').click();
   await expect(page.locator('#albGrid .fig:not(.falta)')).toHaveCount(6);
+  await expect(page.locator('#albGrid')).not.toHaveClass(/completo/);   // faltam as das missões
+
+  const missoes = ['formigas', 'besouros', 'tatu', 'robozinho', 'rodas', 'sombra', 'pegadas', 'cristais'];
+  await page.locator('#bBack').click();
+  await page.evaluate((l) => { window.PE.S.album = l; }, [...IDS, ...missoes]);
+  await page.locator('#bAlbum').click();
   await expect(page.locator('#albGrid')).toHaveClass(/completo/);
+
+  await page.reload();
+  await page.locator('#bAlbum').click();
+  await expect(page.locator('#albGrid .fig.falta')).toHaveCount(6);
 });
 
 test('tocar na surpresa anda até lá e dispara a cena', async ({ page }) => {
@@ -80,6 +90,7 @@ test('tocar na surpresa anda até lá e dispara a cena', async ({ page }) => {
 });
 
 test('o filhote segue quem procura para dentro de uma casa', async ({ page }) => {
+  await page.locator('#oMiss').click();   // a proposta do narrador pararia quem procura
   await startHiding(page);
   await page.evaluate(() => {
     const { G } = window.PE;

@@ -3,7 +3,7 @@ import {buildChars} from './sprites/chars.js';
 import {T,obj} from './sprites/spots.js';
 import {buildMisc} from './sprites/misc.js';
 import {BIO} from './biomes.js';
-import {S,sfx,NUM,speak} from './audio.js';
+import {S,sfx,speakNum,falando,FOLGA} from './audio.js';
 import {buildFruits} from './sprites/fruits.js';
 import {buildIcons} from './sprites/icons.js';
 import {stepAprender,giveHint} from './aprender.js';
@@ -14,6 +14,10 @@ import {fit,draw} from './render.js';
 import {PAD,pollPad,holdStep} from './input.js';
 import {stepSurprises,plantSurprise} from './scenes.js';
 import {stepAlbum} from './album.js';
+import {stepMissao,pausado,iniciarMissao} from './narrador.js';
+import {alvo} from './missions.js';
+import {stepPlat,abrirPlataforma} from './platview.js';
+import {stepHop} from './hop.js';
 
 /* ------------------------------------------------------------- atualizar */
 const wrap=(v,from,size)=>from+((v-from)%size+size)%size;
@@ -23,7 +27,8 @@ function update(dt){
   for(let i=G.timers.length-1;i>=0;i--){const t=G.timers[i];if(!t)continue;t.t-=dt;if(t.t<=0){G.timers.splice(i,1);if(t.gen===G.gen)t.fn()}}
   for(let i=G.tweens.length-1;i>=0;i--){const t=G.tweens[i];if(t.gen!==G.gen){G.tweens.splice(i,1);continue}
     t.t+=dt;const p=Math.min(1,t.t/t.d);t.fn(p);if(p>=1){G.tweens.splice(i,1);if(t.done)t.done()}}
-  stepTransition(dt);
+  if(stepPlat(dt))return;                   // na fase de plataforma, o mapa, o timer e a contagem esperam
+  stepTransition(dt);stepHop(dt);
   stepSurprises(dt);stepAlbum(dt);
   const h=human();
   if(h&&G.pending){const p=G.pending;G.pending=null;if(p.area===h.area)goPoint(h,p)}
@@ -43,10 +48,11 @@ function update(dt){
   for(const s of G.spots){if(s.shake>0)s.shake-=dt;if(s.hint>0)s.hint-=dt}
   if(G.arrowT>0)G.arrowT-=dt;
   if(G.state==='hiding'&&G.cnt&&!G.sur.cena){const c=G.cnt;c.t-=dt;    // a contagem espera a surpresa
-    if(c.t<=0){if(c.n<10){c.n++;c.t=1;say(String(c.n),G.seeker);sfx.count(c.n);speak(NUM[c.n-1])}else{c.t=1e9;say('...',G.seeker)}}}
-  if(G.state==='seeking'&&!G.sur.cena&&S.hints&&!isCpu(G.seeker.char)&&G.hid>=0){
+    if(c.t<=0&&(c.t<=-FOLGA||!falando())){if(c.n<10){c.n++;c.t=1;say(String(c.n),G.seeker);sfx.count(c.n);speakNum(c.n)}else{c.t=1e9;say('...',G.seeker)}}}
+  if(G.state==='seeking'&&!G.sur.cena&&!pausado()&&S.hints&&!isCpu(G.seeker.char)&&G.hid>=0){
     G.hintT+=dt;if(G.hintT>13){G.hintT=6;giveHint()}}
   stepAprender(dt);
+  stepMissao(dt);
   follow(dt);
   for(let i=G.parts.length-1;i>=0;i--){const p=G.parts[i];p.t+=dt;
     if(p.kind==='conf'){p.x+=p.vx*dt+Math.sin(p.t*6+p.vy)*.3;p.y+=p.vy*dt;if(p.y>G.cam.y+VIEW.H+4)G.parts.splice(i,1)}
@@ -67,3 +73,6 @@ function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;for(let i=0;i<G
 buildChars();buildMisc();buildFruits();buildIcons();fit();toMenu();requestAnimationFrame(frame);
 window.PE={G,S,T,BIO,obj,loadLevel,PAD,VIEW,newRound,toMenu};
 window.PE.plantSurprise=plantSurprise;
+window.PE.missao=iniciarMissao;                                      // começa uma missão específica
+window.PE.alvo=()=>G.mis.m?alvo(G.mis.m,G.seeker):null;            // o próximo passo dela
+window.PE.abrirPlataforma=abrirPlataforma;
