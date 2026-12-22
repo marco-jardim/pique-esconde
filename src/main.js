@@ -16,6 +16,8 @@ import {stepSurprises,plantSurprise} from './scenes.js';
 import {stepAlbum} from './album.js';
 import {stepMissao,pausado,iniciarMissao} from './narrador.js';
 import {alvo} from './missions.js';
+import {stepPlat,abrirPlataforma} from './platview.js';
+import {stepHop} from './hop.js';
 
 /* ------------------------------------------------------------- atualizar */
 const wrap=(v,from,size)=>from+((v-from)%size+size)%size;
@@ -25,7 +27,8 @@ function update(dt){
   for(let i=G.timers.length-1;i>=0;i--){const t=G.timers[i];if(!t)continue;t.t-=dt;if(t.t<=0){G.timers.splice(i,1);if(t.gen===G.gen)t.fn()}}
   for(let i=G.tweens.length-1;i>=0;i--){const t=G.tweens[i];if(t.gen!==G.gen){G.tweens.splice(i,1);continue}
     t.t+=dt;const p=Math.min(1,t.t/t.d);t.fn(p);if(p>=1){G.tweens.splice(i,1);if(t.done)t.done()}}
-  stepTransition(dt);
+  if(stepPlat(dt))return;                   // na fase de plataforma, o mapa, o timer e a contagem esperam
+  stepTransition(dt);stepHop(dt);
   stepSurprises(dt);stepAlbum(dt);
   const h=human();
   if(h&&G.pending){const p=G.pending;G.pending=null;if(p.area===h.area)goPoint(h,p)}
@@ -72,3 +75,4 @@ window.PE={G,S,T,BIO,obj,loadLevel,PAD,VIEW,newRound,toMenu};
 window.PE.plantSurprise=plantSurprise;
 window.PE.missao=iniciarMissao;                                      // começa uma missão específica
 window.PE.alvo=()=>G.mis.m?alvo(G.mis.m,G.seeker):null;            // o próximo passo dela
+window.PE.abrirPlataforma=abrirPlataforma;

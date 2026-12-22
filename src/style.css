@@ -123,3 +123,15 @@ box-shadow:0 0 0 calc(var(--u)*1) var(--ink),0 calc(var(--u)*3) 0 0 var(--sun-d)
 .vagas{display:flex;align-items:flex-end;gap:calc(var(--u)*4)}
 .vagas i{display:flex;align-items:center;justify-content:center}
 .vagas i.vazia{border:calc(var(--u)*1) dashed var(--cream);border-radius:50%}
+/* botões de pulo e da fase de plataforma: grandes, só com símbolo, nunca menores que 64 px */
+.ctl{position:absolute;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;padding:0;border-radius:50%;background:rgba(255,246,226,.82);box-shadow:0 0 0 calc(var(--u)*1) var(--ink)}
+.ctl.on{background:var(--sun)}
+.ctl:focus-visible{outline:calc(var(--u)*1) solid #fff;outline-offset:calc(var(--u)*2)}
+.ctl svg{width:55%;height:55%;pointer-events:none}
+#bPulo{right:calc(var(--u)*4);bottom:calc(var(--u)*34);width:max(64px,calc(var(--u)*24));height:max(64px,calc(var(--u)*24))}
+#pEsq,#pDir{bottom:calc(var(--u)*5);width:max(64px,calc(var(--u)*30));height:max(64px,calc(var(--u)*30))}
+#pEsq{left:calc(var(--u)*3)}
+#pDir{left:calc(var(--u)*6 + max(64px,calc(var(--u)*30)))}
+#pPulo{right:calc(var(--u)*3);bottom:calc(var(--u)*5);width:max(80px,calc(var(--u)*42));height:max(80px,calc(var(--u)*42))}
+#pSair{left:calc(var(--u)*4);top:calc(var(--u)*4);width:max(64px,calc(var(--u)*20));height:max(64px,calc(var(--u)*20))}
+#pMao{position:absolute;width:calc(var(--u)*30);transform:translate(-30%,-100%);pointer-events:none}

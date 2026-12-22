@@ -51,7 +51,7 @@ export function giveHint(){
 function takeFruits(){
   const F=G.fruits,a=G.seeker;if(!F||F.done||a.area!==0)return;
   for(const f of F.items){
-    if(f.got||Math.hypot(a.x-f.x,a.y-f.y)>10)continue;
+    if(f.got||Math.hypot(a.x-f.x,a.y-f.y)>(a.hop!=null?16:10))continue;   // no ar, o alcance é maior
     f.got=true;F.n++;sfx.count(F.n);speak(NUM[F.n-1]);G.hintT=Math.min(G.hintT,8);
     if(F.n===F.items.length){const txt=parabens(F.kind,F.n);F.done=true;G.run.stars++;speak(txt,true);toast(txt);confetti(0)}
   }

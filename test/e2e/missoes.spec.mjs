@@ -131,8 +131,7 @@ test('controle: segurar a ação por 1 s abre continuar ou desistir', async ({ p
 });
 
 test('o álbum pagina e mantém as figurinhas antigas', async ({ page }) => {
-  await page.evaluate(() => localStorage.setItem('pique-esconde', JSON.stringify({ album: ['cano', 'heroi'] })));
-  await page.reload();
+  await page.evaluate(() => { window.PE.S.album = ['cano', 'heroi']; });
   await seek(page);
   await comecar(page, 'sombra');
   await jogarNoPainel(page);
