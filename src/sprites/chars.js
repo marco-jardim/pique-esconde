@@ -67,9 +67,32 @@ export const CHARS={
     '.oabbbbbbbbbbao.',
     '.oaaaaaaaaaaaao.',
     '..oaallllllaao..'],
-    pal:{o:'#1c2238',a:'#b8c4d6',b:'#2a3550',l:'#7f8fa8',h:'#5ff0ff',r:'#ff5a5a',n:'#7f8fa8',c:'#b8c4d6',e:'#2a3550'}}
+    pal:{o:'#1c2238',a:'#b8c4d6',b:'#2a3550',l:'#7f8fa8',h:'#5ff0ff',r:'#ff5a5a',n:'#7f8fa8',c:'#b8c4d6',e:'#2a3550'}},
+  dino:{nome:'DINO',top:[
+    '.......oo.......',
+    '....oooppooo....',
+    '....oppppppo....',
+    '...ooaaaaaaoo...',
+    '..oaaaaaaaaaao..'],
+    head:[                                                              // corpo inteiro, com o rabinho
+    '.oaaaaaaaaaaaao.',
+    '.oaaaaaaaaaaaao.',
+    '.oaaheaaaaheaao.',
+    '.oaaeeaaaaeeaao.',
+    '.oacallllllacao.',
+    '.oaaalnllnlaaao.',
+    '..oaaallllaaao..',
+    '...oooooooooo...',
+    '....oaallaao..oo',
+    '...oaaallaaaoopo',
+    '...oaoallaoaoaao',
+    '....ooallaoooo..',
+    '....oaaooaao....',
+    '...oaaaooaaao...',
+    '...oooo..oooo...'],
+    pal:{o:OL,a:'#5cc24a',l:'#e4f7a8',p:'#f2a03d',n:'#2a7d3b',c:'#f7a8b8',e:OL,h:'#ffffff'}}
 };
-export const ANIMALS=['gato','coelho','urso','cachorro'];
+export const ANIMALS=['gato','coelho','urso','cachorro','dino'];
 export const SPR={};
 export function buildChars(){
   for(const k in CHARS){

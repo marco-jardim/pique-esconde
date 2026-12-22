@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galeria de sprites</title>
+<style>
+  body{margin:16px;background:#3a3550;color:#fff;font:13px monospace}
+  section{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+  figure{margin:0;padding:8px;background:#62b24b;text-align:center}
+  figcaption{margin-top:4px;background:#2b1b2e;padding:2px 4px}
+  canvas{image-rendering:pixelated;display:block;margin:auto}
+  .bioma{max-width:100%}
+</style>
+</head>
+<body>
+<!-- Só para conferência (não vai para _site). Rode `npm start` e abra /tools/galeria.html -->
+<main id="g"></main>
+<script type="module">
+import {T,obj} from '../src/sprites/spots.js';
+import {FURN} from '../src/sprites/furniture.js';
+import {HOUSES} from '../src/sprites/houses.js';
+import {TRAITS} from '../src/sprites/traits.js';
+import {SURPRISES,surprise} from '../src/sprites/surprises.js';
+import {SPR,ANIMALS,buildChars} from '../src/sprites/chars.js';
+import {BIO,mkBG} from '../src/biomes.js';
+
+const g=document.getElementById('g');
+function section(title){const h=document.createElement('h2');h.textContent=title;const s=document.createElement('section');g.append(h,s);return s}
+function zoom(src,k=4){const c=document.createElement('canvas');c.width=src.width*k;c.height=src.height*k;
+  const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(src,0,0,c.width,c.height);return c}
+function show(s,name,...list){const f=document.createElement('figure'),row=document.createElement('div'),cap=document.createElement('figcaption');
+  row.style.cssText='display:flex;gap:8px;align-items:flex-end';row.append(...list.map(c=>zoom(c)));cap.textContent=name;f.append(row,cap);s.append(f)}
+
+for(const[title,set]of[['Esconderijos',T],['Móveis',FURN],['Casas',HOUSES]]){const s=section(title);
+  for(const k in set){const o=obj(k),t=TRAITS[k];show(s,`${k} ${o.w}x${o.h} · ${t?t.cor:'SEM COR'}`,o.c)}}
+buildChars();
+const sc=section('Personagens');
+for(const k of ANIMALS){const p=SPR[k];show(sc,k,...p.f,p.blink,p.cover)}
+for(const id in SURPRISES){const S=surprise(id),s=section(`${id} · ${S.fala}`);
+  for(const e in S.frames)show(s,`${e} ${S.frames[e].map(f=>f.w+'x'+f.h).join(' ')}`,...S.frames[e].map(f=>f.c))}
+for(const biome of['dinos','cidade']){const s=section(BIO[biome].nome+' 960x450'),c=mkBG({seed:7,biome},960,450);c.className='bioma';
+  const x=c.getContext('2d');
+  // uma amostra dos esconderijos por cima, para conferir o contraste
+  BIO[biome].objs.forEach((t,i)=>{const o=obj(t);x.drawImage(o.c,40+(i%6)*155,i<6?180-o.h:400-o.h)});
+  s.append(c)}
+</script>
+</body>
+</html>

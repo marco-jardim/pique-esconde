@@ -1,5 +1,7 @@
 import {OL,mulberry} from '../util.js';
 import {Bmp} from './bmp.js';
+import {FURN} from './furniture.js';
+import {HOUSES} from './houses.js';
 
 /* ------------------------------------------------------------ esconderijos */
 // Cada função desenha um esconderijo; variações de paleta rendem os equivalentes de cada bioma.
@@ -173,7 +175,93 @@ export const T={
     b.rect(12,6,2,37,l).rect(3,14,1,13,l).rect(24,18,1,13,l).rect(18,6,2,37,d).rect(7,14,1,9,d).rect(28,18,1,9,d).rect(3,27,10,1,d).rect(19,31,10,1,d);
     for(let y=8;y<42;y+=5){b.set(15,y,'#fff6e2');b.set(17,y+2,'#fff6e2')}b.set(5,18,'#fff6e2').set(26,22,'#fff6e2');
     b.rect(14,0,4,3,'#f7a8b8').set(15,1,'#ffd23f').set(16,1,'#ffd23f').rect(4,10,2,2,'#f7a8b8');
+    return b.fin()},
+
+  /* ---- vale dos dinossauros */
+  samambaia(){const b=new Bmp(48,32),d='#2a7d3b',m='#3fa34a',l='#6cc65a';
+    for(const[dx,h]of[[-21,14],[21,14],[-16,24],[16,24],[-6,29],[7,28],[-11,9],[12,9]]){
+      const at=t=>[24+dx*t,30-h*Math.sin(t*Math.PI*.68)/.99];
+      for(let t=.1;t<=1;t+=.09){const[x,y]=at(t),s=3.6*(1-t)+1;b.ell(x,y,s,s,d).ell(x,y-1,s-1,s-1.5,m)}
+      for(let t=0;t<=.95;t+=.04){const[x,y]=at(t);b.set(x,y-1,l)}}
+    b.ell(24,28,8,4,d).ell(22,27,4,2,m);
+    return b.fin()},
+  ovoGigante(){const b=new Bmp(34,38);
+    b.ell(17,18,13,17,'#f7a8b8').ell(14,14,8,11,'#fbc4d0').ell(11,10,3,5,'#ffe3ea');
+    for(const[x,y,r]of[[21,9,3],[10,21,3],[23,23,4],[16,29,2],[16,4,1]])b.ell(x,y,r,r,'#ffffff',true);
+    b.ell(17,33,16,4,'#b8892a').ell(17,32,14,2,'#e0b63c');
+    for(let x=3;x<32;x+=4){b.rect(x,33,3,1,'#8a6a34').rect(x-1,30,1,3,'#e0b63c').set(x+2,35,'#f2d35a')}
+    return b.fin()},
+  ossada(){const b=new Bmp(46,32),c='#fff6e2',s='#e0cfae';
+    for(const[x,h]of[[27,20],[35,17],[43,12]])                        // costelas em arco
+      for(let t=0;t<=1;t+=.05){const px=x-Math.sin(t*Math.PI*.6)*4,py=30-t*h;b.rect(Math.round(px)-1,Math.round(py),3,2,t>.6?s:c)}
+    box(b,20,27,26,5,c);for(let x=25;x<43;x+=4)b.rect(x,28,1,3,s);    // espinha
+    b.ell(11,14,11,12,OL).ell(11,14,10,11,c).rect(3,19,17,13,OL).rect(4,19,15,12,c);
+    b.over(17,6,5,25,s).ell(8,7,4,2,'#ffffff');
+    for(const x of[7,15]){b.ell(x,14,2,3,'#5a4a5a').set(x-1,12,'#ffffff')}
+    b.rect(2,18,3,2,'#f7a8b8').rect(18,18,3,2,'#f7a8b8').rect(9,19,1,2,s).rect(13,19,1,2,s);
+    for(let x=7;x<=15;x++)b.set(x,23+Math.round(Math.sin((x-7)/8*Math.PI)*2),OL);
+    for(const x of[8,12])b.rect(x,27,1,4,s);
+    return b.fin()},
+  pedraMusgo(){const b=new Bmp(42,30);
+    b.ell(21,19,19,14,'#7d8394').ell(18,16,15,10,'#9aa1b0').ell(13,13,7,4,'#c3c9d4').cutBelow(28);
+    b.ell(23,7,14,5,'#3fa34a',true).ell(19,6,9,3,'#6cc65a',true).ell(16,5,4,1,'#9be07a',true);
+    for(const[x,h]of[[12,5],[24,7],[31,5],[35,4]])b.over(x,9,3,h,'#3fa34a');
+    [[29,19],[30,20],[30,21],[9,21],[10,22],[11,22]].forEach(([x,y])=>b.set(x,y,'#5b6071'));
+    for(const x of[4,37]){b.rect(x,24,1,4,'#2a7d3b').rect(x-2,23,2,2,'#6cc65a').rect(x+1,22,2,2,'#3fa34a')}
+    return b.fin()},
+  troncoOco(){const b=new Bmp(36,42),w='#8a5a34',l='#a86a3d',d='#6b4226';
+    b.rect(5,7,26,33,w).rect(5,7,4,33,l).rect(25,7,6,33,d);
+    b.tri(6,31,40,5,w).tri(30,31,40,5,d);
+    for(const[x,y,h]of[[11,11,9],[21,9,7],[27,18,10],[8,23,8]])b.rect(x,y,1,h,d);
+    b.ell(18,7,13,5,'#ecd09a').ell(18,7,9,3,'#3a2418').rect(27,2,3,5,w).rect(6,3,3,4,l);
+    b.ell(18,30,7,9,d).ell(18,31,6,8,'#3a2418').rect(12,31,13,10,'#3a2418');
+    b.rect(30,15,6,2,w).ell(33,13,3,2,'#3fa34a').ell(8,13,3,2,'#58a644',true);
+    return b.fin()},
+
+  /* ---- cidade */
+  carro(){const b=new Bmp(48,28),c='#2f8fd8',l='#4aa3ff',d='#2a6fb0';
+    b.ell(23,12,14,11,c).ell(20,8,8,4,l).cutBelow(13);
+    b.rect(1,13,46,11,c).rect(2,12,44,1,l).rect(1,20,46,4,d);
+    for(const x of[13,25]){b.rect(x,4,10,9,OL).rect(x+1,5,8,7,'#bfe3ff').rect(x+2,6,2,4,'#ffffff')}
+    b.rect(43,15,4,3,'#ffd23f').rect(1,15,3,3,'#e8483f').rect(23,15,4,1,'#eaf1fb');
+    for(const x of[11,36]){b.ell(x,22,6,5,OL).ell(x,22,4,3,'#5b6071').ell(x,22,2,1,'#c3c9d4')}
+    return b.fin()},
+  onibus(){const b=new Bmp(60,38),y='#ffd23f',l='#fbe88a',d='#e8a02e';
+    box(b,0,0,59,33,y);b.rect(2,1,55,2,l).rect(1,24,57,8,d).rect(1,19,57,2,'#fff6e2');
+    for(const x of[4,15,26,37]){box(b,x,6,10,11,'#bfe3ff');b.rect(x+2,8,2,5,'#ffffff')}
+    box(b,48,6,9,26,'#5b6071');b.rect(49,8,3,12,'#bfe3ff').rect(53,8,3,12,'#bfe3ff');
+    b.rect(56,24,3,4,'#fff6e2').rect(0,25,2,4,'#e8483f');
+    for(const x of[12,39]){b.ell(x,32,6,5,OL).ell(x,32,4,3,'#5b6071').ell(x,32,2,1,'#c3c9d4')}
+    return b.fin()},
+  banca(){const b=new Bmp(44,42),g='#2f8f5e',l='#6cc65a',d='#1f6b4a';
+    box(b,3,9,38,33,g);b.rect(4,10,2,31,l).rect(36,10,4,31,d);
+    box(b,7,16,30,17,'#3a2418');
+    const cols=['#e8483f','#ffd23f','#3aa0e0','#fff1d6','#f7a8b8'];
+    for(let i=0;i<10;i++){const x=9+(i%5)*5.5|0,y=i<5?18:25;b.rect(x,y,4,6,cols[(i+(i>4?2:0))%5]).rect(x+1,y+1,2,2,'#ffffff')}
+    box(b,5,32,34,4,'#c98a52');
+    box(b,6,0,32,6,d);b.rect(11,2,22,2,'#fff1d6');
+    for(let x=0;x<44;x++){const c=(x/6|0)%2?'#fff1d6':'#3fa34a';b.rect(x,6,1,(x%6>0&&x%6<5)?8:7,c)}
+    b.rect(0,6,44,1,d);
+    return b.fin()},
+  lixeira(){const b=new Bmp(26,32),o='#f2a03d',l='#ffc27a',d='#c8742a';
+    for(let y=8;y<31;y++){const hw=11-((y-8)/9|0);b.rect(13-hw,y,hw*2,1,o).rect(13+hw-4,y,4,1,d).rect(14-hw,y,2,1,l)}
+    for(const x of[9,15])b.rect(x,12,1,15,d);
+    box(b,0,5,26,5,o);b.rect(1,6,24,1,l);box(b,9,1,8,5,d);
+    b.ell(13,19,4,4,'#fff6e2').rect(11,18,5,1,'#3fa34a').rect(12,20,3,2,'#3fa34a');
+    return b.fin()},
+  caixaCorreio(){const b=new Bmp(24,36),r='#e8483f',l='#f46a5c',d='#b5352e';
+    b.ell(12,9,10,9,r).rect(2,9,21,21,r).rect(18,8,5,22,d).rect(4,6,2,23,l);
+    box(b,6,12,12,4,'#3a2418');box(b,6,19,12,8,'#fff6e2');b.rect(8,21,8,1,d).rect(10,22,4,1,d).rect(11,23,2,1,d);
+    box(b,1,29,22,4,d);box(b,4,32,16,4,'#5b6071');
+    return b.fin()},
+  arbustoPraca(){const b=new Bmp(42,30);
+    b.ell(11,15,9,8,'#2a7d3b').ell(31,15,9,8,'#2a7d3b').ell(21,11,11,10,'#2a7d3b');
+    b.ell(20,9,9,7,'#3fa34a').ell(10,13,6,4,'#3fa34a').ell(31,13,6,4,'#3fa34a').ell(17,6,4,2,'#6cc65a');
+    for(const[x,y]of[[26,7],[8,14],[33,16],[18,14]])b.rect(x,y,2,2,'#fff6e2').set(x,y,'#ffd23f');
+    box(b,2,19,38,10,'#9aa1b0');b.rect(3,20,36,2,'#c3c9d4').rect(3,26,36,2,'#7d8394');box(b,0,17,42,4,'#c3c9d4');
     return b.fin()}
 };
+// contorno interno, para separar peças dentro da silhueta
+function box(b,x,y,w,h,c){return b.rect(x,y,w,h,OL).rect(x+1,y+1,w-2,h-2,c)}
 export const OBJ={};
-export function obj(type){if(!OBJ[type]){const b=T[type]();OBJ[type]={c:b.canvas(),d:b.dark().canvas(),w:b.w,h:b.h}}return OBJ[type]}
+export function obj(type){if(!OBJ[type]){const b=(T[type]||FURN[type]||HOUSES[type])();OBJ[type]={c:b.canvas(),d:b.dark().canvas(),w:b.w,h:b.h}}return OBJ[type]}

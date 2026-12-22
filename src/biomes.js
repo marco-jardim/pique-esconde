@@ -75,8 +75,67 @@ export const BIO={
         px(x,'#b5552e',b,top,w,46-top);px(x,'#d97a4a',b,top,w,2);px(x,'#c9643a',b,top+2,3,46-top);
         for(let y=top+6;y<44;y+=5)px(x,'#96421f',b,y,w,1);
         px(x,'#96421f',b+w-3,top+2,3,46-top);b+=w+(r()*26|0)}
-      px(x,'#c4924a',0,44,W,2);px(x,'#d9a858',0,46,W,3)}}
+      px(x,'#c4924a',0,44,W,2);px(x,'#d9a858',0,46,W,3)}},
+  dinos:{nome:'VALE DOS DINOS',base:'#7fb24a',pa:'#8cbe55',pb:'#70a242',trail:['#b98a5a','#9a6e3c'],
+    objs:['samambaia','ovoGigante','ossada','pedraMusgo','troncoOco','palmeira','samambaia','arbusto','cogumelo','tronco','pedra'],
+    crit:['liz','bird','frog'],
+    paint(x,r){tufts(x,r,['#588a34','#a4d466']);flowers(x,r,['#f2a03d','#f7a8b8','#fff6e2'],2600);pebbles(x,r,'#9aa1b0','#7d8394',9000);
+      scatter(r,W*H/3800,(a,b)=>fern(x,a,b));
+      for(let n=Math.max(2,W*H/22000|0);n>0;n--)tracks(x,r,12+r()*(W-90),66+r()*(H-90));
+      px(x,'#8fd0ff',0,0,W,18);px(x,'#bfe3ff',0,18,W,14);px(x,'#ffe2b8',0,32,W,16);
+      for(let a=30+r()*40;a<W;a+=90+r()*70){const b=6+r()*8;fe(x,a,b,11,3,'#ffffff');fe(x,a+7,b-2,7,3,'#ffffff')}
+      for(let a=-20;a<W+40;a+=46+(r()*24|0)){const h=13+(r()*8|0);       // morros: só a metade de cima
+        for(let y=0;y<h;y++){const hw=Math.round(34*Math.sqrt(1-((h-y)/(h+.5))**2));px(x,'#6aa88a',a-hw,49-h+y,hw*2,1)}}
+      volcano(x,Math.round(W*(.2+r()*.14)),10,72);
+      if(W>520)volcano(x,Math.round(W*(.68+r()*.16)),18,48);
+      for(let b=-4;b<W+12;b+=12)fe(x,b,48+(r()*3|0),9,5,'#2a7d3b');
+      for(let b=4;b<W;b+=22+(r()*16|0))fern(x,b,50+(r()*3|0));
+      for(let b=18;b<W;b+=110+(r()*80|0)){px(x,'#7d5a30',b,24,3,26);
+        for(const d of[-1,1])for(let i=0;i<13;i++)px(x,i%3?'#2a7d3b':'#3fa34a',b+1+d*i,23-Math.sin(i/12*Math.PI)*5+i*i/22,2,3)}}},
+  cidade:{nome:'CIDADE',base:'#cdc8bd',pa:'#d5d1c7',pb:'#c4bfb3',
+    objs:['carro','onibus','banca','lixeira','caixaCorreio','arbustoPraca','carro','caixa','arbustoFlor','vaso','presente'],
+    crit:['bird','fly'],
+    paint(x,r){
+      for(let b=56;b<H;b+=12){px(x,'#b9b4a8',0,b,W,1);for(let a=(b/12%2)*10;a<W;a+=20)px(x,'#b9b4a8',a,b,1,12)}
+      // praças: canteiros de grama com flores e caminho
+      for(let a=14+(r()*30|0);a<W-60;a+=190+(r()*60|0)){
+        const w=80+(r()*40|0),top=H-58-(r()*8|0),h=H-top-6;
+        px(x,'#8a8578',a-2,top-2,w+4,h+4);px(x,'#ecd09a',a-1,top-1,w+2,h+2);px(x,'#62b24b',a,top,w,h);
+        for(let i=0;i<w*h/45;i++)px(x,r()<.5?'#4c973d':'#7fcc62',a+r()*(w-1),top+r()*(h-2),1,2);
+        for(let i=0;i<w*h/320;i++){const fx=a+2+r()*(w-5)|0,fy=top+2+r()*(h-5)|0;px(x,['#fff6e2','#ffd23f','#f7a8b8'][r()*3|0],fx-1,fy,3,1);px(x,'#e8a02e',fx,fy)}
+        fe(x,a+w/2,top+h/2,13,8,'#9aa1b0');fe(x,a+w/2,top+h/2,10,6,'#4aa8e8');fe(x,a+w/2,top+h/2,2,2,'#eaf1fb')}
+      // rua com faixa e faixa de pedestres
+      const y0=Math.round(H*.46);
+      if(y0>140)for(let a=90+(r()*50|0);a<W-60;a+=210+(r()*60|0)){   // canteiros com árvore, vista de cima
+        const top=74+(r()*(y0-134)|0);
+        px(x,'#8a8578',a-2,top-2,48,32);px(x,'#ecd09a',a-1,top-1,46,30);px(x,'#62b24b',a,top,44,28);
+        fe(x,a+22,top+14,11,9,'#2a7d3b');fe(x,a+20,top+12,8,6,'#3fa34a');fe(x,a+18,top+10,4,3,'#6cc65a')}
+      px(x,'#8a8578',0,y0-3,W,34);px(x,'#eaf1fb',0,y0-3,W,2);px(x,'#eaf1fb',0,y0+29,W,2);px(x,'#5b6071',0,y0,W,28);
+      for(let i=0;i<W*28/90;i++)px(x,i%2?'#676c7e':'#52576a',r()*W,y0+r()*27,2,1);
+      for(let a=4;a<W;a+=22)px(x,'#ffd23f',a,y0+13,11,2);
+      for(let a=40+(r()*60|0);a<W-30;a+=260){px(x,'#5b6071',a-3,y0,30,28);for(let b=y0+2;b<y0+26;b+=6)px(x,'#eaf1fb',a,b,24,3)}
+      // prédios ao fundo
+      px(x,'#8fd0ff',0,0,W,24);px(x,'#bfe3ff',0,24,W,22);
+      for(let a=-6;a<W;){const w=22+(r()*22|0),top=3+(r()*18|0),[c,d]=[['#f2a59a','#d88a70'],['#f2d35a','#d9a858'],['#9be07a','#6cc65a'],['#b8c4d6','#7f8fa8'],['#f7a8b8','#d67a92'],['#ffc27a','#e8a02e']][r()*6|0];
+        px(x,OL,a,top-1,w,48-top);px(x,c,a+1,top,w-2,46-top);px(x,d,a+w-5,top,4,46-top);px(x,d,a+1,top,w-2,2);
+        for(let wy=top+5;wy<38;wy+=8)for(let wx=a+4;wx<a+w-7;wx+=7){px(x,'#5b6071',wx,wy,4,5);px(x,r()<.45?'#ffd23f':'#eaf1fb',wx+1,wy+1,2,3)}
+        a+=w}
+      px(x,'#9aa1b0',0,46,W,3);px(x,'#eaf1fb',0,46,W,1)}}
 };
+function fern(x,a,b){for(const[d,c]of[[-1,'#2a7d3b'],[1,'#2a7d3b']])for(let i=0;i<7;i++){px(x,c,a+d*i,b-Math.round(Math.sin(i/6*Math.PI*.8)*5),2,2)}
+  for(let i=0;i<8;i++)px(x,'#3fa34a',a,b-i,2,1);px(x,'#9be07a',a,b-8,2,1)}
+// pegadas de três dedos, em fila
+const FOOT=['.....###.','...####..','.####....','#########','#########','.####....','...####..','.....###.'];
+function tracks(x,r,a,b){const dir=r()<.5?-1:1;
+  for(let i=0;i<5;i++){const fx=a+i*15|0,fy=b+(i%2)*9+i*dir*2|0;
+    FOOT.forEach((row,j)=>{for(let k=0;k<9;k++)if(row[k]==='#')px(x,'#4f7a2c',fx+k,fy+j)})}}
+function volcano(x,cx,top,hw){const base=50;
+  for(let y=top;y<base;y++){const k=Math.round(7+(y-top)/(base-top)*hw);
+    px(x,OL,cx-k-1,y,k*2+2,1);px(x,'#8a5a4a',cx-k,y,k*2,1);px(x,'#a86a55',cx-k,y,k*.7,1);px(x,'#6b4238',cx+k*.45,y,k*.55,1)}
+  fe(x,cx,top,8,2,'#f2a03d');px(x,'#ffd23f',cx-4,top,8,1);
+  for(const[d,h]of[[-6,9],[-1,5],[4,12]]){px(x,'#e8483f',cx+d,top+1,3,h);px(x,'#f2a03d',cx+d,top+1,1,h-2)}
+  for(const[dx,dy,rr,c]of[[1,-4,3,'#d6dbe6'],[6,-6,4,'#eaf1fb'],[14,-5,5,'#eaf1fb'],[23,-7,3,'#ffffff']]){fe(x,cx+dx,top+dy,rr+1,rr,c);px(x,'#ffffff',cx+dx-2,top+dy-rr+1,3,1)}
+}
 // Pinta o chão de um mapa de w x h pixels.
 export function mkBG(Lv,w,h){
   W=w;H=h;
