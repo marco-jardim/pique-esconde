@@ -7,12 +7,14 @@ import {human,thingAt,nearThing,act,goPoint,toMenu,showPick,newRound,skipCount,a
 import {fit} from './render.js';
 import {nextTempo} from './timer.js';
 import {showClue} from './aprender.js';
+import {platKey,platPad,platBlur} from './platview.js';
+import {hop} from './hop.js';
 
 const screenPt=e=>{const r=C.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*VIEW.W,y:(e.clientY-r.top)/r.height*VIEW.H}};
 const toWorld=p=>({x:p.x+Math.round(G.cam.x),y:p.y+Math.round(G.cam.y)});
 
 C.addEventListener('pointerdown',e=>{
-  if(e.button>0)return;
+  if(e.button>0||G.plat)return;
   wake();G.input='ptr';setSel(null);const a=human(),p=screenPt(e);
   if(!a){if((G.busy||G.trans)&&G.state==='seeking'&&!isCpu(G.seeker.char))G.pending={...toWorld(p),area:G.view};return}
   e.preventDefault();
@@ -39,6 +41,8 @@ $('ui').addEventListener('pointerdown',()=>{G.input='ptr';setSel(null)},true);
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   wake();G.input='key';const k=e.key.length===1?e.key.toLowerCase():e.key;
+  if(G.plat){if(platKey(k,true,e.repeat))e.preventDefault();return}
+  if(k==='j'){const a=human();if(a&&!e.repeat)hop(a);return}
   if(KD[k]){e.preventDefault();if(human())keys[k]=true;else if(!e.repeat)nav(KD[k][0]+KD[k][1]>0?1:-1);return}
   if(k==='Escape'){toMenu();return}
   if(k===' '||k==='Enter'){
@@ -49,8 +53,8 @@ addEventListener('keydown',e=>{
   }
   if(G.state==='pick'&&'12345'.includes(k)){const b=$('pickRow').children[+k-1];if(b&&!b.disabled)b.click()}
 });
-addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;delete keys[k]});
-addEventListener('blur',()=>{for(const k in keys)delete keys[k];drop()});
+addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;delete keys[k];platKey(k,false)});
+addEventListener('blur',()=>{for(const k in keys)delete keys[k];drop();platBlur()});
 const click=(id,fn)=>$(id).addEventListener('click',()=>{wake();sfx.sel();fn()});
 click('b2p',()=>{G.mode='2p';G.pickIdx=0;showPick()});
 click('bCpu',()=>{G.mode='cpu';G.pickIdx=0;showPick()});
@@ -102,14 +106,15 @@ function readPads(){
 }
 export function pollPad(dt){
   const p=readPads();PAD.x=PAD.y=0;
-  if(!p||!p.n){PAD.n=0;PAD.pAct=PAD.pMenu=false;return}
+  if(!p||!p.n){PAD.n=0;PAD.pAct=PAD.pMenu=false;platPad(0,false);return}
   if(!PAD.n){toast('CONTROLE CONECTADO');$('padL').hidden=false}
   PAD.n=p.n;
   const actDown=p.act&&!PAD.pAct,menuDown=p.menu&&!PAD.pMenu;PAD.pAct=p.act;PAD.pMenu=p.menu;
   if(p.x||p.y||p.act||p.menu){G.input='pad';wake()}
+  const naFase=!!G.plat;platPad(p.x,p.act,actDown,menuDown);if(naFase)return;   // lá dentro, o menu é a porta
   if(menuDown&&G.state!=='menu'){toMenu();return}
   const a=human();
-  if(a){PAD.x=p.x;PAD.y=p.y;PAD.pDir=0;if(actDown){const t=nearThing(a);if(t)act(a,t);else showClue()}return}
+  if(a){PAD.x=p.x;PAD.y=p.y;PAD.pDir=0;if(actDown){const t=nearThing(a);if(t)act(a,t);else hop(a)}return}
   const dir=p.x>0||p.y>0?1:p.x<0||p.y<0?-1:0;
   if(dir&&dir!==PAD.pDir){nav(dir);PAD.rep=.35}
   else if(dir){PAD.rep-=dt;if(PAD.rep<=0){nav(dir);PAD.rep=.22}}

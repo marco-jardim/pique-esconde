@@ -1,5 +1,5 @@
 /* Surpresas em jogo: tocar, cena de cada uma, filhote que segue e desenho. */
-import {C,X,G,VIEW,tween} from './state.js';
+import {C,X,G,VIEW,tween,isCpu} from './state.js';
 import {SPD,walkTo,enter} from './actors.js';
 import {fe} from './biomes.js';
 import {sfx,speak} from './audio.js';
@@ -8,6 +8,9 @@ import {surprise,SURPRISES} from './sprites/surprises.js';
 import {placeSurprises,anchorX,ELEVA} from './surprises.js';
 import {achadas,guardar,colar} from './album.js';
 import {jingle} from './jingles.js';
+import {abrirPlataforma} from './platview.js';
+import {hideClue} from './aprender.js';
+import {confetti} from './rounds.js';
 
 const DUR={cano:3,blocoSurpresa:3.6,lagartao:4.8,caminhao:4.6,ovo:3.4,heroi:4.4};
 const BATIDAS=[.4,1.4,2.4];                                // instantes em que o bloco solta moeda
@@ -36,10 +39,15 @@ function viajar(c){
   const{a,it}=c,b=G.sur.itens[it.par],x0=a.x,y0=a.y;c.viaja=true;sfx.hide();
   tween(.35,p=>{a.x=x0+(it.x-x0)*p;a.y=y0+(it.y+1-y0)*p;a.z=Math.sin(p*Math.PI/2)*38},()=>{
     a.vis=false;a.z=0;
-    enter(a,{to:b.area,tx:b.x,ty:b.y+6},()=>{
+    const sair=terminou=>enter(a,{to:b.area,tx:b.x,ty:b.y+6},()=>{
       a.vis=true;a.y=b.y+1;a.z=38;
+      if(terminou){G.run.stars++;confetti(b.area)}
       tween(.35,p=>{a.y=b.y+1+5*p;a.z=38*(1-p)},()=>fim(c));
     });
+    // quem procura passa por uma fase de plataforma no caminho; quem se esconde vai direto
+    if(G.state!=='seeking'||a!==G.seeker||isCpu(a.char)){sair(false);return}
+    hideClue();G.platVisitas=(G.platVisitas||0)+1;
+    abrirPlataforma({seed:G.lvl.seed*31+G.platVisitas,char:a.char,onExit:sair});
   });
 }
 // o bichinho pula e bate no bloco por baixo

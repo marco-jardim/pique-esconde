@@ -9,6 +9,7 @@ import {pathTo} from './world.js';
 import {human} from './rounds.js';
 import {drawHud,drawFruit,drawFly} from './hud.js';
 import {surpriseList,surpriseLights} from './scenes.js';
+import {drawPlat} from './platview.js';
 
 const SHADOW='rgba(25,30,60,.24)';
 let NIGHT=null;
@@ -27,7 +28,7 @@ function drawActor(a){
   if(a.cover)img=s.cover;
   else if(a.moving){const k=(a.t*9|0)%4;img=s.f[[0,1,0,2][k]];bob=k%2}
   else if(((G.time+a.ph)%3.2)<.13)img=s.blink;
-  shadow(a.x,a.y,6,2);
+  shadow(a.x,a.y,a.hop!=null&&a.z>5?4:6,2);
   X.drawImage(img,Math.round(a.x-8),Math.round(a.y-20-(a.z||0)-bob));
 }
 function drawSpot(s){
@@ -61,6 +62,7 @@ function drawDoor(d){
 }
 function drawPart(p){
   if(p.kind==='conf'){X.fillStyle=p.c;X.fillRect(Math.round(p.x),Math.round(p.y),2,2);return}
+  if(p.kind==='po'){if(p.t<.3){X.fillStyle='#fff6e2';for(const d of[-1,1])X.fillRect(Math.round(p.x+d*(5+p.t*30))-1,Math.round(p.y-2-p.t*10),2,2)}return}
   const f=(p.t*10|0)%2;let x=p.x,y=p.y;
   if(p.kind==='bird'||p.kind==='gull'){x+=p.dir*p.t*46;y-=p.t*34+Math.sin(p.t*12)*2}
   else if(p.kind==='fly'){x+=p.dir*p.t*14+Math.sin(p.t*9)*6;y-=p.t*22}
@@ -90,6 +92,7 @@ function hintArrow(cx,cy){
 
 export function draw(){
   if(!G.world)return;
+  if(G.plat&&drawPlat())return;
   const A=G.world.areas[G.view],{W,H}=VIEW,cx=Math.round(G.cam.x),cy=Math.round(G.cam.y),out=A.kind==='fora';
   const seen=(x0,x1,y0,y1)=>x1>=cx&&x0<=cx+W&&y1>=cy&&y0<=cy+H;
   if(A.w<W||A.h<H){X.fillStyle='#2b1b2e';X.fillRect(0,0,W,H)}
