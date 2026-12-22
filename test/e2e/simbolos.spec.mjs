@@ -101,18 +101,18 @@ test('cada opção fala o novo estado e muda de aparência', async ({ page }) =>
   for (const [id, desligado, ligado] of [['#oHint', 'Dicas desligadas!', 'Dicas ligadas!'], ['#oFruit', 'Frutas desligadas!', 'Frutas ligadas!'], ['#oMiss', 'Missões desligadas!', 'Missões ligadas!']]) {
     await page.locator(id).click();
     await expect(page.locator(id)).toHaveClass(/desl/);
-    expect((await dito(page)).at(-1)).toBe(desligado);
+    await expect.poll(async () => (await dito(page)).at(-1)).toBe(desligado);
     await page.locator(id).click();
     await expect(page.locator(id)).not.toHaveClass(/desl/);
-    expect((await dito(page)).at(-1)).toBe(ligado);
+    await expect.poll(async () => (await dito(page)).at(-1)).toBe(ligado);
   }
   await expect(page.locator('#oTime')).toHaveClass(/desl/);
   await page.locator('#oTime').click();
   await expect(page.locator('#oTime')).not.toHaveClass(/desl/);
-  expect((await dito(page)).at(-1)).toBe('Tempo grande!');
+  await expect.poll(async () => (await dito(page)).at(-1)).toBe('Tempo grande!');
   await page.locator('#oSnd').click();
   await expect(page.locator('#oSnd')).toHaveClass(/desl/);
-  expect((await dito(page)).at(-1)).toBe('Som desligado!');
+  await expect.poll(async () => (await dito(page)).at(-1)).toBe('Som desligado!');
 });
 
 test('o nome do adulto fica no aparelho', async ({ page }) => {
@@ -124,10 +124,10 @@ test('o nome do adulto fica no aparelho', async ({ page }) => {
 
 test('a orelha repete a instrução, e parado por 8 s o botão principal balança', async ({ page }) => {
   await page.locator('#bOuvir').click();
-  expect((await dito(page)).at(-1)).toBe('Escolha como brincar!');
+  await expect.poll(async () => (await dito(page)).at(-1)).toBe('Escolha como brincar!');
   await expect(page.locator('#bCpu')).toHaveClass(/balanca/, { timeout: 15000 });
   expect((await dito(page)).filter((t) => t === 'Escolha como brincar!')).toHaveLength(2);
   await page.locator('#bCfg').click();
   await page.locator('#bOuvir').click();
-  expect((await dito(page)).at(-1)).toBe('Escolha como quer o jogo!');
+  await expect.poll(async () => (await dito(page)).at(-1)).toBe('Escolha como quer o jogo!');
 });
