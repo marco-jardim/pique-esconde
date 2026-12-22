@@ -7,6 +7,7 @@ import {fe} from './biomes.js';
 import {C,X,stage,G,VIEW,follow} from './state.js';
 import {pathTo} from './world.js';
 import {human} from './rounds.js';
+import {drawHud,drawFruit,drawFly} from './hud.js';
 
 const SHADOW='rgba(25,30,60,.24)';
 let NIGHT=null;
@@ -81,7 +82,7 @@ function hintArrow(cx,cy){
   if(!here){const d=pathTo(G.world,G.view,s.area)[0];tx=d.x;ty=d.y-(d.house===undefined?4:24)}
   const x=tx-cx,y=ty-cy,on=x>8&&x<W-8&&y>28&&y<H-8,bob=Math.sin(G.time*8)*3;
   if(on){if(!here)arrow(x,y-26+bob,0,1,3);return}
-  const px=clamp(x,18,W-18),py=clamp(y,42,H-18),l=Math.hypot(x-px,y-py)||1,dx=(x-px)/l,dy=(y-py)/l;
+  const px=clamp(x,18,W-18),py=clamp(y,Math.max(42,G.hudH+14),H-18),l=Math.hypot(x-px,y-py)||1,dx=(x-px)/l,dy=(y-py)/l;
   arrow(px+dx*bob,py+dy*bob,dx,dy,3);
 }
 
@@ -97,6 +98,7 @@ export function draw(){
   for(const s of A.spots)if(seen(s.x-s.w/2-20,s.x+s.w/2+20,s.y-s.h-30,s.y+6))list.push([s.y,drawSpot,s]);
   if(out)for(const h of A.houses)if(seen(h.x-h.w/2,h.x+h.w/2,h.y-h.h-16,h.y+6))list.push([h.y,drawHouse,h]);
   for(const a of G.actors)if(a.vis&&a.area===A.id&&seen(a.x-10,a.x+10,a.y-32,a.y+4))list.push([a.y,drawActor,a]);
+  if(out&&G.fruits&&(G.state==='seeking'||G.state==='found'))for(const f of G.fruits.items)if(!f.got&&seen(f.x-8,f.x+8,f.y-14,f.y+3))list.push([f.y,drawFruit,f]);
   list.sort((p,q)=>p[0]-q[0]);
   for(const e of list)e[1](e[2]);
   if(out&&G.lvl.night){X.restore();drawNight(cx,cy);X.save();X.translate(-cx,-cy)}
@@ -109,9 +111,11 @@ export function draw(){
     if(t&&t.i!==undefined&&t.area===A.id)X.drawImage(MISC.arrow,Math.round(t.x-4),Math.round(t.y-t.h-(t.checked?16:9)+bob));
     else if(t&&out&&t.house!==undefined){const h=A.houses[t.house];arrow(h.x,h.y-h.h-8+bob,0,1,2)}}
   for(const p of G.parts)if(p.area===A.id&&seen(p.x-60,p.x+60,p.y-90,p.y+40))drawPart(p);
+  drawFly();
   X.restore();
   if(G.arrowT>0&&G.state==='seeking'&&G.hid>=0&&!G.trans)hintArrow(cx,cy);
   const T=G.trans;
   if(T){const p=T.t/T.d,f=G.focus,r=Math.max(0,p<.5?1-p*2:p*2-1)*Math.hypot(W,H);
     X.fillStyle='#2b1b2e';X.beginPath();X.rect(0,0,W,H);X.arc(clamp(f.x-G.cam.x,0,W),clamp(f.y-10-G.cam.y,0,H),r,0,Math.PI*2,true);X.fill('evenodd')}
+  drawHud();
 }

@@ -5,6 +5,8 @@ import {C,G,VIEW,keys,KD,isCpu,toast} from './state.js';
 import {walkTo} from './actors.js';
 import {human,thingAt,nearThing,act,goPoint,toMenu,showPick,newRound,skipCount,activate,nav,setSel,optLabels} from './rounds.js';
 import {fit} from './render.js';
+import {nextTempo} from './timer.js';
+import {showClue} from './aprender.js';
 
 const screenPt=e=>{const r=C.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*VIEW.W,y:(e.clientY-r.top)/r.height*VIEW.H}};
 const toWorld=p=>({x:p.x+Math.round(G.cam.x),y:p.y+Math.round(G.cam.y)});
@@ -42,7 +44,7 @@ addEventListener('keydown',e=>{
   if(k===' '||k==='Enter'){
     e.preventDefault();if(e.repeat)return;
     const a=human();
-    if(a){const t=nearThing(a);if(t)act(a,t)}else activate();
+    if(a){const t=nearThing(a);if(t)act(a,t);else showClue()}else activate();
     return;
   }
   if(G.state==='pick'&&'12345'.includes(k)){const b=$('pickRow').children[+k-1];if(b&&!b.disabled)b.click()}
@@ -55,6 +57,9 @@ click('bCpu',()=>{G.mode='cpu';G.pickIdx=0;showPick()});
 click('oHint',()=>{S.hints=!S.hints;saveS();optLabels()});
 click('oSnd',()=>{S.sound=!S.sound;saveS();optLabels();sfx.sel()});
 click('bSnd',()=>{S.sound=!S.sound;saveS();optLabels();sfx.sel()});
+click('oTime',()=>{S.timer=nextTempo(S.timer);saveS();optLabels()});
+click('oFruit',()=>{S.fruits=!S.fruits;saveS();optLabels()});
+$('banner').addEventListener('click',()=>{wake();showClue()});   // repete a pista
 click('bHome',toMenu);
 click('bMenu',toMenu);
 click('bNext',()=>{G.turn++;newRound()});
@@ -102,7 +107,7 @@ export function pollPad(dt){
   if(p.x||p.y||p.act||p.menu){G.input='pad';wake()}
   if(menuDown&&G.state!=='menu'){toMenu();return}
   const a=human();
-  if(a){PAD.x=p.x;PAD.y=p.y;PAD.pDir=0;if(actDown){const t=nearThing(a);if(t)act(a,t)}return}
+  if(a){PAD.x=p.x;PAD.y=p.y;PAD.pDir=0;if(actDown){const t=nearThing(a);if(t)act(a,t);else showClue()}return}
   const dir=p.x>0||p.y>0?1:p.x<0||p.y<0?-1:0;
   if(dir&&dir!==PAD.pDir){nav(dir);PAD.rep=.35}
   else if(dir){PAD.rep-=dt;if(PAD.rep<=0){nav(dir);PAD.rep=.22}}

@@ -4,6 +4,9 @@ import {T,obj} from './sprites/spots.js';
 import {buildMisc} from './sprites/misc.js';
 import {BIO} from './biomes.js';
 import {S,sfx,NUM,speak} from './audio.js';
+import {buildFruits} from './sprites/fruits.js';
+import {buildIcons} from './sprites/icons.js';
+import {stepAprender,giveHint} from './aprender.js';
 import {G,L,VIEW,keys,KD,isCpu,follow,say,hush,posSay} from './state.js';
 import {stepActor,walkTo,stepTransition} from './actors.js';
 import {loadLevel,human,nearThing,goPoint,newRound,toMenu} from './rounds.js';
@@ -39,7 +42,8 @@ function update(dt){
   if(G.state==='hiding'&&G.cnt){const c=G.cnt;c.t-=dt;
     if(c.t<=0){if(c.n<10){c.n++;c.t=1;say(String(c.n),G.seeker);sfx.count(c.n);speak(NUM[c.n-1])}else{c.t=1e9;say('...',G.seeker)}}}
   if(G.state==='seeking'&&S.hints&&!isCpu(G.seeker.char)&&G.hid>=0){
-    G.hintT+=dt;if(G.hintT>13){G.hintT=6;G.spots[G.hid].hint=1.4;G.arrowT=3;sfx.hint()}}
+    G.hintT+=dt;if(G.hintT>13){G.hintT=6;giveHint()}}
+  stepAprender(dt);
   follow(dt);
   for(let i=G.parts.length-1;i>=0;i--){const p=G.parts[i];p.t+=dt;
     if(p.kind==='conf'){p.x+=p.vx*dt+Math.sin(p.t*6+p.vy)*.3;p.y+=p.vy*dt;if(p.y>G.cam.y+VIEW.H+4)G.parts.splice(i,1)}
@@ -57,5 +61,5 @@ let last=0;
 function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;for(let i=0;i<G.turbo;i++)update(dt);draw();requestAnimationFrame(frame)}
 
 /* ------------------------------------------------------------------ boot */
-buildChars();buildMisc();fit();toMenu();requestAnimationFrame(frame);
+buildChars();buildMisc();buildFruits();buildIcons();fit();toMenu();requestAnimationFrame(frame);
 window.PE={G,S,T,BIO,obj,loadLevel,PAD,VIEW,newRound,toMenu};

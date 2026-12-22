@@ -51,3 +51,25 @@ box-shadow:0 0 0 calc(var(--u)*1) var(--ink),0 calc(var(--u)*3) 0 0 var(--sun-d)
 #stars img{width:calc(var(--u)*22);height:calc(var(--u)*22);margin:0 calc(var(--u)*2)}
 #stars img.off{filter:grayscale(1) brightness(.45)}
 #resT{font-size:calc(var(--u)*14);line-height:1.2;margin:0;color:var(--sun)}
+/* botões com ícone: o texto é só apoio */
+.btn,.mini{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2)}
+.mini{gap:calc(var(--u)*1)}
+.ic{display:block;height:calc(var(--u)*13);width:auto}
+.btn.sm .ic{height:calc(var(--u)*11)}
+.mini .ic{height:calc(var(--u)*9)}
+#cvBtn{flex-direction:row;gap:calc(var(--u)*4)}
+#cvBtn .ic{height:calc(var(--u)*9)}
+/* dez-quadro da contagem */
+#dez{display:grid;grid-template-columns:repeat(5,calc(var(--u)*11));gap:calc(var(--u)*3)}
+#dez i{height:calc(var(--u)*11);border-radius:50%;background:var(--ink);box-shadow:0 0 0 calc(var(--u)*1) var(--cream)}
+#dez i.on{background:var(--sun)}
+/* pista: retrato, ícone e a frase de apoio, embaixo para não cobrir o HUD */
+#banner{pointer-events:auto;cursor:pointer}
+#clue{position:absolute;left:50%;bottom:calc(var(--u)*4);transform:translateX(-50%);display:flex;align-items:center;gap:calc(var(--u)*3);width:max-content;max-width:96%;background:#fff;color:var(--ink);font-size:calc(var(--u)*5);line-height:1.5;padding:calc(var(--u)*2) calc(var(--u)*3);box-shadow:0 0 0 calc(var(--u)*1) var(--ink)}
+#clueWho{flex:none;width:calc(var(--u)*20);height:calc(var(--u)*25)}
+#clueIc{flex:none;width:calc(var(--u)*26);height:auto}
+#stage.comHud #toast{top:calc(var(--u)*57)}
+#duo{display:flex;gap:calc(var(--u)*10)}
+#duo:empty{display:none}
+#duo img{width:calc(var(--u)*24);height:calc(var(--u)*30);animation:pulo .6s ease-in-out infinite alternate}
+@keyframes pulo{to{transform:translateY(calc(var(--u)*-4))}}

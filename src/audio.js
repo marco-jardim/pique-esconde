@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------- som */
-export const S={sound:true,hints:true};
+export const S={sound:true,hints:true,timer:0,fruits:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem('pique-esconde')||'{}'))}catch{/* recurso opcional indisponível */}
 export function saveS(){try{localStorage.setItem('pique-esconde',JSON.stringify(S))}catch{/* recurso opcional indisponível */}}
 export let AC=null;
@@ -27,7 +27,8 @@ export const sfx={
   hint(){[1200,1500,1200,1500].forEach((f,i)=>tone(f,.06,'square',.05,i*.09))}
 };
 export const NUM=['um','dois','três','quatro','cinco','seis','sete','oito','nove','dez'];
-export function speak(t){
+// queue: espera a fala atual terminar em vez de cortar
+export function speak(t,queue){
   if(!S.sound)return;
-  try{const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=1.05;u.pitch=1.3;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{/* recurso opcional indisponível */}
+  try{const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=1.05;u.pitch=1.3;if(!queue)speechSynthesis.cancel();speechSynthesis.speak(u)}catch{/* recurso opcional indisponível */}
 }

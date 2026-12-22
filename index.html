@@ -20,6 +20,7 @@
     </div>
     <div id="say" hidden></div>
     <div id="toast" hidden></div>
+    <div id="clue" role="status" hidden><img id="clueWho" alt=""><img id="clueIc" alt=""><span id="clueTxt"></span></div>
 
     <section class="scr veil" id="menu">
       <h1 id="title" class="shadow">PIQUE<span>ESCONDE</span></h1>
@@ -30,6 +31,8 @@
       <div class="row">
         <button class="btn sm alt" id="oHint" type="button"></button>
         <button class="btn sm alt" id="oSnd" type="button"></button>
+        <button class="btn sm alt" id="oTime" type="button"></button>
+        <button class="btn sm alt" id="oFruit" type="button"></button>
       </div>
       <p id="help" class="shadow">TOQUE · MOUSE · SETAS + ESPAÇO · CONTROLE</p>
       <p id="padL" class="shadow" hidden>CONTROLE CONECTADO</p>
@@ -48,11 +51,13 @@
     <section class="scr solid" id="count" hidden>
       <p class="sub" id="cntL" style="color:var(--sun)"></p>
       <div id="num" class="shadow" aria-live="polite">1</div>
+      <div id="dez" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </section>
 
     <section class="scr" id="result" hidden>
       <p id="resT" class="shadow"></p>
       <div id="stars"></div>
+      <div id="duo"></div>
       <p class="sub shadow" id="resS"></p>
       <div class="row">
         <button class="btn" id="bNext" type="button">TROCAR</button>
