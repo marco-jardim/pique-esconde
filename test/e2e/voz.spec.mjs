@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './preparo.mjs';
 
 // Voz falsa e lenta: cada fala leva 1,3 s na velocidade 1. Registra as que terminaram e as cortadas.
 async function vozLenta(page) {

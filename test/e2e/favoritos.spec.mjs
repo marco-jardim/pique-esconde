@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './preparo.mjs';
 
 const TELAS = [[1280, 720], [844, 390], [390, 844]];
 const FORA = ['nome', 'traco', 'robozinho'];

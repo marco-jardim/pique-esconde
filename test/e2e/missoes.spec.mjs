@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './preparo.mjs';
 
 const MISSOES = ['formigas', 'besouros', 'tatu', 'robozinho', 'rodas', 'sombra', 'pegadas', 'cristais', 'labirinto', 'letra', 'nome', 'quantos', 'pedras', 'traco'];
 const PAINEL = ['robozinho', 'rodas', 'sombra', 'labirinto', 'letra', 'quantos', 'pedras', 'traco'];

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './preparo.mjs';
 
 const IDS = ['cano', 'blocoSurpresa', 'lagartao', 'caminhao', 'ovo', 'heroi'];
 const state = (page) => page.evaluate(() => window.PE.G.state);
