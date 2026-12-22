@@ -22,6 +22,7 @@ import {stepHop} from './hop.js';
 import {stepOcioso} from './simbolos.js';
 import {stepRobo} from './robo-cena.js';
 import {disparar,resumo} from './graca-cena.js';
+import {stepDisfarce,disfarcar,psiu} from './disfarce-cena.js';
 
 /* ------------------------------------------------------------- atualizar */
 const wrap=(v,from,size)=>from+((v-from)%size+size)%size;
@@ -43,9 +44,10 @@ function update(dt){
     if(G.trans&&a===G.trans.a)continue;
     if(G.state==='menu'||G.state==='pick'){a.wander-=dt;if(a.wander<=0){const s=G.world.start;a.wander=rnd(1.5,4);walkTo(a,s.x+rnd(-70,70),s.y+rnd(-40,40))}}
     const mine=a===h;
-    stepActor(a,dt,mine?kx:0,mine?ky:0,mine&&!!(holding||kx||ky));
+    stepActor(a,dt,mine?kx:0,mine?ky:0,mine&&!a.disf&&!!(holding||kx||ky));   // disfarçada não entra em casa
     if(a.joy)a.z=Math.abs(Math.sin(G.time*9+a.ph))*5;
   }
+  stepDisfarce(dt);
   const me=human();
   G.keyHot=me?nearThing(me):null;
   if(me&&me.moving){G.stepT-=dt;if(G.stepT<=0){G.stepT=.24;sfx.step()}}
@@ -81,3 +83,4 @@ window.PE.missao=iniciarMissao;                                      // começa 
 window.PE.alvo=()=>G.mis.m?alvo(G.mis.m,G.seeker):null;            // o próximo passo dela
 window.PE.abrirPlataforma=abrirPlataforma;
 window.PE.graca=disparar;window.PE.gracas=resumo;                    // graça de um tipo e as que estão em cena
+window.PE.disfarcar=disfarcar;window.PE.psiu=psiu;

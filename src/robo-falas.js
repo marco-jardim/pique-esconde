@@ -10,3 +10,10 @@ export const FALA_DESISTO='Desisto! Você se escondeu muito bem!';
 export const FALA_GANHOU='Você ganhou!';
 export const FALA_ACHEI='Achei você! Ai, que susto gostoso!';
 export const FALA_ABRACO='Vem cá me dar um abraço!';
+// com a criança disfarçada
+export const FALA_HA='Hã? Isso mexeu?';
+export const FALA_CUTUCA='Cutuca, cutuca. Nada!';
+export const FALA_OBJETO='Ah, é só um enfeite.';
+export const FALA_PSIU='Ouvi um psiu! Foi para lá?';
+export const FALA_ENCOSTA='Vou descansar aqui um pouquinho.';
+export const FALA_EM_CIMA='Vou guardar isto aqui em cima.';

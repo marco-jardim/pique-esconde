@@ -31,6 +31,10 @@
   "texto": "Agoora... é VOCÊ! <cheer>",
   "estilo": "enthusiastic encouragement"
  },
+ "Ah, é só um enfeite.": {
+  "texto": "<sigh> Ahhh... é só um ENFEITE.",
+  "estilo": "relieved and dismissive"
+ },
  "Amarelo!": {
   "texto": "A-MA-REEE-LO! <giggle>",
   "estilo": "Silly rhythmic teacher voice"
@@ -70,6 +74,10 @@
  "Corra e pegue as argolas!": {
   "texto": "<gasp> CORRAAA... e pegue as argooolas!",
   "estilo": "urgent and bouncy"
+ },
+ "Cutuca, cutuca. Nada!": {
+  "texto": "Cutuuuca... <short pause> cutuca... <groan> NAAAADA!",
+  "estilo": "curious robotic poking then dramatic frustration"
  },
  "Desisto! Cadê você?": {
   "texto": "<groan> Desisto! <short pause> Cadêêê... você?",
@@ -175,6 +183,10 @@
   "texto": "Estooou do laaado de FOOORA! <laugh>",
   "estilo": "bursting outside with joy"
  },
+ "Estátua!": {
+  "texto": "ESTÁÁÁTUA! <cheer>",
+  "estilo": "sudden high-energy freeze command"
+ },
  "Feche os olhos!": {
   "texto": "<whispers> Feeeche os OOOLHOS! <gasp>",
   "estilo": "hushed conspiratorial drama"
@@ -210,6 +222,10 @@
  "Hum, procure a flor vermelha!": {
   "texto": "Huuuum... <short pause> procure a flooor... VERMEEELHA!",
   "estilo": "bumbling teacher giving clues"
+ },
+ "Hã? Isso mexeu?": {
+  "texto": "HÃ?! <gasp> Isso... MEXEU?!",
+  "estilo": "startled robotic suspicion"
  },
  "Isso!": {
   "texto": "ISSO! <cheer>",
@@ -387,6 +403,10 @@
   "texto": "<gasp> Os cristais APAGAAARAM! <short pause> Vamos... ACENDEEER?",
   "estilo": "Dramatically shocked and motivating"
  },
+ "Ouvi um psiu! Foi para lá?": {
+  "texto": "<whispers> Ouvi um PSIUUU! <short pause> Foi para LÁ?!",
+  "estilo": "conspiratorial suspense and alert"
+ },
  "Ouvi uma risadinha! Foi para lá?": {
   "texto": "<gasp> Ouvi uma risadinha! <short pause> Foi para LÁÁÁ?",
   "estilo": "Intrigued and startled detective robot"
@@ -563,6 +583,10 @@
   "texto": "VEEER... <gasp> MELHOOO!",
   "estilo": "Excited discovery of a color"
  },
+ "Virei um disfarce!": {
+  "texto": "<gasp> Vireeei um DISFARCE! <laugh>",
+  "estilo": "ecstatic and playful clown discovery"
+ },
  "Viva! Um herói brilhante!": {
   "texto": "<cheer> VIIIVA! Um heróóói... BRILHAAANTE!",
   "estilo": "festive superhero praise"
@@ -590,6 +614,14 @@
  "Você montou o nome!": {
   "texto": "Voocê montou... <cheer> o NOOOME!",
   "estilo": "proud festive celebration"
+ },
+ "Vou descansar aqui um pouquinho.": {
+  "texto": "<sigh> Vou descansaar aqui... um POUQUINHO.",
+  "estilo": "dramatically exhausted and winding down"
+ },
+ "Vou guardar isto aqui em cima.": {
+  "texto": "Vou GUARDAAAR isto... <short pause> aqui em CIMA!",
+  "estilo": "careful and strained mechanical effort"
  },
  "agá": {
   "texto": "A-GÁÁ!",

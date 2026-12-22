@@ -20,12 +20,13 @@ function tela(chave,fazer){let c=cache.get(chave);if(!c){c=fazer().canvas();cach
 const fala=t=>speak(t,true);
 const comenta=t=>{if(!falando())fala(t)};
 
-export function iniciarBusca(){
+// disf: a busca da criança disfarçada (disfarce-cena.js), com roteiro, passadas, finais e relógio próprios
+export function iniciarBusca(disf){
   if(G.state!=='seeking')return;
   const seed=G.roboSeed??(Math.random()*4294967296>>>0),a=G.seeker;
-  const plano=roteiro({world:G.world,hid:G.hid,seed,acha:G.roboForca,de:{area:a.area,x:a.x,y:a.y}});
+  const plano=disf?disf.plano:roteiro({world:G.world,hid:G.hid,seed,acha:G.roboForca,de:{area:a.area,x:a.x,y:a.y}});
   G.robo={gen:G.gen,plano,i:0,tk:0,t:0,erros:0,passadas:0,risos:0,desviando:false,desvioId:null,viu:false,final:null,fimT:0,feitas:[],
-    balao:null,prop:null,olhos:null,riso:null,foco:null,poeira:0};
+    balao:null,prop:null,olhos:null,riso:null,foco:null,poeira:0,disf:disf||null,fila:[]};
   proxima();
 }
 
@@ -33,8 +34,8 @@ export function iniciarBusca(){
 function cena(){
   const R=G.robo,r=G.seeker,tk=++R.tk,vivo=()=>G.robo===R&&R.gen===G.gen&&R.tk===tk;
   const c={R,r,vivo,
-    esp:(s,fn)=>after(s,()=>{if(vivo())fn()}),
-    anim:(s,fn,fim)=>tween(s,p=>{if(vivo())fn(p,p*s)},()=>{if(vivo()&&fim)fim()}),
+    esp:(s,fn)=>(R.disf?(d,f)=>R.disf.agenda(d,null,f):after)(s,()=>{if(vivo())fn()}),
+    anim:(s,fn,fim)=>(R.disf?R.disf.agenda:tween)(s,p=>{if(vivo())fn(p,p*s)},()=>{if(vivo()&&fim)fim()}),
     anda(x,y,fim,v){
       r.pose=null;
       r.speed=v||(Math.hypot(x-r.x,y-r.y)>CORRE_D?V_CORRE:V_ANDA);
@@ -48,7 +49,7 @@ function cena(){
     },
     porta(door,fim){
       if(G.trans){c.esp(.1,()=>c.porta(door,fim));return}
-      R.foco=null;G.focus=r;enter(r,door,()=>{if(vivo())fim()});
+      R.foco=null;if(!R.disf)G.focus=r;enter(r,door,()=>{if(vivo())fim()});   // disfarçada, a câmera fica nela
     }
   };
   return c;
@@ -56,7 +57,7 @@ function cena(){
 function limpar(){
   const R=G.robo,r=G.seeker;
   r.pose=null;r.z=0;r.tx=r.goal=null;r.moving=false;
-  R.balao=R.prop=R.olhos=R.foco=null;G.focus=r;
+  R.balao=R.prop=R.olhos=R.foco=null;G.focus=R.disf?G.hider:r;
 }
 const balao=(ic,s=1.6)=>{G.robo.balao={ic,t:s}};
 
@@ -65,11 +66,11 @@ function proxima(){
   const R=G.robo;if(G.state!=='seeking')return;
   const b=R.plano.batidas[R.i];
   limpar();R.viu=false;
-  if(b.tipo==='achar'||b.tipo==='desistir'){finalizar(b.tipo);return}
+  if(b.tipo==='achar'||b.tipo==='desistir'){if(R.disf)R.disf.fim();else finalizar(b.tipo);return}
   const c=cena(),segue=()=>{if(b.tipo==='gag')R.feitas.push(b.gag);R.i++;proxima()};
   if(b.tipo==='andar'){const s=G.spots[b.id];if(s.checked)segue();else c.ir(s.area,s.x,s.y+5,segue)}
   else if(b.tipo==='checar')checar(c,G.spots[b.id],segue);
-  else if(b.tipo==='passar')passar(c,G.spots[b.id],segue);
+  else if(b.tipo==='passar')(R.disf?R.disf.passar:passar)(c,G.spots[b.id],segue);
   else if(b.id!==undefined){const s=G.spots[b.id];re(c,s,segue)}
   else TRAPALHADAS[b.gag](c,segue);
 }
@@ -228,6 +229,9 @@ const TRAPALHADAS={
   }
 };
 
+// peças da cena que a busca do disfarce reaproveita
+export const oficina={cena,limpar,balao,proxima,musica,TRAPALHADAS};
+
 /* ---- finais */
 function finalizar(tipo){
   const R=G.robo,h=G.hider,s=G.spots[G.hid];
@@ -271,7 +275,7 @@ function finalizar(tipo){
 // devolve true quando a entrada é da criança escondida (mesmo que não sobrem risadas)
 export function risadinha(){
   const R=G.robo;
-  if(!R||R.gen!==G.gen||G.state!=='seeking'||!isCpu(G.seeker.char))return false;
+  if(!R||R.gen!==G.gen||G.state!=='seeking'||!isCpu(G.seeker.char)||R.disf)return false;   // disfarçada, o toque é para andar
   if(R.final||R.desviando||R.risos>=MAX_RISADAS||G.trans)return true;
   const b=R.plano.batidas[R.i],s=G.spots[G.hid],r=G.seeker;
   R.risos++;R.desviando=true;
@@ -289,8 +293,9 @@ export function risadinha(){
   return true;
 }
 const botao=$('bRiso');
-botao.addEventListener('pointerdown',e=>{e.preventDefault();wake();risadinha()});
-botao.addEventListener('click',e=>{if(!e.detail){wake();risadinha()}});   // leitor de tela e outros sem ponteiro
+const acionar=()=>G.robo?.disf?G.robo.disf.psiu():risadinha();   // disfarçada, a risadinha vira um psiu
+botao.addEventListener('pointerdown',e=>{e.preventDefault();wake();acionar()});
+botao.addEventListener('click',e=>{if(!e.detail){wake();acionar()}});   // leitor de tela e outros sem ponteiro
 botao.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ---- a cada quadro */
@@ -301,6 +306,8 @@ export function stepRobo(dt){
   if(botao.hidden===mostra)botao.hidden=!mostra;
   if(!R)return;
   if(mostra){
+    const rotulo=R.disf?'Fazer psiu':'Dar uma risadinha';
+    if(botao.getAttribute('aria-label')!==rotulo)botao.setAttribute('aria-label',rotulo);
     botao.classList.toggle('espera',R.desviando);
     botao.disabled=R.risos>=MAX_RISADAS;
     [...botao.querySelectorAll('svg')].forEach((e,i)=>e.classList.toggle('usado',i>=MAX_RISADAS-R.risos));
@@ -311,6 +318,7 @@ export function stepRobo(dt){
   if(r.moving&&r.speed===V_CORRE&&!calmo()&&(R.poeira-=dt)<=0){
     R.poeira=.2;tone(180,.03,'triangle',.05);G.parts.push({kind:'po',area:r.area,x:r.x,y:r.y,t:0});
   }
+  if(R.disf){R.disf.rodar(dt);return}       // cenas, relógio e corte do disfarce (vale também nos finais)
   if(G.state!=='seeking'||R.final)return;
   R.t+=dt;
   if(R.t>CORTE&&!G.trans){R.desviando=false;finalizar(R.plano.acha?'achar':'desistir')}

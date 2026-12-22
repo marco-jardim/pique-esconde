@@ -29,6 +29,8 @@ Também dá para jogar contra o robô, que é atrapalhado e às vezes desiste. E
 ## O que tem no jogo
 
 - **Oito cenários** que rolam nos quatro sentidos, com casas para entrar, e sete bichinhos.
+- **Esconderijos vivos:** cada um reage do seu jeito quando é procurado. Da geladeira sai um pinguim; a pedra é uma tartaruga.
+- **Disfarces** contra o robô: a máscara (tecla M) transforma o bichinho num objeto do cenário, que anda de fininho e congela quando o robô olha.
 - **Surpresas escondidas** que viram figurinhas. O álbum recomeça a cada vez que o jogo abre.
 - **Professor Besouro**, que aparece quando a busca demora e propõe uma de 14 mini-missões: contar formigas, combinar cores, labirinto, letras, números, memória e outras. São todas opcionais, e ninguém perde.
 - **Fases de plataforma** curtas dentro do cano verde, sem vidas nem fim de jogo.

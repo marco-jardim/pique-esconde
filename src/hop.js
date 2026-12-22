@@ -6,7 +6,7 @@ import {human} from './rounds.js';
 
 const DUR=.55,ALT=16;
 export function hop(a){
-  if(!a||a.hop!=null)return false;
+  if(!a||a.hop!=null||(a.disf&&G.disf?.at.fase!=='distraido'))return false;   // disfarçada, só pula sem ele olhar
   a.hop=0;tone(392,.16,'square',.05,0,1.9);return true;
 }
 export function stepHop(dt){

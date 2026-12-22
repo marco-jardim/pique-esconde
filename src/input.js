@@ -21,6 +21,7 @@ import {OPCOES,TEMPO_FALA} from './falas.js';
 import {ICONS} from './sprites/icons.js';
 import {risadinha} from './robo-cena.js';
 import {estourar} from './graca-cena.js';
+import {disfarcar,psiu} from './disfarce-cena.js';
 
 const screenPt=e=>{const r=C.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*VIEW.W,y:(e.clientY-r.top)/r.height*VIEW.H}};
 const toWorld=p=>({x:p.x+Math.round(G.cam.x),y:p.y+Math.round(G.cam.y)});
@@ -63,10 +64,11 @@ addEventListener('keydown',e=>{
   if(KD[k]){e.preventDefault();if(human())keys[k]=true;else if(!e.repeat)nav(KD[k][0]+KD[k][1]>0?1:-1);return}
   if(k==='Escape'){toMenu();return}
   if(k==='x'){if(!e.repeat)pedirPausa();return}   // desistir da missão
+  if(k==='m'){if(!e.repeat)disfarcar();return}    // máscara: virar objeto
   if(k===' '||k==='Enter'){
     e.preventDefault();if(e.repeat)return;
     const a=human();
-    if(a){const t=nearThing(a);if(t)act(a,t);else showClue()}else if(!risadinha())activate();
+    if(a&&G.disf)psiu();else if(a){const t=nearThing(a);if(t)act(a,t);else showClue()}else if(!risadinha())activate();
     return;
   }
   if(G.state==='pick'&&'1234567'.includes(k)){const b=$('pickRow').children[+k-1];if(b&&!b.disabled)b.click()}
@@ -115,7 +117,7 @@ export const PAD={seen:false,rest:{},hat:{},pAct:false,pMenu:false,pDir:0,rep:0,
 // ação segurada por 1 s sem nada por perto abre continuar/desistir; -1 espera um novo aperto
 function segurar(a,dt,act){
   if(!act||PAD.segura<0||nearThing(a)){PAD.segura=-1;return}
-  PAD.segura+=dt;if(PAD.segura>=1){PAD.segura=-1;pedirPausa()}
+  PAD.segura+=dt;if(PAD.segura>=1){PAD.segura=-1;if(!disfarcar())pedirPausa()}   // escondendo, segurar vira objeto
 }
 const HX=[0,1,1,1,0,-1,-1,-1],HY=[-1,-1,0,1,1,1,0,-1];
 function readPads(){
@@ -156,7 +158,8 @@ export function pollPad(dt){
   if(menuDown&&G.state!=='menu'){toMenu();return}
   const a=human();
   if(a){PAD.x=p.x;PAD.y=p.y;PAD.pDir=0;
-    if(actDown){const t=nearThing(a);PAD.segura=t?-1:0;if(t)act(a,t);else hop(a)}else segurar(a,dt,p.act);
+    if(G.disf){PAD.segura=-1;if(actDown)psiu()}
+    else if(actDown){const t=nearThing(a);PAD.segura=t?-1:0;if(t)act(a,t);else hop(a)}else segurar(a,dt,p.act);
     return}
   const dir=p.x>0||p.y>0?1:p.x<0||p.y<0?-1:0;
   if(dir&&direcaoPainel(p.x,p.x?0:p.y)){                  // no labirinto, o direcional anda

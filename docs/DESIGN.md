@@ -97,7 +97,7 @@ Quem procura e entra no cano verde passa por uma fase curta, vista de lado, ante
 - [x] Labirinto, letras e números
 - [x] Voz com personalidade e sotaque carioca
 - [x] Jogo instalável, que abre sem internet
-- [ ] Esconderijos vivos
-- [ ] Disfarces
+- [x] Esconderijos vivos
+- [x] Disfarces
 - [ ] Jogo que se ajusta sozinho
 - [ ] Chefão bonzinho
