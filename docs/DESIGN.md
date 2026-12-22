@@ -17,7 +17,7 @@ Arte gerada por código, cinco biomas, noite, fases por semente, modo robô, voz
 
 ## 1. Mundo grande e casas
 
-- O mapa cresce com a fase: 1,5 × 1,5 telas na primeira, até 3 × 2,5 telas. Rola nos quatro sentidos.
+- O mapa cresce com a fase: 1,5 × 2 telas na primeira, até 3 × 2,5 telas. Rola nos quatro sentidos.
 - A câmera segue o jogador com suavidade e para nas bordas. Segurar o dedo faz o personagem continuar andando.
 - Um mapa é uma lista de **áreas**. A área 0 é o lado de fora; cada casa é outra área, com um ou dois cômodos e móveis como esconderijos (cama, armário, sofá, cortina, banheira, mesa, geladeira, baú de brinquedos).
 - Entra-se pela porta. Um tapete com seta marca a saída. A transição é um círculo que fecha e abre.
@@ -52,6 +52,7 @@ Dois biomas novos: vale dos dinossauros e cidade.
 
 - [x] Protótipo publicado, CI e Pages
 - [x] Código em módulos
-- [ ] Mundo com câmera e casas
-- [ ] Biomas, móveis e surpresas
-- [ ] Timer, pistas, contagem e álbum
+- [x] Mundo com câmera e casas
+- [x] Biomas e móveis
+- [ ] Surpresas e álbum
+- [ ] Timer, pistas e contagem

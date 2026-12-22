@@ -1,0 +1,34 @@
+/* Estado compartilhado, temporizadores e balões. */
+import {$,clamp} from './util.js';
+import {camera} from './world.js';
+
+export const C=$('c'),X=C.getContext('2d'),stage=$('stage');
+export const VIEW={W:0,H:0,U:4};   // tela: tamanho em pixels do jogo e ampliação (o mapa é a área atual)
+export const G={state:'menu',mode:'2p',p:['gato','coelho'],turn:0,spots:[],hid:-1,tries:0,busy:false,time:0,gen:0,
+  timers:[],tweens:[],parts:[],amb:[],actors:[],hider:null,seeker:null,hintT:0,arrowT:0,cnt:null,hover:null,keyHot:null,pickIdx:0,stepT:0,
+  lvl:null,run:null,input:'ptr',toastT:0,
+  world:null,bgs:new Map(),cam:{x:0,y:0},view:0,focus:null,trans:null,hold:null,pending:null,turbo:1};
+export const L={on:false,a:null,t:0};
+export const keys={};
+export const KD={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],a:[-1,0],d:[1,0],w:[0,-1],s:[0,1]};
+export const isCpu=ch=>ch==='robo';
+
+// a câmera segue G.focus; no menu fica parada no ponto de partida
+export function follow(dt){
+  if(!G.world||!VIEW.W)return;
+  const f=G.focus||G.world.start;
+  if(f.area!==G.view){G.view=f.area;dt=Infinity}
+  camera(G.cam,f,G.world.areas[G.view],VIEW.W,VIEW.H,dt);
+}
+export function after(s,fn){G.timers.push({t:s,fn,gen:G.gen})}
+export function tween(d,fn,done){G.tweens.push({t:0,d,fn,done,gen:G.gen})}
+export function say(txt,a,dur){L.on=true;L.a=a;L.t=dur||1e9;$('say').textContent=txt;posSay()}
+export function hush(){L.on=false;$('say').hidden=true}
+export function posSay(){
+  if(!L.on)return;const a=L.a,e=$('say'),U=VIEW.U;
+  e.hidden=a.area!==G.view||!!G.trans;if(e.hidden)return;
+  const half=e.offsetWidth/U/2+2;
+  e.style.left=clamp(a.x-G.cam.x,half,VIEW.W-half)*U+'px';
+  e.style.top=clamp(a.y-25-(a.z||0)-G.cam.y,36,VIEW.H-4)*U+'px';
+}
+export function toast(txt,dur=2.4){const e=$('toast');e.textContent=txt;e.hidden=false;G.toastT=dur}
