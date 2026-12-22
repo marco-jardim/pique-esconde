@@ -11,7 +11,14 @@ import {fruitBox} from './fruits.js';
 import {achadas,guardar,colar} from './album.js';
 import {surprise} from './sprites/surprises.js';
 import * as M from './missions.js';
-import {abrirPainel,fecharPainel,stepPainel,dicaPainel,balao,quadro} from './mission-panels.js';
+import {abrirPainel,fecharPainel,stepPainel,dicaPainel,marcarAlvo,balao,quadro} from './mission-panels.js';
+import {abrirDemo,fecharDemo,pularDemo,carimbar,fecharCarimbo,stepDemo,objetivo} from './demo.js';
+import {progredir} from './numeros.js';
+import {limparNome} from './letras.js';
+import {cartao} from './tiles.js';
+import {SPR} from './sprites/chars.js';
+import {FIXAS,COR_FALA} from './falas.js';
+import {saveS} from './audio.js';
 
 const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COR={vermelho:'Vermelho',azul:'Azul',amarelo:'Amarelo'};
@@ -22,12 +29,12 @@ let ultima=null,usos=0;
 const estado=()=>({fase:'livre',g:M.mkGatilho(),id:null,m:null,t:0,parado:0,dica:false,falou:-9,nar:{x:0,y:0,area:0},rastro:[],tatu:null,varre:[],varreT:0});
 export function novaRodada(){
   if(G.mis&&G.mis.id==='tatu')correr(1);
-  G.mis=estado();$('mOferta').hidden=$('mSair').hidden=true;fecharPainel();
+  G.mis=estado();$('mOferta').hidden=$('mSair').hidden=true;fecharPainel();fecharDemo();fecharCarimbo();objetivo(null);
 }
 const painelAberto=()=>!!G.mis&&M.PAINEL.has(G.mis.id)&&(G.mis.fase==='ativa'||G.mis.fase==='festa');
 // enquanto há botões na tela, o bicho fica parado e as setas escolhem o botão
-export const modal=()=>!!G.mis&&(G.mis.fase==='oferta'||G.mis.fase==='pausa'||painelAberto());
-export const pausado=()=>['oferta','ativa','pausa','festa'].includes(G.mis?.fase);
+export const modal=()=>!!G.mis&&(G.mis.fase==='oferta'||G.mis.fase==='pausa'||G.mis.fase==='demo'||painelAberto());
+export const pausado=()=>['oferta','demo','ativa','pausa','festa'].includes(G.mis?.fase);
 export function palpiteErrado(){M.palpiteErradoEm(G.mis.g)}
 
 const fala=t=>speak(t,true);
@@ -52,7 +59,27 @@ function montar(id){
   if(G.fruits)ocupados.push(...G.fruits.items.filter(f=>!f.got).map(fruitBox));
   const de=a.area===0?{x:a.x,y:a.y}:null;
   if(!M.PAINEL.has(id)&&!de)return null;
-  return M.gerar(id,{seed:G.lvl.seed*7+ ++usos,world:G.world,from:de,ocupados});
+  const nivel=id==='labirinto'?S.maze||1:S.nivel?.[id]?.nivel||1;
+  const nome=limparNome(S.nome)||limparNome(SPR[a.char].nome);
+  return M.gerar(id,{seed:G.lvl.seed*7+ ++usos,world:G.world,from:de,ocupados,nivel,nome});
+}
+// depois da demonstração: agora é a criança
+function comecar(){
+  const s=G.mis;
+  Object.assign(s,{fase:'ativa',t:0,parado:0,dica:true,ajudou:false,rastro:[]});
+  if(M.PAINEL.has(s.id)){parar();abrirPainel(s.m,{progresso:andou,fim:premiar});marcarAlvo();return}
+  $('mSair').hidden=false;
+  if(s.id==='tatu'){correr(2.2);s.tatu={x:G.seeker.x-14,y:G.seeker.y,area:G.seeker.area,face:1,moving:false}}
+}
+// orelha: vê a demonstração de novo
+export function rever(){
+  const s=G.mis;
+  if(!s||G.state!=='seeking')return false;
+  if(s.fase==='oferta'||s.fase==='pausa'){s.falou=G.time;fala(M.PROPOSTA[s.id]);return true}
+  if(s.fase!=='ativa')return s.fase==='demo';
+  parar();s.fase='demo';$('mSair').hidden=true;setSel(null);
+  abrirDemo(s.id,()=>{s.fase='ativa';s.parado=0;$('mSair').hidden=M.PAINEL.has(s.id)});
+  return true;
 }
 export function aceitar(){
   const s=G.mis;
@@ -61,16 +88,14 @@ export function aceitar(){
   $('mOferta').hidden=true;setSel(null);
   let m=montar(s.id);
   if(!m){s.id=M.escolher({dentro:true,figurinhas:achadas(),ultima});m=montar(s.id);fala(M.PROPOSTA[s.id])}
-  Object.assign(s,{fase:'ativa',m,t:0,parado:0,dica:false,rastro:[]});
-  ultima=s.id;
-  if(M.PAINEL.has(s.id)){parar();abrirPainel(m,{progresso:andou,fim:premiar});return}
-  $('mSair').hidden=false;
-  if(s.id==='tatu'){correr(2.2);s.tatu={x:G.seeker.x-14,y:G.seeker.y,area:G.seeker.area,face:1,moving:false}}
+  Object.assign(s,{fase:'demo',m,t:0,parado:0,dica:false,rastro:[]});
+  ultima=s.id;parar();
+  abrirDemo(s.id,comecar);
 }
 function sair(){
   const s=G.mis;
   if(s.id==='tatu')correr(1);
-  M.adiar(s.g);$('mOferta').hidden=$('mSair').hidden=true;fecharPainel();setSel(null);
+  M.adiar(s.g);$('mOferta').hidden=$('mSair').hidden=true;fecharPainel();setSel(null);objetivo(null);
   Object.assign(s,{fase:'saindo',t:0,m:null,tatu:null,dica:false});
 }
 export function recusar(){
@@ -105,6 +130,9 @@ function andou(){G.mis.parado=0;G.mis.dica=false}
 
 function premiar(){
   const s=G.mis,a=G.seeker,id=s.id;
+  if(id==='labirinto')S.mazeProg=progredir(S.mazeProg,s.ajudou),S.maze=S.mazeProg.nivel;
+  else S.nivel={...S.nivel,[id]:progredir(S.nivel?.[id],s.ajudou)};
+  saveS();objetivo(s.m);carimbar();
   Object.assign(s,{fase:'festa',t:0,dica:false});$('mSair').hidden=true;
   if(id==='tatu')correr(1);
   M.concluir(s.g);G.run.stars++;G.hintT=0;
@@ -113,8 +141,8 @@ function premiar(){
   s.varre=lista.map(i=>G.spots[i]);s.varreT=lista.length?3:0;
   for(const x of s.varre)x.checked=true;
   G.arrowT=4;
-  fala(lista.length?'Procurei nesses para você!':'Muito bem!');
-  if(guardar(id))colar(id,a.x-G.cam.x,a.y-24-G.cam.y,true);
+  fala(lista.length?FIXAS.procurei:FIXAS.muitoBem);
+  if(guardar(id))colar(id,a.x-G.cam.x,a.y-24-G.cam.y);
 }
 
 const livre=()=>G.state==='seeking'&&!isCpu(G.seeker.char)&&S.missions&&!G.busy&&!G.trans&&!G.sur.cena&&!G.seeker.goal&&
@@ -128,7 +156,8 @@ function eventos(l){
     andou();
     if(s.id==='formigas'){sfx.count(e.n);fala(e.fala)}
     else if(s.id==='tatu')tone(ESCALA[e.n-1],.18,'triangle',.13);
-    else if(s.id==='besouros'){sfx.sel();if(e.ev==='pegou')fala(COR[e.cor]+'!')}
+    else if(s.id==='besouros'){sfx.sel();if(e.ev==='pegou')fala(COR_FALA[e.cor])}
+    else if(s.id==='nome'){sfx.sel();fala(e.fala)}
     else sfx.count(e.n);
   }
 }
@@ -152,6 +181,8 @@ function seguir(dt){
 
 export function stepMissao(dt){
   const s=G.mis;if(!s)return;
+  stepDemo(dt);
+  objetivo(G.state==='seeking'&&['demo','ativa','pausa','festa'].includes(s.fase)?s.m:null);
   if(G.state!=='seeking'){if(s.fase!=='livre')novaRodada();return}
   if(isCpu(G.seeker.char))return;
   if(s.varreT>0)s.varreT-=dt;
@@ -168,7 +199,7 @@ export function stepMissao(dt){
     if(s.fase!=='ativa')return;
     s.parado+=dt;
     if(s.parado>=M.SEM_PROGRESSO){
-      s.parado=0;s.dica=true;s.falou=G.time;fala(M.PROPOSTA[s.id]);
+      s.parado=0;s.dica=true;s.ajudou=true;s.falou=G.time;fala(M.PROPOSTA[s.id]);
       if(M.PAINEL.has(s.id))dicaPainel();
     }
   }else if(s.fase==='festa'){
@@ -180,7 +211,7 @@ export function iniciarMissao(id,oferta=false){
   if(G.state!=='seeking'||isCpu(G.seeker.char))return false;
   if(G.mis.fase!=='livre'){const g=G.mis.g;novaRodada();G.mis.g=g}
   oferecer(id);
-  if(!oferta)aceitar();
+  if(!oferta){aceitar();pularDemo()}
   return true;
 }
 // onde a seta de ajuda aponta
@@ -232,6 +263,9 @@ function coisas(){
       poe(m.ninho.x,m.ninho.y,quadro('ninho',festa?'festa':'vazio',passo()),{r:22});
       if(festa){const q=surprise('ovo').frames.dinoFilhote[passo(6)%2].c;poe(m.ninho.x+28,m.ninho.y+2,q)}
     }
+  }else if(m.id==='nome'){
+    // as que faltam ficam no chão; a próxima pula
+    m.letras.forEach((p,i)=>{if(!p.pega)poe(p.x,p.y,cartao(p.c,i===m.n?'#ffd23f':'#fff6e2'),{z:i===m.n&&!calmo()?Math.abs(Math.sin(G.time*6))*4:0})});
   }else if(m.id==='cristais'){
     for(const c of m.cristais)poe(c.x,c.y,quadro('cristal',c.aceso?'aceso':'apagado',passo()));
     if(festa&&a.area===0)poe(a.x+24,a.y+1,surprise('heroi').frames.espada[passo(6)%2].c,{r:14});
@@ -256,6 +290,8 @@ function facho(x,y,alfa){
 export function drawNarrador(A){
   const s=G.mis;if(!s||G.state!=='seeking')return;
   if(s.varreT>0)for(const x of s.varre)if(x.area===A.id)facho(x.x,x.y+3,Math.min(.4,s.varreT*.3));
+  const alvo=alvoSeta();                                   // o próximo alvo pulsa
+  if(alvo&&A.id===0){const p=calmo()?0:Math.sin(G.time*7)*2;fe(X,alvo.x,alvo.y,13+p,5+p/2,'rgba(255,210,63,.55)')}
   const n=s.nar;if(s.fase==='livre'||n.area!==A.id)return;
   const calm=calmo(),chega=s.fase==='oferta'&&!calm?Math.min(1,s.t/1):1,vai=s.fase==='saindo'?Math.min(1,s.t/1.4):0;
   if(s.fase==='oferta'&&s.t<2.5)facho(n.x,n.y+2,.35);

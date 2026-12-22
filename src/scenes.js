@@ -32,7 +32,7 @@ function play(a,it){
   G.busy=true;
   if(it.vazio){sfx.empty();G.sur.cena={it,a,t:0,d:.5,curta:true};return}
   G.sur.cena={it,a,t:0,d:DUR[it.id],nova:guardar(it.id),moedas:0};
-  jingle(it.id);speak(SURPRISES[it.id].fala);
+  jingle(it.id);speak(SURPRISES[it.id].fala,true);
 }
 function fim(c){
   const U=G.sur,it=c.it;U.cena=null;G.busy=false;c.a.z=0;

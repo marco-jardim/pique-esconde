@@ -15,42 +15,49 @@
 
     <div id="hud" hidden>
       <button class="mini" id="bHome" type="button">MENU</button>
-      <div id="banner"><img id="bIcon" alt=""><span id="bTxt"></span></div>
+      <div id="banner" role="button" aria-label="Repetir"><img id="bIcon" alt=""><img id="bAcao" alt=""><span id="bTxt" class="leitor"></span><span id="bObj" role="img" hidden></span></div>
       <button class="mini" id="bSnd" type="button">SOM</button>
     </div>
     <div id="say" hidden></div>
-    <div id="toast" hidden></div>
-    <div id="clue" role="status" hidden><img id="clueWho" alt=""><img id="clueIc" alt=""><span id="clueTxt"></span></div>
+    <div id="toast" role="status" hidden></div>
+    <div id="clue" role="status" hidden><img id="clueWho" alt=""><img id="clueIc" alt=""><span id="clueTxt" class="leitor"></span></div>
 
     <button class="ctl" id="bPulo" type="button" aria-label="Pular" hidden><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2b1b2e" d="M5 0h2v1h1v1h1v1h1v1h1v2H8v4H4V6H1V4h1V3h1V2h1V1h1zM3 10h6v2H3z"/></svg></button>
     <div id="plat" hidden>
       <button class="ctl" id="pSair" type="button" aria-label="Sair pela porta"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2b1b2e" d="M2 0h8v12H2z"/><path fill="#a86a3d" d="M3 1h6v11H3z"/><path fill="#ffd23f" d="M7 6h1v2H7z"/></svg></button>
       <button class="ctl" id="pEsq" type="button" aria-label="Andar para a esquerda"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2b1b2e" d="M5 0h2v4h5v4H7v4H5v-1H4v-1H3V9H2V8H1V7H0V5h1V4h1V3h1V2h1V1h1z"/></svg></button>
-      <button class="ctl" id="pDir" type="button" aria-label="Andar para a direita"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2b1b2e" d="M5 0h2v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1H9v1H8v1H7v1H5V8H0V4h5z"/></svg></button>
+      <button class="ctl" id="pDir" type="button" aria-label="Andar para a direita"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2b1b2e" d="M5 0h2v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1H9v1H8v1H7v1H5V8H0V4h5z"/></svg></button>
       <button class="ctl" id="pPulo" type="button" aria-label="Pular"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2b1b2e" d="M5 0h2v1h1v1h1v1h1v1h1v2H8v4H4V6H1V4h1V3h1V2h1V1h1zM3 10h6v2H3z"/></svg></button>
       <div id="pDemo" aria-hidden="true" hidden><img id="pMao" alt=""></div>
     </div>
 
     <section class="scr veil" id="menu">
       <h1 id="title" class="shadow">PIQUE<span>ESCONDE</span></h1>
-      <div class="row">
+      <div class="row" id="modos">
         <button class="btn" id="b2p" type="button">2 JOGADORES</button>
         <button class="btn alt" id="bCpu" type="button">COM O ROBÔ</button>
+        <button class="btn ico big" id="bAlbum" type="button" aria-label="Álbum de figurinhas"><svg viewBox="0 0 16 14" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2b1b2e" d="M0 0h16v14H0z"/><path fill="#e8483f" d="M1 1h14v12H1z"/><path fill="#fff6e2" d="M3 2h11v10H3z"/><path fill="#e8a02e" d="M8 3h1v2h3v2h-1v1h1v3h-2V9H8v2H6V8h1V7H5V5h3z"/></svg></button>
       </div>
+      <button class="mini" id="bCfg" type="button" aria-label="Opções"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2b1b2e" d="M5 0h2v2h2V1h2v2h-1v2h2v2h-2v2h1v2H9v-1H7v2H5v-2H3v1H1V9h1V7H0V5h2V3H1V1h2v1h2zM5 5v2h2V5z"/></svg></button>
+    </section>
+
+    <section class="scr solid" id="config" hidden>
       <div class="row" id="opts">
         <button class="btn sm alt" id="oHint" type="button"></button>
         <button class="btn sm alt" id="oSnd" type="button"></button>
         <button class="btn sm alt" id="oTime" type="button"></button>
         <button class="btn sm alt" id="oFruit" type="button"></button>
         <button class="btn sm alt" id="oMiss" type="button"></button>
-        <button class="btn sm ico" id="bAlbum" type="button" aria-label="Álbum de figurinhas"><svg viewBox="0 0 16 14" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2b1b2e" d="M0 0h16v14H0z"/><path fill="#e8483f" d="M1 1h14v12H1z"/><path fill="#fff6e2" d="M3 2h11v10H3z"/><path fill="#e8a02e" d="M8 3h1v2h3v2h-1v1h1v3h-2V9H8v2H6V8h1V7H5V5h3z"/></svg></button>
       </div>
-      <p id="help" class="shadow">TOQUE · MOUSE · SETAS + ESPAÇO · CONTROLE</p>
-      <p id="padL" class="shadow" hidden>CONTROLE CONECTADO</p>
+      <label class="adulto">Para o adulto: nome da criança (até 10 letras, fica só neste aparelho)
+        <input id="oNome" type="text" maxlength="10" autocomplete="off"></label>
+      <button class="btn" id="cfgOk" type="button" aria-label="Voltar"><svg class="ic" viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2b1b2e" d="M6 0h2v3h8v6H8v3H6v-1H5v-1H4V9H3V8H2V7H1V5h1V4h1V3h1V2h1V1h1z"/></svg></button>
+      <p id="help" class="adulto">TOQUE · MOUSE · SETAS + ESPAÇO · CONTROLE</p>
+      <p id="padL" class="adulto" hidden>CONTROLE CONECTADO</p>
     </section>
 
     <section class="scr veil" id="pick" hidden>
-      <p class="h2 shadow" id="pickT"></p>
+      <div id="pickT" role="img"></div>
       <div class="row" id="pickRow"></div>
     </section>
 
@@ -60,16 +67,16 @@
     </section>
 
     <section class="scr solid" id="count" hidden>
-      <p class="sub" id="cntL" style="color:var(--sun)"></p>
+      <p class="sub" id="cntL"></p>
       <div id="num" class="shadow" aria-live="polite">1</div>
       <div id="dez" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </section>
 
     <section class="scr" id="result" hidden>
-      <p id="resT" class="shadow"></p>
+      <p id="resT" class="leitor"></p>
       <div id="stars"></div>
       <div id="duo"></div>
-      <p class="sub shadow" id="resS"></p>
+      <p class="leitor" id="resS"></p>
       <div class="row">
         <button class="btn" id="bNext" type="button">TROCAR</button>
         <button class="btn alt" id="bMenu" type="button">MENU</button>
@@ -99,6 +106,10 @@
       <button class="btn alt" id="mFecha" type="button" aria-label="Desistir"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="#2b1b2e" stroke-width="3" d="M3 3l10 10M13 3L3 13"/></svg></button>
     </section>
     <button class="mini" id="mSair" type="button" aria-label="Desistir" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="#2b1b2e" stroke-width="3" d="M3 3l10 10M13 3L3 13"/></svg></button>
+
+    <section id="demo" aria-label="Demonstração" hidden><div id="dPalco" class="palco"></div></section>
+    <div id="carimbo" aria-hidden="true" hidden><div id="cPalco" class="palco"></div></div>
+    <button class="ctl" id="bOuvir" type="button" aria-label="Ouvir de novo"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2b1b2e" d="M4 0h4v1h2v2h1v4h-1v1H9v1H8v2H7v1H4v-1H3V9h2v1h1V8h1V7h1V6h1V3H8V2H4v1H3v2H1V3h1V1h2zM4 4h1V3h2v1h1v2H7V5H5v2H4z"/></svg></button>
 
     <div id="albIcon" hidden aria-hidden="true"><svg viewBox="0 0 16 14" shape-rendering="crispEdges"><path fill="#2b1b2e" d="M0 0h16v14H0z"/><path fill="#e8483f" d="M1 1h14v12H1z"/><path fill="#fff6e2" d="M3 2h11v10H3z"/><path fill="#e8a02e" d="M8 3h1v2h3v2h-1v1h1v3h-2V9H8v2H6V8h1V7H5V5h3z"/></svg></div>
     <img id="fig" alt="" hidden>

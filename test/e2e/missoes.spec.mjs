@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
-const MISSOES = ['formigas', 'besouros', 'tatu', 'robozinho', 'rodas', 'sombra', 'pegadas', 'cristais'];
-const PAINEL = ['robozinho', 'rodas', 'sombra'];
+const MISSOES = ['formigas', 'besouros', 'tatu', 'robozinho', 'rodas', 'sombra', 'pegadas', 'cristais', 'labirinto', 'letra', 'nome', 'quantos', 'pedras', 'traco'];
+const PAINEL = ['robozinho', 'rodas', 'sombra', 'labirinto', 'letra', 'quantos', 'pedras', 'traco'];
 const state = (page) => page.evaluate(() => window.PE.G.state);
 const fase = (page) => page.evaluate(() => window.PE.G.mis.fase);
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('pique-esconde') || '{}').album || []);
@@ -38,10 +38,11 @@ async function jogarNoMapa(page) {
   }
 }
 async function jogarNoPainel(page) {
-  for (let i = 0; i < 30 && (await fase(page)) === 'ativa'; i++) {
+  for (let i = 0; i < 60 && (await fase(page)) === 'ativa'; i++) {
     await expect(page.locator('#mBotoes')).not.toHaveClass(/esperando/, { timeout: 15000 });
     const k = await page.evaluate(() => window.PE.alvo());
-    await page.locator(`#mBotoes [data-k="${k}"]`).click();
+    // o botão certo pulsa sem parar, então não espera ficar imóvel
+    await page.locator(`#mBotoes [data-k="${k}"]`).click({ force: true });
   }
 }
 
@@ -68,8 +69,32 @@ test('quatro palpites errados chamam o narrador, e recusar não custa nada', asy
   expect(await page.evaluate(() => [window.PE.G.tries, window.PE.G.run.stars, window.PE.G.mis.g.erros])).toEqual([0, 0, 0]);
 });
 
-test('as oito missões são concluídas do começo ao fim', async ({ page }) => {
+test('cada missão começa com a demonstração, o objetivo em ícones, e a orelha repete', async ({ page }) => {
   test.setTimeout(180000);
+  await seek(page);
+  for (const id of MISSOES) {
+    await comecar(page, id, true);
+    await page.locator('#mSim').click();
+    await expect(page.locator('#demo'), id).toBeVisible();
+    expect(await fase(page)).toBe('demo');
+    await expect(page.locator('#dPalco img').first()).toBeVisible();
+    await expect(page.locator('#bObj img').first()).toBeVisible();
+    await page.locator('#demo').click();
+    await expect(page.locator('#demo')).toBeHidden();
+    expect(await fase(page)).toBe('ativa');
+  }
+  // a última é de painel; a orelha mostra de novo, e a demonstração acaba sozinha
+  await page.locator('#bOuvir').click();
+  await expect(page.locator('#demo')).toBeVisible();
+  await expect(page.locator('#demo')).toBeHidden({ timeout: 8000 });
+  expect(await fase(page)).toBe('ativa');
+  await page.locator('#mFecha').click();
+  await expect.poll(() => fase(page)).toBe('livre');
+  await expect(page.locator('#bObj')).toBeHidden();
+});
+
+test('as catorze missões são concluídas do começo ao fim', async ({ page }) => {
+  test.setTimeout(240000);
   await seek(page);
   await turbo(page, 4);
   for (const [n, id] of MISSOES.entries()) {
@@ -145,17 +170,22 @@ test('o álbum pagina e mantém as figurinhas antigas', async ({ page }) => {
   await expect(grid).toHaveAttribute('data-page', '1');
   await expect(grid.locator('.fig:not(.falta)')).toHaveCount(1);
   await page.locator('#bFwd').click();
+  await expect(grid.locator('.fig')).toHaveCount(6);
+  await page.locator('#bFwd').click();
   await expect(grid.locator('.fig')).toHaveCount(2);
   await page.locator('#bFwd').click();
   await expect(grid).toHaveAttribute('data-page', '0');
   await page.locator('#bPrev').click();
-  await expect(grid).toHaveAttribute('data-page', '2');
+  await expect(grid).toHaveAttribute('data-page', '3');
   await expect(grid).not.toHaveClass(/completo/);
 });
 
 test('o menu cabe nas três telas', async ({ page }) => {
   for (const [width, height] of [[1280, 720], [844, 390], [390, 844]]) {
     await page.setViewportSize({ width, height });
-    for (const id of ['#title', '#oHint', '#oMiss', '#bAlbum', '#help']) await expect(page.locator(id)).toBeInViewport({ ratio: 1 });
+    for (const id of ['#title', '#b2p', '#bCpu', '#bAlbum', '#bCfg']) await expect(page.locator(id)).toBeInViewport({ ratio: 1 });
+    await page.locator('#bCfg').click();
+    for (const id of ['#oHint', '#oMiss', '#oNome', '#cfgOk', '#help']) await expect(page.locator(id)).toBeInViewport({ ratio: 1 });
+    await page.locator('#cfgOk').click();
   }
 });

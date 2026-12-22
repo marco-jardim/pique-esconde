@@ -18,6 +18,7 @@ import {stepMissao,pausado,iniciarMissao} from './narrador.js';
 import {alvo} from './missions.js';
 import {stepPlat,abrirPlataforma} from './platview.js';
 import {stepHop} from './hop.js';
+import {stepOcioso} from './simbolos.js';
 
 /* ------------------------------------------------------------- atualizar */
 const wrap=(v,from,size)=>from+((v-from)%size+size)%size;
@@ -30,7 +31,7 @@ function update(dt){
   if(stepPlat(dt))return;                   // na fase de plataforma, o mapa, o timer e a contagem esperam
   stepTransition(dt);stepHop(dt);
   stepSurprises(dt);stepAlbum(dt);
-  const h=human();
+  const h=human();stepOcioso(dt);
   if(h&&G.pending){const p=G.pending;G.pending=null;if(p.area===h.area)goPoint(h,p)}
   const holding=holdStep(h,dt);
   let kx=PAD.x,ky=PAD.y;for(const k in keys){kx+=KD[k][0];ky+=KD[k][1]}

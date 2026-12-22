@@ -24,7 +24,8 @@ export function iconLabels(){
   setBtn('oSnd',S.sound?ICONS.som:ICONS.mudo,'SOM: '+(S.sound?'SIM':'NÃO'));
   setBtn('bSnd',S.sound?ICONS.som:ICONS.mudo,S.sound?'SOM':'MUDO');
   const t=S.timer===180?180:S.timer===90?90:0;
-  setBtn('oTime',ICONS['t'+t],'TEMPO: '+{0:'NÃO',180:'LONGO',90:'CURTO'}[t]);
+  setBtn('oTime',ICONS['t'+(t||180)],'TEMPO: '+{0:'NÃO',180:'LONGO',90:'CURTO'}[t]);
+  for(const[id,on]of[['oHint',S.hints],['oSnd',S.sound],['oTime',t],['oFruit',S.fruits],['oMiss',S.missions]])$(id).classList.toggle('desl',!on);
   setBtn('oFruit',S.fruits?ICONS.frutas:ICONS.semFrutas,'FRUTAS: '+(S.fruits?'SIM':'NÃO'));
   setBtn('oMiss',S.missions?ICONS.missoes:ICONS.semMissoes,'MISSÕES: '+(S.missions?'SIM':'NÃO'));
 }
@@ -39,7 +40,7 @@ export function showClue(){
   const c=G.clue;if(!c||G.state!=='seeking')return;
   const el=$('clue');el.dataset.kind=c.kind;el.dataset.icon=c.icon||'';el.dataset.cor=c.cor||'';
   $('clueWho').src=SPR[G.hider.char].url;$('clueIc').src=c.cor?mancha(c.hex):ICONS[c.icon];$('clueTxt').textContent=c.fala;
-  el.hidden=false;G.clueT=4;sfx.hint();speak(c.fala);
+  el.hidden=false;G.clueT=4;sfx.hint();speak(c.fala,true);
 }
 export function giveHint(){
   const kind=kindAt(G.clueN++),s=G.spots[G.hid];
@@ -52,8 +53,8 @@ function takeFruits(){
   const F=G.fruits,a=G.seeker;if(!F||F.done||a.area!==0)return;
   for(const f of F.items){
     if(f.got||Math.hypot(a.x-f.x,a.y-f.y)>(a.hop!=null?16:10))continue;   // no ar, o alcance é maior
-    f.got=true;F.n++;sfx.count(F.n);speak(NUM[F.n-1]);G.hintT=Math.min(G.hintT,8);
-    if(F.n===F.items.length){const txt=parabens(F.kind,F.n);F.done=true;G.run.stars++;speak(txt,true);toast(txt);confetti(0)}
+    f.got=true;F.n++;sfx.count(F.n);speak(NUM[F.n-1],true);G.hintT=Math.min(G.hintT,8);
+    if(F.n===F.items.length){const txt=parabens(F.kind,F.n);F.done=true;G.run.stars++;speak(txt,true);toast(txt,ICONS.frutas);confetti(0)}
   }
 }
 export function stepAprender(dt){

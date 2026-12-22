@@ -54,7 +54,7 @@ test('as seis surpresas viram figurinhas, e recarregar recomeça o álbum', asyn
   await expect(page.locator('#albGrid .fig:not(.falta)')).toHaveCount(6);
   await expect(page.locator('#albGrid')).not.toHaveClass(/completo/);   // faltam as das missões
 
-  const missoes = ['formigas', 'besouros', 'tatu', 'robozinho', 'rodas', 'sombra', 'pegadas', 'cristais'];
+  const missoes = ['formigas', 'besouros', 'tatu', 'robozinho', 'rodas', 'sombra', 'pegadas', 'cristais', 'labirinto', 'letra', 'nome', 'quantos', 'pedras', 'traco'];
   await page.locator('#bBack').click();
   await page.evaluate((l) => { window.PE.S.album = l; }, [...IDS, ...missoes]);
   await page.locator('#bAlbum').click();
@@ -90,7 +90,9 @@ test('tocar na surpresa anda até lá e dispara a cena', async ({ page }) => {
 });
 
 test('o filhote segue quem procura para dentro de uma casa', async ({ page }) => {
+  await page.locator('#bCfg').click();
   await page.locator('#oMiss').click();   // a proposta do narrador pararia quem procura
+  await page.locator('#cfgOk').click();
   await startHiding(page);
   await page.evaluate(() => {
     const { G } = window.PE;

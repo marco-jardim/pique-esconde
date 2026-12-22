@@ -7,6 +7,18 @@ import {SPR} from './sprites/chars.js';
 import {surprise} from './sprites/surprises.js';
 import {miss} from './sprites/missions.js';
 import {alvo,apertar} from './missions.js';
+import {MONTA_NOVOS,DEPOIS_NOVOS,falarToque,contarJunto,stepNovos,direcaoLab} from './learn-panels.js';
+import {FIXAS} from './falas.js';
+import {caminho} from './maze.js';
+import {cartao,folha,ponto} from './tiles.js';
+
+export const direcaoPainel=(dx,dy)=>!!P&&!P.festa&&!$('mPainel').hidden&&direcaoLab(P,dx,dy);
+// o botão certo já começa pulsando, com a seta
+export function marcarAlvo(){
+  if(!P||P.festa||['labirinto','traco'].includes(P.m.id))return;
+  const k=String(alvo(P.m));
+  for(const b of $('mBotoes').children)b.classList.toggle('dica',b.dataset.k===k);
+}
 
 const URLS=new WeakMap();
 export const urlDe=c=>{let u=URLS.get(c);if(!u){u=c.toDataURL();URLS.set(c,u)}return u};
@@ -33,7 +45,13 @@ export function balao(id){
     rodas:[s('rodaP','parada'),null,s('rodaM','parada'),null,s('rodaG','parada')],
     sombra:[surpresa('lagartao','acenando'),null,surpresa('lagartao','acenando')],
     pegadas:[s('pegada','parada'),s('pegada','parada'),null,s('ninho','vazio')],
-    cristais:[s('cristal','apagado'),null,s('cristal','aceso')]
+    cristais:[s('cristal','apagado'),null,s('cristal','aceso')],
+    labirinto:[SPR.formiga.f[0],null,folha()],
+    letra:[SPR.gato.f[0],null,cartao('G')],
+    nome:[cartao('A'),cartao('B'),cartao('C')],
+    quantos:[SPR.gato.f[0],SPR.gato.f[0],null,cartao(2)],
+    pedras:[cartao(1,'#c3c9d4'),cartao(2,'#c3c9d4'),cartao(3,'#c3c9d4')],
+    traco:[ponto('#ffd23f'),ponto('#ffd23f'),null,cartao('L')]
   };
   const el=$('mBalao');el.textContent='';
   BAL[id].forEach((c,i)=>{
@@ -60,6 +78,11 @@ function limparDica(){for(const b of $('mBotoes').children)b.classList.remove('d
 export function abrirPainel(m,{progresso,fim}){
   P={m,progresso,fim,mostra:null,t:0,festa:false};
   $('mPainel').dataset.id=m.id;$('mBotoes').className='row';$('mBotoes').textContent='';$('mCena').textContent='';$('mFecha').hidden=false;$('mPainel').hidden=false;
+  if(MONTA_NOVOS[m.id]){
+    setSel(null);MONTA_NOVOS[m.id]({P,botao,apertou:(k,b)=>apertou(k,b||[...$('mBotoes').children].find(x=>x.dataset.k===String(k)))});
+    if(G.input!=='ptr'&&!['labirinto','traco'].includes(m.id))setSel($('mBotoes').querySelector('button'));
+    return;
+  }
   MONTA[m.id]();
   setSel(G.input!=='ptr'?$('mBotoes').querySelector('button'):null);
 }
@@ -72,15 +95,18 @@ function apertou(k,b){
     if(P.mostra)return;
     acender(k,.3);
   }
+  if(P.conta)return;                                   // está contando junto
   limparDica();
+  falarToque(m,k);
   const res=apertar(m,k);
   if(res==='errado'){
-    if(m.id==='robozinho'){speak('Quase! Olha de novo, bem devagar.',true);mostrar(true,.9)}
-    else{sfx.shake();treme(b);if(m.id==='sombra'){b.classList.add('clara');b.disabled=true;if(G.input!=='ptr')setSel($('mBotoes').querySelector('button:not(:disabled)'))}}
+    if(m.id==='robozinho'){speak(FIXAS.quase,true);mostrar(true,.9)}
+    else if(m.id==='quantos'){sfx.shake();treme(b);contarJunto(P)}
+    else if(m.id!=='labirinto'&&m.id!=='traco'){sfx.shake();treme(b);if(m.id==='sombra'||m.id==='letra'){b.classList.add('clara');b.disabled=true;if(G.input!=='ptr')setSel($('mBotoes').querySelector('button:not(:disabled)'))}}
     return;
   }
   P.progresso();
-  DEPOIS[m.id](res,k,b);
+  (DEPOIS_NOVOS[m.id]||DEPOIS[m.id])(res,k,b);
   if(res==='fim'){P.festa=true;P.t=0;$('mFecha').hidden=true;P.fim()}
 }
 
@@ -140,7 +166,7 @@ const DEPOIS={
 
 export function stepPainel(dt){
   if(!P)return;
-  P.t+=dt;
+  P.t+=dt;stepNovos(P,dt);
   for(const b of $('mBotoes').children){
     if(!b.dataset.apaga)continue;
     b.dataset.apaga-=dt;
@@ -165,7 +191,8 @@ export function dicaPainel(){
   if(!P||P.festa)return;
   if(P.m.id==='robozinho'){P.m.pos=0;mostrar(true,2)}
   limparDica();
-  const k=String(alvo(P.m));
-  for(const b of $('mBotoes').children)if(b.dataset.k===k)b.classList.add('dica');
+  const m=P.m;                                            // no labirinto, acendem os próximos três passos
+  const l=(m.id==='labirinto'?caminho(m.lab,m.pos,m.fim).slice(1,4):[alvo(m)]).map(String);
+  for(const b of $('mBotoes').children)if(l.includes(b.dataset.k))b.classList.add('dica');
 }
 export const mostrando=()=>!!(P&&P.mostra);

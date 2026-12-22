@@ -19,6 +19,11 @@ import {setupSurprises,surprisesIn,goSurprise} from './scenes.js';
 import {ocupa} from './surprises.js';
 import {renderAlbum} from './album.js';
 import {novaRodada,modal,palpiteErrado} from './narrador.js';
+import {pularDemo} from './demo.js';
+import {iconeCenario} from './simbolos.js';
+import {lupa,urlTile} from './tiles.js';
+import {NOME_BICHO} from './letras.js';
+import {FIXAS} from './falas.js';
 
 /* ----------------------------------------------------------------- fases */
 const sizeOf=type=>{const o=obj(type);return{w:o.w,h:o.h}};
@@ -47,15 +52,16 @@ function nextLevel(){
 function lvlName(){const Lv=G.lvl;return'FASE '+G.run.fase+' · '+BIO[Lv.biome].nome+(Lv.night?' · NOITE':'')}
 
 /* ---------------------------------------------------------------- telas */
-const SCR=['menu','pick','cover','count','result','album'];
+const SCR=['menu','config','pick','cover','count','result','album'];
 let SEL=null;
-function curScreen(){for(const s of SCR.concat('mOferta','mPainel'))if(!$(s).hidden)return $(s);return null}
+function curScreen(){for(const s of SCR.concat('demo','mOferta','mPainel'))if(!$(s).hidden)return $(s);return null}
 function focusables(){const s=curScreen();return s?[...s.querySelectorAll('button:not(:disabled):not([hidden])')]:[]}
 export function setSel(el){if(SEL)SEL.classList.remove('sel');SEL=el||null;if(SEL)SEL.classList.add('sel')}
 export function nav(d){const f=focusables();if(!f.length)return;let i=f.indexOf(SEL);i=i<0?0:(i+d+f.length)%f.length;setSel(f[i]);sfx.step()}
 export function activate(){
   const s=curScreen();if(!s)return;
   if(s.id==='count'){skipCount();return}
+  if(s.id==='demo'){pularDemo();return}
   const f=focusables();if(f.length)(f.includes(SEL)?SEL:f[0]).click();
 }
 function show(name){
@@ -63,7 +69,9 @@ function show(name){
   $('hud').hidden=!['hiding','hidden','seeking','found'].includes(G.state);
   setSel(null);if(G.input!=='ptr'){const f=focusables();if(f.length)setSel(f[0])}
 }
-function banner(ch,txt){$('bIcon').src=SPR[ch].url;$('bTxt').textContent=txt}
+function banner(ch,txt){$('bIcon').src=SPR[ch].url;$('bTxt').textContent=txt;$('bAcao').src=txt.startsWith('PROCUR')?urlTile(lupa()):ICONS.casa}
+export function toConfig(){show('config')}
+export function fecharConfig(){show('menu')}
 export function optLabels(){iconLabels()}
 function reset(){G.gen++;G.timers=[];G.tweens=[];G.parts=[];G.busy=false;G.hid=-1;G.tries=0;G.cnt=null;G.hover=G.keyHot=null;
   G.pending=G.trans=G.hold=null;G.arrowT=0;hush();
@@ -80,13 +88,18 @@ export function toMenu(){
 export function toAlbum(){G.state='album';renderAlbum(0);show('album')}
 export function showPick(){
   G.state='pick';
-  $('pickT').textContent=G.mode==='2p'?'JOGADOR '+(G.pickIdx+1)+': ESCOLHA SEU BICHO':'ESCOLHA SEU BICHO';
+  // de quem é a vez: um bichinho para o primeiro, dois para o segundo
+  const vez=$('pickT');vez.textContent='';vez.setAttribute('aria-label',G.pickIdx?'Vez do segundo jogador':'Vez do primeiro jogador');
+  for(let i=0;i<=G.pickIdx;i++){const im=document.createElement('img');im.alt='';im.src=SPR[i<G.pickIdx?G.p[0]:'robo'].url;vez.appendChild(im)}
   const row=$('pickRow');row.textContent='';
   ANIMALS.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='card';b.setAttribute('aria-label',SPR[c].nome);
     const im=document.createElement('img');im.src=SPR[c].url;im.alt='';b.appendChild(im);
     if(G.mode==='2p'&&G.pickIdx===1&&c===G.p[0])b.disabled=true;
-    b.addEventListener('click',()=>{wake();sfx.sel();picked(c)});row.appendChild(b)});
-  show('pick');speak(G.pickIdx?'Agora o outro! Escolha seu bichinho!':'Escolha seu bichinho!');
+    // o cartão tocado pula e diz o nome; os outros esperam
+    b.addEventListener('click',()=>{if(row.dataset.escolhido)return;row.dataset.escolhido=c;wake();sfx.sel();b.classList.add('pula');speak(NOME_BICHO[c],true);
+      const segue=n=>{if(falando()&&n<10)after(.1,()=>segue(n+1));else picked(c)};after(.6,()=>segue(0))});row.appendChild(b)});   // o nome não é cortado
+  delete row.dataset.escolhido;
+  show('pick');speak(G.pickIdx?FIXAS.outro:FIXAS.escolher,true);
 }
 function picked(c){
   if(G.mode==='2p'){if(G.pickIdx===0){G.p[0]=c;G.pickIdx=1;showPick();return}G.p[1]=c}
@@ -94,10 +107,8 @@ function picked(c){
   G.turn=0;startRun();newRound();
 }
 function showCover(lines,btn,fn){
-  const body=$('cvBody');body.textContent='';
-  lines.forEach(l=>{const d=document.createElement('div');d.className=l.img?'line':'line head';
-    if(l.img){const im=document.createElement('img');im.src=l.img;im.alt='';d.appendChild(im)}
-    const sp=document.createElement('span');sp.textContent=l.txt;d.appendChild(sp);body.appendChild(d)});
+  const body=$('cvBody');body.textContent='';body.dataset.tipo=btn==='CHEGUEI!'?'chamar':'fechar';
+  lines.forEach(l=>{const im=document.createElement('img');im.src=l.img;im.alt=l.txt;if(l.cls)im.className=l.cls;body.appendChild(im)});
   setBtn('cvBtn',ICONS.seguir,btn);G.coverFn=fn;show('cover');
 }
 
@@ -109,8 +120,8 @@ export function newRound(){
   G.actors=[G.hider,G.seeker];
   if(S.fruits&&!isCpu(sc))G.fruits=makeFruits(G.world,G.lvl.seed,G.sur.itens.map(ocupa));
   if(isCpu(hc)){G.hid=Math.random()*G.spots.length|0;startCount()}
-  else if(isCpu(sc)){beginHiding();toast(lvlName())}
-  else{G.state='cover';showCover([{txt:lvlName()},{img:SPR[sc].coverUrl,txt:'FECHA OS OLHOS!'},{img:SPR[hc].url,txt:'VAI SE ESCONDER!'}],'COMEÇAR',beginHiding);speak('Feche os olhos!')}
+  else if(isCpu(sc)){beginHiding();toast(lvlName(),iconeCenario(G.lvl.biome))}
+  else{G.state='cover';showCover([{img:iconeCenario(G.lvl.biome),txt:lvlName(),cls:'cenario'},{img:SPR[sc].coverUrl,txt:'FECHA OS OLHOS!'},{img:SPR[hc].url,txt:'VAI SE ESCONDER!',cls:'anda'}],'COMEÇAR',beginHiding);speak('Feche os olhos!')}
 }
 function beginHiding(){
   G.state='hiding';G.hider.vis=true;G.focus=G.hider;follow(Infinity);banner(G.hider.char,'ESCONDA-SE!');show(null);
@@ -121,19 +132,20 @@ function hideAt(s){
   tween(.28,p=>{a.x=x0+(s.x-x0)*p;a.y=y0+(s.y-1-y0)*p;a.z=Math.sin(p*Math.PI)*6},()=>{
     a.vis=false;a.z=0;s.shake=.35;G.hid=s.i;G.state='hidden';G.cnt=null;hush();
     after(.9,()=>{G.busy=false;
-      if(isCpu(G.seeker.char)){const r=G.seeker;r.cover=false;say('LÁ VOU EU!',r,1.2);sfx.go();speak('Lá vou eu!');
+      if(isCpu(G.seeker.char)){const r=G.seeker;r.cover=false;say('LÁ VOU EU!',r,1.2);sfx.go();speak('Lá vou eu!',true);
         G.state='seeking';banner(r.char,'PROCURANDO...');lookAt(r);after(1.3,cpuSeek)}
-      else{G.state='cover';showCover([{img:SPR[G.seeker.char].url,txt:'PRONTO! CHAMA QUEM VAI PROCURAR'}],'CHEGUEI!',startCount);speak('Chama quem vai procurar!')}
+      else{G.state='cover';showCover([{img:SPR[G.seeker.char].url,txt:'PRONTO! CHAMA QUEM VAI PROCURAR',cls:'chama'}],'CHEGUEI!',startCount);speak('Chama quem vai procurar!')}
     })});
 }
 function startCount(){
-  G.state='count';const el=$('num');el.className='shadow';$('cntL').textContent=lvlName();show('count');
+  G.state='count';const el=$('num');el.className='shadow';
+  const cena=document.createElement('img');cena.src=iconeCenario(G.lvl.biome);cena.alt=lvlName();$('cntL').textContent='';$('cntL').appendChild(cena);show('count');
   const gen=G.gen;let n=0;dezQuadro(0);
   const tick=(espera=0)=>{if(gen!==G.gen||G.state!=='count')return;
     if(espera<FOLGA&&falando()){after(.1,()=>tick(espera+.1));return}
     n++;
     if(n<=10){el.textContent=n;dezQuadro(n);sfx.count(n);speakNum(n);after(1,tick)}
-    else{el.className='shadow go';el.textContent='LÁ VOU EU!';sfx.go();speak('Lá vou eu!');after(1.1,beginSeeking)}};
+    else{el.className='shadow go';const im=document.createElement('img');im.src=urlTile(lupa());im.alt='LÁ VOU EU!';el.textContent='';el.appendChild(im);sfx.go();speak('Lá vou eu!',true);after(1.1,beginSeeking)}};
   tick();
 }
 function beginSeeking(){
@@ -194,7 +206,7 @@ export function timeUp(){
   const voa=p=>{G.fly={area:s.area,x:x0+(s.x-x0)*p+(calm?0:Math.sin(p*Math.PI*4)*8*(1-p)),y:y0+(y1-y0)*p}};
   voa(0);
   tween(calm?.6:1.8,voa,()=>{
-    sfx.found();speak('Acabou o tempo! Olha eu aqui!');popOut(s,()=>{h.joy=k.joy=true});confetti(s.area);
+    sfx.found();speak('Acabou o tempo! Olha eu aqui!',true);popOut(s,()=>{h.joy=k.joy=true});confetti(s.area);
     after(3.2,()=>showResult(false,true));
   });
 }

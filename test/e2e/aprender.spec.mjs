@@ -22,10 +22,12 @@ async function seek(page) {
 }
 
 test('o tempo curto se esgota e termina em comemoração', async ({ page }) => {
+  await page.locator('#bCfg').click();
   await page.locator('#oTime').click();
   await page.locator('#oTime').click();
   await expect(page.locator('#oTime')).toHaveAttribute('aria-label', 'TEMPO: CURTO');
   await page.locator('#oMiss').click();   // aqui só o timer interessa
+  await page.locator('#cfgOk').click();
   await seek(page);
   expect(await page.evaluate(() => window.PE.G.timer.total)).toBe(90);
   await page.evaluate(() => { window.PE.G.turbo = 30; });
@@ -88,6 +90,7 @@ test('pegar todas as frutas dá estrela extra', async ({ page }) => {
 });
 
 test('as opções continuam depois de recarregar', async ({ page }) => {
+  await page.locator('#bCfg').click();
   await page.locator('#oTime').click();
   await page.locator('#oFruit').click();
   await page.locator('#oHint').click();
