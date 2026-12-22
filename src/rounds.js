@@ -32,6 +32,8 @@ import {comecarTurma,quemEsta,achar,tempoDaTurma,pularAbertura} from './turma-ce
 import {comecarModo,limparModo} from './modos.js';
 import {ligado,dosar} from './ritmo.js';
 import {novoRitmo,gostou,terminou,abandonou} from './ritmo-cena.js';
+import {comecarChefao,limparChefao} from './chefao-cena.js';
+import {eHora} from './chefao.js';
 
 /* ----------------------------------------------------------------- fases */
 const sizeOf=type=>{const o=obj(type);return{w:o.w,h:o.h}};
@@ -85,7 +87,7 @@ export function fecharConfig(){show('menu')}
 export function optLabels(){iconLabels()}
 function reset(){G.gen++;G.timers=[];G.tweens=[];G.parts=[];G.busy=false;G.hid=-1;G.tries=0;G.cnt=null;G.hover=G.keyHot=null;
   G.pending=G.trans=G.hold=null;G.arrowT=0;hush();
-  G.timer=G.fruits=G.fly=G.clue=G.disf=G.turma=null;G.clueN=G.hudH=0;hideClue();novaRodada();limparModo();$('duo').classList.remove('turma');
+  G.timer=G.fruits=G.fly=G.clue=G.disf=G.turma=null;G.clueN=G.hudH=0;hideClue();novaRodada();limparModo();limparChefao();$('duo').classList.remove('turma');
   calar();novoRitmo();}
 
 export function toMenu(){
@@ -127,6 +129,7 @@ function showCover(lines,btn,fn){
 /* -------------------------------------------------------------- rodadas */
 export function newRound(){
   reset();
+  if(G.run&&eHora({modo:G.mode,fase:G.run.fase,feito:G.run.chefe})){comecarChefao();return}
   gostou(G.mode,'i');
   if(G.mode==='turma'){comecarTurma(nextLevel());return}
   loadLevel(dosar(S.ritmo,nextLevel()));
@@ -138,6 +141,13 @@ export function newRound(){
   if(isCpu(hc)){G.hid=Math.random()*G.spots.length|0;startCount()}
   else if(isCpu(sc)){beginHiding();toast(lvlName(),iconeCenario(G.lvl.biome))}
   else{G.state='cover';showCover([{img:iconeCenario(G.lvl.biome),txt:lvlName(),cls:'cenario'},{img:SPR[sc].coverUrl,txt:'FECHA OS OLHOS!'},{img:SPR[hc].url,txt:'VAI SE ESCONDER!',cls:'anda'}],'COMEÇAR',beginHiding);speak('Feche os olhos!')}
+}
+// direto para o chefão, sem passar pelas cinco fases (usado pelos testes)
+export function irAoChefao(){
+  if(G.mode!=='cpu')G.mode='2p';
+  if(G.mode==='cpu')G.p=[G.p[0],'robo'];
+  reset();if(!G.run){startRun();G.run.fase=5;G.turn=0}
+  comecarChefao();
 }
 function beginHiding(){
   G.state='hiding';G.hider.vis=true;G.focus=G.hider;follow(Infinity);banner(G.hider.char,'ESCONDA-SE!');show(null);

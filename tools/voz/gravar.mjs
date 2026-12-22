@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { carioca, chiado } from './carioca.mjs';
-import { todasAsFalas, DEMO, AGORA, FIXAS, COR_FALA } from '../../src/falas.js';
+import { todasAsFalas, DEMO, AGORA, FIXAS, COR_FALA, CHEFAO } from '../../src/falas.js';
 import { PROPOSTA } from '../../src/missions.js';
 import { ALFABETO, nomeDaLetra } from '../../src/letras.js';
 import * as ROBO from '../../src/robo-falas.js';
@@ -30,7 +30,9 @@ const salvar = (u, o) => writeFile(u, JSON.stringify(Object.fromEntries(Object.e
 const NUMEROS = new Set(['um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'uma', 'duas'].flatMap((n) => [n, n + '!', n[0].toUpperCase() + n.slice(1), n[0].toUpperCase() + n.slice(1) + '!']));
 const doRobo = new Set([...Object.values(ROBO), FIXAS.vou, FIXAS.desisto]);
 const doBesouro = new Set([AGORA, ...Object.values(DEMO), ...Object.values(PROPOSTA), ...Object.values(COR_FALA), FIXAS.tudoBem, FIXAS.procurei, FIXAS.quase, FIXAS.isso, FIXAS.contar, FIXAS.pular]);
-const quem = (t) => doRobo.has(t) ? 'robo' : doBesouro.has(t) || t.startsWith('Hum, procure') ? 'besouro' : 'narradora';
+const doLagartao = new Set(['Adivinha onde eu vou me esconder!', 'Hahaha! Que cosquinha!', 'Hihihi! Estou pertinho!', 'Você me achou! Vem escorregar!']);
+for (const t of doLagartao) if (!Object.values(CHEFAO).includes(t)) throw new Error('fala do lagartão mudou: ' + t);
+const quem = (t) => doLagartao.has(t) ? 'lagartao' : doRobo.has(t) ? 'robo' : doBesouro.has(t) || t.startsWith('Hum, procure') ? 'besouro' : 'narradora';
 const LETRAS = [...ALFABETO, 'Ç'].map(nomeDaLetra), daLetra = new Set(LETRAS);
 const curta = (t) => !daLetra.has(t) && (NUMEROS.has(t) || (t.length <= 6 && !/[!?.]/.test(t)));
 
@@ -54,7 +56,7 @@ async function dirigir(falas) {
   const r = await perguntar([{ text: `Você dirige um teatro infantil brasileiro para crianças de 4 anos. Para cada fala, escreva como o ator deve dizê-la, MUITO exagerado e animado, com pausas naturais e trejeitos de teatro infantil.
 Regras: mantenha exatamente as mesmas palavras, na mesma ordem; nada de palavras novas. Pode esticar vogais (tooodas), usar MAIÚSCULAS para ênfase, reticências, e no máximo 2 etiquetas entre: <giggle> <gasp> <laugh> <cheer> <whispers> <short pause> <sigh> <groan>. Falas curtas ficam curtas e ágeis. Varie: nem toda fala começa com etiqueta.
 Perguntas e pistas têm suspense; festas têm alegria explosiva; instruções são animadas e bem claras.
-Personagens: besouro = professor atrapalhado de desenho; narradora = palhaça alegre; robo = robozinho dramático.
+Personagens: besouro = professor atrapalhado de desenho; narradora = palhaça alegre; robo = robozinho dramático; lagartao = gigante bobalhão e fofo, que ri de barriga.
 Responda um array JSON de {"fala": original, "texto": dirigido, "estilo": frase curta em inglês}.
 ${JSON.stringify(falas.map((f) => ({ fala: f, personagem: quem(f) })))}` }]);
   for (const x of r) {

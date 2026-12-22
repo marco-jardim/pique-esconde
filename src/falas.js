@@ -44,6 +44,12 @@ export const TURMA={
   nome:'Cadê todo mundo?',olha:'Olha a turma toda!',ja:'Já! Corre, turma!',praLa:'Olha! É pra lá!',
   todos:'Achou todo mundo!',danca:'Vamos dançar!',tempo:'Acabou o tempo! Olha a turma aqui!'
 };
+// chefão: olhos, cocegas, risinho e rende são na voz do lagartão; as outras, da narradora
+export const CHEFAO={
+  chegou:'Olha quem chegou!',olhos:'Adivinha onde eu vou me esconder!',procura:'Procure o lagartão!',
+  cocegas:'Hahaha! Que cosquinha!',risinho:'Hihihi! Estou pertinho!',rende:'Você me achou! Vem escorregar!',
+  festa:'Que escorregador divertido!',figurinha:'O lagartão rei!'
+};
 export const COR_FALA={vermelho:'Vermelho!',azul:'Azul!',amarelo:'Amarelo!'};
 // modos do menu; chave, frutas e escuro também são os nomes dos objetivos do labirinto
 export const MODOS={
@@ -59,7 +65,7 @@ export const RITMO={
 };
 
 export function todasAsFalas(){
-  const l=[AGORA,...Object.values(RITMO),...Object.values(DEMO),...Object.values(FIXAS),...Object.values(OPCOES).flat(),...Object.values(TEMPO_FALA),...Object.values(COR_FALA),...Object.values(DISFARCE),...Object.values(TURMA),...Object.values(ROBO),...Object.values(MODOS)];
+  const l=[AGORA,...Object.values(RITMO),...Object.values(DEMO),...Object.values(FIXAS),...Object.values(OPCOES).flat(),...Object.values(TEMPO_FALA),...Object.values(COR_FALA),...Object.values(DISFARCE),...Object.values(TURMA),...Object.values(CHEFAO),...Object.values(ROBO),...Object.values(MODOS)];
   l.push(...Object.values(PROPOSTA),...Object.values(NOMES).map(n=>n.toLowerCase()));
   for(let n=1;n<=10;n++)l.push(numero(n),numero(n,true));
   for(const id of MISSOES){

@@ -31,6 +31,14 @@
   "texto": "A-CHOU! <cheer>",
   "estilo": "triumphant short clown shout"
  },
+ "Adivinha onde eu vou me esconder!": {
+  "texto": "<giggle> Adiviiinha... onde eu VOU me escooonder!",
+  "estilo": "playful goofy giant playing hide and seek"
+ },
+ "Agora o lugar é bem grande!": {
+  "texto": "Agoora o lugaaar é... <gasp> BEM GRAAANDE!",
+  "estilo": "awed clown with wide arms"
+ },
  "Agora o outro! Escolha seu bichinho!": {
   "texto": "Agoora o OUUTRO! <giggle> Escolha seu bichiiinho!",
   "estilo": "playful clown tease"
@@ -227,9 +235,17 @@
   "texto": "<gasp> Fruuutas... LI-GA-DAS!",
   "estilo": "mouth-watering clown excitement"
  },
+ "Hahaha! Que cosquinha!": {
+  "texto": "<laugh> HAHAHA! Que COSQUIII-NHA!",
+  "estilo": "hearty belly laughing giant"
+ },
  "Hein? Eu não estava dormindo!": {
   "texto": "HEIN?! <gasp> Eu... NÃO estava dormiiindo!",
   "estilo": "Comically startled and defensive awakening"
+ },
+ "Hihihi! Estou pertinho!": {
+  "texto": "<giggle> HIHIHI! <whispers> Estou pertiiinho!",
+  "estilo": "sneaky adorable giant"
  },
  "Hum, acho que não é aqui.": {
   "texto": "Huuuum... <short pause> acho que NÃO é aaqui. <sigh>",
@@ -383,6 +399,10 @@
   "texto": "NOOOVE argolas! <gasp> Que CORRIIIDA!",
   "estilo": "Breathless thrill and celebration"
  },
+ "Novidades aos poucos!": {
+  "texto": "Noviidaaades... <short pause> aos POU-COS!",
+  "estilo": "playful and mysterious clown"
+ },
  "O caminhão perdeu as rodas! Toca da menor para a maior?": {
   "texto": "<gasp> O caminhão perdeu as ROOODAS! Toca da MENOOOR para a MAIOOOR?",
   "estilo": "Theatrical problem solving with emphatic guidance"
@@ -390,6 +410,10 @@
  "O caminhão virou um robô!": {
   "texto": "<gasp> O caminhããão... virou um ROBÔÔÔ! <cheer>",
   "estilo": "Astounded, theatrical wonder"
+ },
+ "O lagartão rei!": {
+  "texto": "O lagartããão... <gasp> REEEI!",
+  "estilo": "dramatic playful royal fanfare"
  },
  "O robozinho está triste. Vamos repetir as luzes dele?": {
   "texto": "<sigh> O robozinho está triiiste... <short pause> Vamos repetir as LUUUZES dele?",
@@ -423,6 +447,10 @@
   "texto": "<gasp> OOOLHA o arco-íiiiris!",
   "estilo": "enchanted magical awe"
  },
+ "Olha quem chegou!": {
+  "texto": "OOOLHA... <cheer> quem CHEGOOOU!",
+  "estilo": "thrilled clown introduction"
+ },
  "Olha só! O caminhão virou um robô!": {
   "texto": "Olha sóóó! <gasp> O caminhão virou um ROOOBÔ!",
   "estilo": "astonished revelation"
@@ -435,9 +463,17 @@
   "texto": "<gasp> OLHA! <short pause> É pra LÁAA!",
   "estilo": "excited pointing gesture"
  },
+ "Olha, ficou de noite!": {
+  "texto": "Ooolha... <whispers> ficou de NOOOITE!",
+  "estilo": "magical hushed whisper"
+ },
  "Olha, pegadas de filhote! Vamos seguir?": {
   "texto": "OOOLHA... pegadas de filhoteee! <giggle> Vamos... SEGUIIIR?",
   "estilo": "Excited and conspiratorial teacher"
+ },
+ "Olha, tem surpresa!": {
+  "texto": "<gasp> Ooolha... <whispers> tem surPREEE-SA!",
+  "estilo": "conspiratorial wide-eyed clown"
  },
  "Olhe as luzes e toque igual!": {
   "texto": "OOLHE as luuuzes... <short pause> e toque IGUAAAL!",
@@ -474,6 +510,10 @@
  "Preciso dar corda.": {
   "texto": "<sigh> Preeeciso... dar COOOORDA...",
   "estilo": "Wind-down mechanical exhaustion"
+ },
+ "Procure o lagartão!": {
+  "texto": "PROCUUURE... <gasp> o lagartããão!",
+  "estilo": "high-energy crowd command"
  },
  "Procurei nesses para você!": {
   "texto": "Procureeei nesses... <short pause> para vo-cê!",
@@ -518,6 +558,10 @@
  "Que desenho lindo!": {
   "texto": "Que deeesenho... <sigh> LIIINDO!",
   "estilo": "tender and enchanted admiration"
+ },
+ "Que escorregador divertido!": {
+  "texto": "Que escorregaaador... <cheer> DIVER-TI-DOOO!",
+  "estilo": "bubbly ecstatic clown"
  },
  "Sem tempo!": {
   "texto": "<gasp> Seeem... TEMPO!",
@@ -583,6 +627,10 @@
   "texto": "Tudo beeem! <short pause> Até... JÁ!",
   "estilo": "bumbling warm teacher farewell"
  },
+ "Tudo liberado!": {
+  "texto": "<cheer> TUUUDO... liberadooo!",
+  "estilo": "explosive joyous clown"
+ },
  "Uau! Um lagartão bonzinho!": {
   "texto": "<gasp> Uaaau! Um lagartãão... <giggle> BONZIIINHO!",
   "estilo": "surprised relief and wonder"
@@ -622,6 +670,10 @@
  "Vamos brincar de novo?": {
   "texto": "Vaaamos brincar de NOOOVO? <giggle>",
   "estilo": "eager affectionate question"
+ },
+ "Vamos começar de novo!": {
+  "texto": "Vaaamos começar... <giggle> de NOVOOO!",
+  "estilo": "super excited clown invite"
  },
  "Vamos contar juntos!": {
   "texto": "Vaaamos... contar JUUUNTOS! <giggle>",
@@ -678,6 +730,10 @@
  "Você ganhou!": {
   "texto": "<gasp> Você... GA-NHOU!",
   "estilo": "awestruck robotic celebration"
+ },
+ "Você me achou! Vem escorregar!": {
+  "texto": "<cheer> Você me ACHOOOU! Vem escorregaaar!",
+  "estilo": "delighted friendly giant"
  },
  "Você montou o nome!": {
   "texto": "Voocê montou... <cheer> o NOOOME!",

@@ -4,7 +4,7 @@ import {speak,falando,S} from './audio.js';
 import {G} from './state.js';
 import {BIO} from './biomes.js';
 import {obj} from './sprites/spots.js';
-import {FIXAS,DISFARCE} from './falas.js';
+import {FIXAS,DISFARCE,CHEFAO} from './falas.js';
 import {rever} from './narrador.js';
 import {urlTile} from './tiles.js';
 
@@ -16,6 +16,7 @@ function tela(){
   const on=id=>!$(id).hidden;
   if(G.plat)return[FIXAS.pular,null];
   if(G.modo)return[G.modo.fala,null];
+  if(G.chefao&&G.chefao.fase!=='fim')return[CHEFAO.procura,null];
   if(on('config'))return[FIXAS.config,'cfgOk'];
   if(on('menu'))return[FIXAS.menu,'bCpu'];
   if(on('pick'))return[G.pickIdx?FIXAS.outro:FIXAS.escolher,null];

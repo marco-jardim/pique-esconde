@@ -57,7 +57,7 @@ test('as seis surpresas viram figurinhas, e recarregar recomeça o álbum', asyn
   // só as que continuam em circulação: completo não exige nome, traco nem robozinho
   const missoes = ['formigas', 'besouros', 'tatu', 'rodas', 'sombra', 'pegadas', 'cristais', 'labirinto', 'letra', 'quantos', 'pedras'];
   await page.locator('#bBack').click();
-  await page.evaluate((l) => { window.PE.S.album = l; }, [...IDS, ...missoes]);
+  await page.evaluate((l) => { window.PE.S.album = l; }, [...IDS, ...missoes, 'chefao']);
   await page.locator('#bAlbum').click();
   await expect(page.locator('#albGrid')).toHaveClass(/completo/);
 

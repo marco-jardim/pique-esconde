@@ -9,7 +9,7 @@ export const G={state:'menu',mode:'2p',p:['gato','coelho'],turn:0,spots:[],hid:-
   timers:[],tweens:[],parts:[],amb:[],actors:[],hider:null,seeker:null,hintT:0,arrowT:0,cnt:null,hover:null,keyHot:null,pickIdx:0,stepT:0,
   lvl:null,run:null,input:'ptr',toastT:0,
   world:null,bgs:new Map(),cam:{x:0,y:0},view:0,focus:null,trans:null,hold:null,pending:null,turbo:1,
-  timer:null,fruits:null,fly:null,clue:null,clueN:0,clueT:0,hudH:0,mis:null,quadro:null,turma:null,modo:null,
+  timer:null,fruits:null,fly:null,clue:null,clueN:0,clueT:0,hudH:0,mis:null,quadro:null,turma:null,modo:null,chefao:null,
   margem:null,brilho:null,estreou:false,buscaT:0,ajudas:0,dicaEm:13};
 const toque=()=>navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
 const COM_BOTOES=['hiding','hidden','seeking','found'];

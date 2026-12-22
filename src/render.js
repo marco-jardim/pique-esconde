@@ -16,6 +16,7 @@ import {desenharCorpo,gracaList,gracaLights} from './graca-cena.js';
 import {desenharDisfarce,disfarceList,disfarceLights,disfarceTopo,disfarceTela} from './disfarce-cena.js';
 import {desenharAmigo,quemEsta,turmaTopo,turmaTela} from './turma-cena.js';
 import {ritmoTopo} from './ritmo-cena.js';
+import {drawChefao} from './chefao-cena.js';
 
 const SHADOW='rgba(25,30,60,.24)';
 let NIGHT=null;
@@ -128,6 +129,7 @@ function tom(bg){
 export function draw(){
   if(!G.world)return;
   if(G.plat&&drawPlat())return;
+  if(G.chefao){drawChefao();return}
   const A=G.world.areas[G.view],{W,H}=VIEW,cx=Math.round(G.cam.x),cy=Math.round(G.cam.y),out=A.kind==='fora';
   const seen=(x0,x1,y0,y1)=>x1>=cx&&x0<=cx+W&&y1>=cy&&y0<=cy+H;
   if(G.margem){const[alto,chao]=tom(G.bgs.get(A.id));X.fillStyle=chao;X.fillRect(0,0,W,H);

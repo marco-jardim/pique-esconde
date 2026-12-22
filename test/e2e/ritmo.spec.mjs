@@ -26,7 +26,7 @@ async function contraORobo(page) {
 }
 // uma rodada em que a criança procura
 async function procurar(page) {
-  await page.evaluate(() => { window.PE.G.turn = 1; window.PE.newRound(); });
+  await page.evaluate(() => { window.PE.G.turn = 1; (window.PE.G.run.chefe = window.PE.G.run.fase, window.PE.newRound()); });
   await page.locator('#count').click();
   await expect.poll(() => state(page)).toBe('seeking');
 }
@@ -89,7 +89,7 @@ test('aparelho novo começa simples e cada novidade entra na partida certa', asy
   expect(await vistas()).not.toContain('disfarce');
   await achar(page);
 
-  await page.evaluate(() => { window.PE.G.turn = 0; window.PE.newRound(); });   // 5: disfarce, quando é ela que se esconde
+  await page.evaluate(() => { window.PE.G.turn = 0; (window.PE.G.run.chefe = window.PE.G.run.fase, window.PE.newRound()); });   // 5: disfarce, quando é ela que se esconde
   await expect(page.locator('#bDisf')).toBeVisible();
   await expect(page.locator('#bDisf')).toHaveClass(/estreia/);
   await estreou('disfarce');
@@ -205,6 +205,8 @@ test.describe('tela de toque', () => {
     await page.setViewportSize({ width, height });
     const retrato = height > width;
     await expect.poll(() => page.evaluate(() => window.PE.VIEW.W === 180)).toBe(retrato);
+    // espera a ampliação nova: entre duas telas deitadas a largura do jogo não basta para saber
+    await expect.poll(() => page.evaluate(([w, h]) => { const { W, H, U } = window.PE.VIEW, u = Math.min(w / W, h / H); return innerWidth === w && innerHeight === h && U <= u + 0.01 && U > u * 0.85; }, [width, height])).toBe(true);
   };
   // retângulo real de um botão, em pixels do jogo
   const real = (page, id) => page.evaluate((id) => {
