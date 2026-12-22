@@ -11,6 +11,7 @@ import {aceitar,recusar,desistir,pedirPausa,tocarNarrador} from './narrador.js';
 import {virar} from './album.js';
 import {platKey,platPad,platBlur} from './platview.js';
 import {hop} from './hop.js';
+import {risadinha} from './robo-cena.js';
 
 const screenPt=e=>{const r=C.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*VIEW.W,y:(e.clientY-r.top)/r.height*VIEW.H}};
 const toWorld=p=>({x:p.x+Math.round(G.cam.x),y:p.y+Math.round(G.cam.y)});
@@ -19,6 +20,7 @@ C.addEventListener('pointerdown',e=>{
   if(e.button>0||G.plat)return;
   wake();G.input='ptr';setSel(null);const a=human(),p=screenPt(e);
   if(tocarNarrador(toWorld(p))){e.preventDefault();return}
+  if(risadinha()){e.preventDefault();return}   // escondido do robô, tocar na tela faz rir
   if(!a){if((G.busy||G.trans)&&G.state==='seeking'&&!isCpu(G.seeker.char))G.pending={...toWorld(p),area:G.view};return}
   e.preventDefault();
   const t=goPoint(a,toWorld(p));
@@ -52,7 +54,7 @@ addEventListener('keydown',e=>{
   if(k===' '||k==='Enter'){
     e.preventDefault();if(e.repeat)return;
     const a=human();
-    if(a){const t=nearThing(a);if(t)act(a,t);else showClue()}else activate();
+    if(a){const t=nearThing(a);if(t)act(a,t);else showClue()}else if(!risadinha())activate();
     return;
   }
   if(G.state==='pick'&&'1234567'.includes(k)){const b=$('pickRow').children[+k-1];if(b&&!b.disabled)b.click()}
@@ -137,6 +139,6 @@ export function pollPad(dt){
   if(dir&&dir!==PAD.pDir){nav(dir);PAD.rep=.35}
   else if(dir){PAD.rep-=dt;if(PAD.rep<=0){nav(dir);PAD.rep=.22}}
   PAD.pDir=dir;
-  if(actDown)activate();
+  if(actDown&&!risadinha())activate();
 }
 addEventListener('gamepadconnected',()=>{});   // alguns navegadores só expõem o controle depois de haver um ouvinte

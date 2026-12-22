@@ -135,3 +135,9 @@ box-shadow:0 0 0 calc(var(--u)*1) var(--ink),0 calc(var(--u)*3) 0 0 var(--sun-d)
 #pPulo{right:calc(var(--u)*3);bottom:calc(var(--u)*5);width:max(80px,calc(var(--u)*42));height:max(80px,calc(var(--u)*42))}
 #pSair{left:calc(var(--u)*4);top:calc(var(--u)*4);width:max(64px,calc(var(--u)*20));height:max(64px,calc(var(--u)*20))}
 #pMao{position:absolute;width:calc(var(--u)*30);transform:translate(-30%,-100%);pointer-events:none}
+/* risadinha de quem se escondeu do robô: três carinhas, num botão só com símbolo */
+#bRiso{right:calc(var(--u)*4);bottom:calc(var(--u)*4);gap:calc(var(--u)*2);border-radius:calc(var(--u)*12);padding:0 calc(var(--u)*4);height:max(64px,calc(var(--u)*22))}
+#bRiso svg{width:max(28px,calc(var(--u)*14));height:max(28px,calc(var(--u)*14))}
+#bRiso svg.usado{opacity:.22;filter:grayscale(1)}
+#bRiso.espera{opacity:.6}
+#bRiso:disabled{cursor:default}

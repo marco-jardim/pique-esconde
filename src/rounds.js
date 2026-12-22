@@ -6,8 +6,9 @@ import {MISC} from './sprites/misc.js';
 import {BIO,mkBG} from './biomes.js';
 import {S,sfx,speak,speakNum,falando,FOLGA,wake} from './audio.js';
 import {G,VIEW,isCpu,follow,after,tween,say,hush,toast} from './state.js';
-import {SPD,mkActor,walkTo,enter,lookAt} from './actors.js';
-import {makeWorld,pathTo,cpuPlan,bounds,GEN_W,GEN_H} from './world.js';
+import {mkActor,walkTo,enter,lookAt} from './actors.js';
+import {makeWorld,bounds,GEN_W,GEN_H} from './world.js';
+import {iniciarBusca} from './robo-cena.js';
 import {CONTENT} from './content.js';
 import {paintRoom} from './rooms.js';
 import {mkTimer} from './timer.js';
@@ -122,7 +123,7 @@ function hideAt(s){
     a.vis=false;a.z=0;s.shake=.35;G.hid=s.i;G.state='hidden';G.cnt=null;hush();
     after(.9,()=>{G.busy=false;
       if(isCpu(G.seeker.char)){const r=G.seeker;r.cover=false;say('LÁ VOU EU!',r,1.2);sfx.go();speak('Lá vou eu!');
-        G.state='seeking';banner(r.char,'PROCURANDO...');lookAt(r);after(1.3,cpuSeek)}
+        G.state='seeking';banner(r.char,'PROCURANDO...');lookAt(r);after(1.3,iniciarBusca)}
       else{G.state='cover';showCover([{img:SPR[G.seeker.char].url,txt:'PRONTO! CHAMA QUEM VAI PROCURAR'}],'CHEGUEI!',startCount);speak('Chama quem vai procurar!')}
     })});
 }
@@ -161,7 +162,7 @@ export function confetti(area){
   for(let i=0;i<70;i++)G.parts.push({kind:'conf',area,x:G.cam.x+rnd(0,VIEW.W),y:G.cam.y+rnd(-40,0),vx:rnd(-12,12),vy:rnd(40,90),c:pick(cols),t:0});
 }
 // o bichinho pula para fora do esconderijo
-function popOut(s,done){
+export function popOut(s,done){
   const h=G.hider,A=G.world.areas[s.area],b=bounds(A);h.area=s.area;h.vis=true;h.x=s.x;h.y=s.y-1;
   const dir=s.x<A.w/2?1:-1,x1=clamp(s.x+dir*24,b.x0,b.x1),y1=Math.min(s.y+6,b.y1),x0=h.x,y0=h.y;
   tween(.4,p=>{h.x=x0+(x1-x0)*p;h.y=y0+(y1-y0)*p;h.z=Math.sin(p*Math.PI)*10},()=>{h.z=0;done()});
@@ -172,16 +173,6 @@ function found(s){
   popOut(s,()=>{h.joy=k.joy=true});
   confetti(s.area);
   after(2.4,()=>showResult(false));
-}
-function giveUp(){
-  if(G.state!=='seeking')return;
-  G.state='found';const h=G.hider,s=G.spots[G.hid];
-  say('Desisto! Cadê você?',G.seeker,2.4);speak('Desisto! Cadê você?');
-  after(2.6,()=>{
-    h.area=s.area;h.x=s.x;h.y=s.y-1;
-    // o confete espera a câmera chegar
-    lookAt(h,()=>{sfx.found();speak('Você ganhou!');popOut(s,()=>{h.joy=true});after(.6,()=>confetti(s.area));after(2.8,()=>showResult(true))});
-  });
 }
 // acabou o tempo: a lagarta vira borboleta, voa até o esconderijo e todo mundo comemora
 export function timeUp(){
@@ -199,31 +190,17 @@ export function timeUp(){
   });
 }
 function addStar(cls){const im=document.createElement('img');im.src=MISC.star;im.alt='';if(cls)im.className=cls;$('stars').appendChild(im)}
-function showResult(gaveUp,acabou){
+export function showResult(gaveUp,acabou){
   hush();hideClue();const cpuFound=isCpu(G.seeker.char)&&!gaveUp&&!acabou;
   $('resT').textContent=acabou?'QUE FESTA!':gaveUp?'VOCÊ GANHOU!':cpuFound?'O ROBÔ ACHOU!':'ACHOU!';
-  $('stars').textContent='';const q=G.tries/G.spots.length,n=acabou?1:gaveUp||q<=.35?3:q<=.7?2:1;
-  if(!cpuFound){G.run.stars+=n;for(let i=0;i<(acabou?1:3);i++)addStar(i>=n?'off':'')}
+  $('stars').textContent='';const q=G.tries/G.spots.length,n=acabou?1:cpuFound||gaveUp||q<=.35?3:q<=.7?2:1;
+  G.run.stars+=n;for(let i=0;i<(acabou?1:3);i++)addStar(i>=n?'off':'');   // ser achado pelo robô também vale
   if(G.fruits&&G.fruits.done)addStar('extra');   // já somada quando pegou a última fruta
   const duo=$('duo');duo.textContent='';
-  if(acabou)for(const c of[G.hider.char,G.seeker.char]){const im=document.createElement('img');im.src=SPR[c].url;im.alt='';duo.appendChild(im)}
+  if(acabou||cpuFound)for(const c of[G.hider.char,G.seeker.char]){const im=document.createElement('img');im.src=SPR[c].url;im.alt='';duo.appendChild(im)}
   $('resS').textContent='FASE '+G.run.fase+(acabou?'':' · TENTATIVAS: '+G.tries)+' · ESTRELAS: '+G.run.stars;
   show('result');$('hud').hidden=true;speak('Vamos brincar de novo?',true);
 }
-// o robô anda até a área, porta por porta
-function goArea(a,area,then){
-  const door=pathTo(G.world,a.area,area)[0];
-  if(!door){then();return}
-  walkTo(a,door.x,door.y,()=>enter(a,door,()=>goArea(a,area,then)));
-}
-function cpuSeek(){
-  const plan=cpuPlan(G.spots.map(s=>s.i),G.hid),r=G.seeker;let i=0;r.speed=SPD*1.7;
-  const next=()=>{if(G.state!=='seeking')return;
-    const id=plan.guesses[i++];if(id===undefined){if(plan.gives)giveUp();return}
-    const s=G.spots[id];goArea(r,s.area,()=>walkTo(r,s.x,s.y+5,()=>check(s,()=>after(.4,next))))};
-  next();
-}
-
 /* ---------------------------------------------------------- o que tocar */
 export function human(){
   if(G.busy||G.trans||modal())return null;
