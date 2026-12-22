@@ -77,12 +77,12 @@ click('bCpu',()=>{G.mode='cpu';G.pickIdx=0;showPick()});
 // cada toque numa opção diz o novo estado
 const opcao=(id,k)=>click(id,()=>{
   const fala=OPCOES[k][S[k]?1:0];
-  if(S[k])speak(fala,true);                                // antes de desligar, para o "som desligado" ser ouvido
+  if(S[k])speak(fala);                                // antes de desligar, para o "som desligado" ser ouvido
   S[k]=!S[k];saveS();optLabels();
-  if(S[k])speak(fala,true);
+  if(S[k])speak(fala);
 });
 opcao('oHint','hints');opcao('oSnd','sound');opcao('bSnd','sound');
-click('oTime',()=>{S.timer=nextTempo(S.timer);saveS();optLabels();speak(TEMPO_FALA[S.timer]||TEMPO_FALA[0],true)});
+click('oTime',()=>{S.timer=nextTempo(S.timer);saveS();optLabels();speak(TEMPO_FALA[S.timer]||TEMPO_FALA[0])});
 opcao('oFruit','fruits');
 click('bCfg',()=>{$('oNome').value=limparNome(S.nome);toConfig()});
 click('cfgOk',()=>{fecharConfig()});
