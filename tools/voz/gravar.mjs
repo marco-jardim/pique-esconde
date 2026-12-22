@@ -2,6 +2,7 @@
    Uso: GEMINI_API_KEY=... FFMPEG=caminho node tools/voz/gravar.mjs [--refazer "fala|outra fala|letras|tudo"]
    1. uma LLM escreve a direção de cena de cada fala (roteiro.json, que pode ser editado à mão);
    2. a voz do personagem grava; 3. o áudio é aparado e nivelado; 4. outra passada transcreve e confere.
+   Com --conferir "fala|outra fala" (ou "tudo"), só transcreve e lista as duvidosas, sem gravar.
    Só grava o que falta em assets/voz/indice.json. */
 import { readFile, writeFile, mkdtemp, stat } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
@@ -69,7 +70,11 @@ const duracao = async (f) => {
   const m = [...stderr.matchAll(/time=(\d+):(\d+):([\d.]+)/g)].pop();
   return m[1] * 3600 + m[2] * 60 + +m[3];
 };
+// freio de custo: MAX_GRAVACOES=n muda o limite
+const MAX = Number(process.env.MAX_GRAVACOES || 300);
+let feitas = 0, segundos = 0;
 async function gravar(t, tentativa) {
+  if (++feitas > MAX) throw new Error(`limite de ${MAX} gravações atingido; rode de novo para continuar`);
   const { texto, estilo } = daLetra.has(t) ? { texto: `Letra <short pause> ${t}.`, estilo: 'cheerful preschool teacher, very clear careful diction, the last word slow and precise' } : curta(t) ? { texto: t.replace(/[!.]?$/, '!'), estilo: 'one quick, punchy, joyful word' } : roteiro[t];
   const v = elenco[quem(t)], r = 2 ** (v.tom / 12);
   const j = await post('interactions', { model: TTS, input: [{ type: 'user_input', content: [{ type: 'text', text: daLetra.has(t) ? texto : carioca(texto), annotations: [{ type: 'speech_metadata', style: estilo }] }] }], response_format: { type: 'audio' }, generation_config: { speech_config: [{ voice: v.voz }] } });
@@ -77,6 +82,7 @@ async function gravar(t, tentativa) {
   const id = createHash('sha1').update(t).digest('hex').slice(0, 12), wav = join(tmp, `${id}-${tentativa}.wav`), limpo = join(tmp, `${id}-${tentativa}-l.wav`);
   const bruto = Buffer.from(a.data, 'base64');
   await writeFile(wav, bruto);
+  segundos += (bruto.length - 44) / 48000;
   const apara = 'silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.03';
   await run(FF, ['-y', '-loglevel', 'error', '-i', wav, '-af', `${apara},areverse,${apara},areverse`, limpo], { windowsHide: true });
   // números cabem no segundo da contagem; frases longas demais para o tamanho aceleram um pouco
@@ -105,6 +111,13 @@ async function conferirLetra(t, id) {
 }
 async function emParalelo(l, n, fn) { const fila = [...l]; await Promise.all(Array.from({ length: n }, async () => { while (fila.length) await fn(fila.shift()); })); }
 
+const ic = process.argv.indexOf('--conferir');
+if (ic > 0) {
+  const quais = process.argv[ic + 1] === 'tudo' ? Object.keys(indice) : process.argv[ic + 1].split('|');
+  await emParalelo(quais, 4, async (t) => { const c = await conferir(t, indice[t].replace('.mp3', '')); if (c.nota < 0.85) console.log(t, '|', c.ouvido, '|', c.nota.toFixed(2)); });
+  console.log(quais.length, 'conferidas');
+  process.exit(0);
+}
 const i = process.argv.indexOf('--refazer'), refazer = new Set(i > 0 ? process.argv[i + 1].split('|') : []);
 if (refazer.has('tudo')) for (const t of todasAsFalas()) refazer.add(t);
 if (refazer.has('letras')) for (const t of LETRAS) refazer.add(t);
@@ -121,10 +134,10 @@ await emParalelo(faltam, 6, async (t) => {
   // letras: a primeira reconhecida. Demais: entre as tomadas fiéis ao texto, a que mais chia o S.
   const temS = !daLetra.has(t) && carioca(t) !== t;
   let melhor = null, fieis = 0;
-  for (let n = 0; n < 6; n++) {
+  for (let n = 0; n < 3; n++) {
     const g = await gravar(t, n), c = await conferir(t, g.id), fiel = c.nota >= 0.85, pontos = fiel ? 1 + (temS ? g.chia : 0) : c.nota;
     if (!melhor || pontos > melhor.pontos) melhor = { ...g, ...c, pontos, dados: await readFile(new URL(`${g.id}.mp3`, DIR)) };
-    if (fiel && (!temS || g.chia >= 0.25 || ++fieis >= 3)) break;
+    if (fiel && (!temS || g.chia >= 0.25 || ++fieis >= 2)) break;
   }
   await writeFile(new URL(`${melhor.id}.mp3`, DIR), melhor.dados);
   indice[t] = `${melhor.id}.mp3`;
@@ -133,4 +146,5 @@ await emParalelo(faltam, 6, async (t) => {
 });
 let bytes = 0; for (const f of Object.values(indice)) bytes += (await stat(new URL(f, DIR))).size;
 console.log(`${faltam.length} gravadas, ${Object.keys(indice).length} no índice, ${(bytes / 1024).toFixed(0)} KB`);
+console.log(`${feitas} gravações, ${segundos.toFixed(0)} s de áudio gerado`);
 console.log('para conferir de ouvido:', duvidas.length); for (const d of duvidas) console.log(' ', d.join(' | '));

@@ -416,8 +416,8 @@
   "estilo": "suspenseful dramatic question"
  },
  "Qual é o dê de dino?": {
-  "texto": "<whispers> Quaaal é o DÊ... <short pause> de DINO?",
-  "estilo": "sneaky suspenseful whisper"
+  "texto": "Qual é o DÊ... <short pause> de DIII-no?",
+  "estilo": "curious, very clear, playful"
  },
  "Qual é o efe de formiga?": {
   "texto": "QUAAAL é o EFE... <gasp> de FORMIIGA?",
@@ -704,8 +704,8 @@
   "estilo": "Intriguing and cute mystery"
  },
  "pontinhos": {
-  "texto": "<whispers> Pontiiinhos... <giggle>",
-  "estilo": "Tiny, whispering cuteness"
+  "texto": "Pontiiinhos!",
+  "estilo": "joyful, very clear"
  },
  "pê": {
   "texto": "PÊÊ!",
