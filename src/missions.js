@@ -5,11 +5,15 @@ import {mulberry,shuffle} from './util.js';
 import {bounds,overlap} from './world.js';
 import {obstaculos} from './surprises.js';
 import {ANIMALS} from './sprites/chars.js';
-import {gerarLab,tamanhoLab,caminho,visivel} from './maze.js';
+import {gerarLab,tamanhoLab,caminho,visivel,planejar,TEMAS_LAB} from './maze.js';
 import {gerarLetra,limparNome,nomeDaLetra} from './letras.js';
 import {gerarQuantos,gerarPedras,gerarTraco} from './numeros.js';
 
 export const MISSOES=['formigas','besouros','tatu','robozinho','rodas','sombra','pegadas','cristais','labirinto','letra','nome','quantos','pedras','traco'];
+// fora de circulação: não são oferecidas nem contam no álbum; a lógica continua aqui
+export const FORA=['nome','traco','robozinho'];
+export const ATIVAS=MISSOES.filter(id=>!FORA.includes(id));
+const PESO_LAB=2.5;                                          // o labirinto sai cerca de duas vezes mais
 export const PAINEL=new Set(['robozinho','rodas','sombra','labirinto','letra','quantos','pedras','traco']);   // cabem em qualquer lugar, até dentro de casa
 export const NOMES={formigas:'FORMIGAS PERDIDAS',besouros:'BESOUROS E FLORES',tatu:'CORRIDA DO TATU-BOLA',robozinho:'LUZES DO ROBOZINHO',
   rodas:'RODAS DO CAMINHÃO',sombra:'SOMBRA DO LAGARTÃO',pegadas:'PEGADAS DO FILHOTE',cristais:'CRISTAIS DO HERÓI',
@@ -73,12 +77,25 @@ export const deveOferecer=(g,livre)=>!!livre&&g.feitas<MAXIMO&&(g.t>=g.espera||g
 export function adiar(g){g.t=0;g.erros=0}
 export function concluir(g){adiar(g);g.feitas++;g.espera=60;g.limite=5}
 
-export function escolher({dentro=false,figurinhas=[],ultima=null,r=Math.random}={}){
-  const todas=MISSOES.filter(id=>(!dentro||PAINEL.has(id))&&id!==ultima);
-  const novas=todas.filter(id=>!figurinhas.includes(id)),l=novas.length?novas:todas;
+// labs: quantos labirintos já saíram; até o segundo, ele ainda vale como novidade
+export function escolher({dentro=false,figurinhas=[],ultima=null,labs=2,r=Math.random}={}){
+  const todas=ATIVAS.filter(id=>(!dentro||PAINEL.has(id))&&id!==ultima);
+  const novas=todas.filter(id=>!figurinhas.includes(id)||(id==='labirinto'&&labs<2)),l=novas.length?novas:todas;
   // alterna entre missão de mapa e de painel, quando dá
   const outras=ultima?l.filter(id=>PAINEL.has(id)!==PAINEL.has(ultima)):[],fim=outras.length?outras:l;
-  return fim[r()*fim.length|0];
+  const peso=id=>id==='labirinto'?PESO_LAB:1;
+  let k=r()*fim.reduce((s,id)=>s+peso(id),0);
+  return fim.find(id=>(k-=peso(id))<0)??fim[fim.length-1];
+}
+
+/* ---------------------------------------------------- objetivos do labirinto */
+export const prontoLab=m=>m.objetivo==='chave'?m.temChave:m.objetivo!=='frutas'||m.colhidas.length===m.frutas.length;
+// a casa que se procura agora: a chave, a frutinha mais perto ou a saída
+export function metaLab(m){
+  if(m.objetivo==='chave'&&!m.temChave)return m.chave;
+  const faltam=m.frutas.filter(c=>!m.colhidas.includes(c));
+  if(!faltam.length)return m.fim;
+  return faltam.map(c=>[caminho(m.lab,m.pos,c).length,c]).sort((a,b)=>a[0]-b[0])[0][1];
 }
 
 // [passos feitos, total]
@@ -93,7 +110,12 @@ export function progresso(m){
     case'nome':return[m.n,m.letras.length];
     case'pedras':return[m.n,m.total];
     case'traco':return[m.n,m.pontos.length];
-    case'labirinto':return[m.pos===m.fim?1:0,1];
+    case'labirinto':{
+      const fim=m.pos===m.fim&&prontoLab(m)?1:0;
+      if(m.objetivo==='chave')return[(m.temChave?1:0)+fim,2];
+      if(m.objetivo==='frutas')return[m.colhidas.length+fim,m.frutas.length+1];
+      return[fim,1];
+    }
     default:return[m.rodada,m.rodadas.length];
   }
 }
@@ -144,11 +166,13 @@ export const TAMANHOS=['P','M','G'];
 export const SOMBRAS=['cano','lagartao','caminhao','ovo','heroi',...ANIMALS];
 
 // devolve a missão pronta, ou null se não couber no mapa
-export function gerar(id,{seed=0,world=null,from=null,ocupados=[],nivel=1,nome='GATO'}={}){
+export function gerar(id,{seed=0,world=null,from=null,ocupados=[],nivel=1,nome='GATO',objetivo='fim',tema=null,retrato=false}={}){
   const r=mulberry(seed^0x2b7e1516),m={id};
   if(id==='labirinto'){
-    const[w,h]=tamanhoLab(nivel);
-    return Object.assign(m,{lab:gerarLab(seed,w,h),pos:0,fim:w*h-1,rastro:[0],carga:r()*3|0});
+    const[w,h]=tamanhoLab(nivel,retrato),lab=gerarLab(seed,w,h);
+    Object.assign(m,{lab,pos:0,fim:w*h-1,rastro:[0],carga:r()*3|0,temChave:false,colhidas:[]},planejar(lab,seed,objetivo,nivel));
+    m.tema=tema||TEMAS_LAB[r()*TEMAS_LAB.length|0];
+    return m;
   }
   if(id==='letra'){m.rodadas=gerarLetra(r,nivel);m.rodada=0;return m}
   if(id==='quantos'){m.rodadas=gerarQuantos(r,nivel);m.rodada=0;return m}
@@ -249,7 +273,7 @@ export function alvo(m,p={x:0,y:0}){
     case'nome':return m.letras[m.n]||null;
     case'pedras':return m.n<m.total?m.n+1:null;
     case'traco':return m.n<m.pontos.length?m.n:null;
-    case'labirinto':return m.pos===m.fim?null:caminho(m.lab,m.pos,m.fim)[1];
+    case'labirinto':return m.pos===m.fim&&prontoLab(m)?null:caminho(m.lab,m.pos,metaLab(m))[1];
     default:return m.rodadas[m.rodada]?.alvo??null;
   }
 }
@@ -271,8 +295,15 @@ export function apertar(m,k){
   }
   if(m.id==='labirinto'){
     const l=visivel(m.lab,m.pos,k);if(!l)return'errado';
-    for(const c of l){m.pos=c;if(!m.rastro.includes(c))m.rastro.push(c);if(c===m.fim)return'fim'}
-    return'certo';
+    let andou=false;
+    for(const c of l){
+      if(c===m.porta&&!m.temChave)break;                    // porta trancada: para antes dela
+      m.pos=c;andou=true;if(!m.rastro.includes(c))m.rastro.push(c);
+      if(c===m.chave)m.temChave=true;
+      if(m.frutas.includes(c)&&!m.colhidas.includes(c))m.colhidas.push(c);
+      if(c===m.fim&&prontoLab(m))return'fim';
+    }
+    return andou?'certo':'errado';
   }
   const q=m.rodadas[m.rodada];
   if(k!==q.alvo){if(!q.fora.includes(k))q.fora.push(k);return'errado'}

@@ -15,6 +15,7 @@ export const iconeCenario=biome=>urlTile(obj(BIO[biome].objs[0]).c);
 function tela(){
   const on=id=>!$(id).hidden;
   if(G.plat)return[FIXAS.pular,null];
+  if(G.modo)return[G.modo.fala,null];
   if(on('config'))return[FIXAS.config,'cfgOk'];
   if(on('menu'))return[FIXAS.menu,'bCpu'];
   if(on('pick'))return[G.pickIdx?FIXAS.outro:FIXAS.escolher,null];

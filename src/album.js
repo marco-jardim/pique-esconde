@@ -1,7 +1,7 @@
 /* Álbum de figurinhas: o que já foi achado (S.album), a tela e a figurinha que voa. */
 import {$,pick,rnd,mkCanvas} from './util.js';
 import {miss} from './sprites/missions.js';
-import {MISSOES,NOMES} from './missions.js';
+import {ATIVAS,NOMES} from './missions.js';
 import {S,saveS,sfx,speak,wake} from './audio.js';
 import {VIEW} from './state.js';
 import {surprise,SURPRISES} from './sprites/surprises.js';
@@ -9,9 +9,9 @@ import {IDS,anchorX} from './surprises.js';
 import {jingle} from './jingles.js';
 import {cartao,folha,ponto} from './tiles.js';
 
-export const FIGS=[...IDS,...MISSOES],POR_PAGINA=6;
+export const FIGS=[...IDS,...ATIVAS],POR_PAGINA=6;
 export const achadas=()=>Array.isArray(S.album)?S.album.filter(id=>FIGS.includes(id)):[];
-export function guardar(id){const a=achadas();if(a.includes(id))return false;S.album=[...a,id];saveS();return true}
+export function guardar(id){const a=achadas();if(a.includes(id)||!FIGS.includes(id))return false;S.album=[...a,id];saveS();return true}
 
 // sequências [estado, quadro]; a capa é o quadro parado da figurinha
 const seq=(estado,...is)=>is.map(i=>[estado,i]);

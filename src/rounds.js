@@ -28,6 +28,7 @@ import {lupa,urlTile} from './tiles.js';
 import {NOME_BICHO} from './letras.js';
 import {FIXAS} from './falas.js';
 import {graca,repetirGraca} from './graca-cena.js';
+import {comecarModo,limparModo} from './modos.js';
 
 /* ----------------------------------------------------------------- fases */
 const sizeOf=type=>{const o=obj(type);return{w:o.w,h:o.h}};
@@ -66,6 +67,7 @@ export function activate(){
   const s=curScreen();if(!s)return;
   if(s.id==='count'){skipCount();return}
   if(s.id==='demo'){pularDemo();return}
+  if(s.id==='mPainel'&&G.modo)return;   // no modo labirinto só as direções andam
   const f=focusables();if(f.length)(f.includes(SEL)?SEL:f[0]).click();
 }
 function show(name){
@@ -79,7 +81,7 @@ export function fecharConfig(){show('menu')}
 export function optLabels(){iconLabels()}
 function reset(){G.gen++;G.timers=[];G.tweens=[];G.parts=[];G.busy=false;G.hid=-1;G.tries=0;G.cnt=null;G.hover=G.keyHot=null;
   G.pending=G.trans=G.hold=null;G.arrowT=0;hush();
-  G.timer=G.fruits=G.fly=G.clue=G.disf=null;G.clueN=G.hudH=0;hideClue();novaRodada();
+  G.timer=G.fruits=G.fly=G.clue=G.disf=null;G.clueN=G.hudH=0;hideClue();novaRodada();limparModo();
   calar();}
 
 export function toMenu(){
@@ -106,6 +108,7 @@ export function showPick(){
   show('pick');prepararNumeros();speak(G.pickIdx?FIXAS.outro:FIXAS.escolher,true);
 }
 function picked(c){
+  if(G.mode==='lab'||G.mode==='plat'){G.state='modo';G.actors=[];show(null);comecarModo(G.mode,c);return}
   if(G.mode==='2p'){if(G.pickIdx===0){G.p[0]=c;G.pickIdx=1;showPick();return}G.p[1]=c}
   else G.p=[c,'robo'];
   G.turn=0;startRun();newRound();

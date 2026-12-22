@@ -30,10 +30,10 @@ export function gerarTraco(r,nivel=1){
   return{glifo,pontos:GLIFOS[glifo],n:0};
 }
 // sobe depois de 2 acertos sem ajuda e desce depois de 2 ajudas
-export function progredir(p,ajudou){
+export function progredir(p,ajudou,max=3){
   let{nivel=1,ok=0,aj=0}=p||{};
   if(ajudou){aj++;ok=0}else{ok++;aj=0}
-  if(ok>=2){nivel=Math.min(3,nivel+1);ok=0}
+  if(ok>=2){nivel=Math.min(max,nivel+1);ok=0}
   if(aj>=2){nivel=Math.max(1,nivel-1);aj=0}
   return{nivel,ok,aj};
 }

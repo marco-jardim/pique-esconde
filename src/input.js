@@ -17,6 +17,7 @@ import {direcaoPainel} from './mission-panels.js';
 import {pularDemo} from './demo.js';
 import {ouvir,mexeu} from './simbolos.js';
 import {limparNome} from './letras.js';
+import {FORA} from './missions.js';
 import {OPCOES,TEMPO_FALA} from './falas.js';
 import {ICONS} from './sprites/icons.js';
 import {risadinha} from './robo-cena.js';
@@ -78,6 +79,9 @@ addEventListener('blur',()=>{for(const k in keys)delete keys[k];drop();platBlur(
 const click=(id,fn)=>$(id).addEventListener('click',()=>{wake();sfx.sel();fn()});
 click('b2p',()=>{G.mode='2p';G.pickIdx=0;showPick()});
 click('bCpu',()=>{G.mode='cpu';G.pickIdx=0;showPick()});
+click('bLab',()=>{G.mode='lab';G.pickIdx=0;showPick()});
+click('bPlat',()=>{G.mode='plat';G.pickIdx=0;showPick()});
+click('bCasa',toMenu);
 // cada toque numa opção diz o novo estado
 const opcao=(id,k)=>click(id,()=>{
   const fala=OPCOES[k][S[k]?1:0];
@@ -88,7 +92,8 @@ const opcao=(id,k)=>click(id,()=>{
 opcao('oHint','hints');opcao('oSnd','sound');opcao('bSnd','sound');
 click('oTime',()=>{S.timer=nextTempo(S.timer);saveS();optLabels();speak(TEMPO_FALA[S.timer]||TEMPO_FALA[0])});
 opcao('oFruit','fruits');
-click('bCfg',()=>{$('oNome').value=limparNome(S.nome);toConfig()});
+// sem a missão do nome, o campo não tem para que aparecer
+click('bCfg',()=>{$('oNome').value=limparNome(S.nome);$('oNome').parentElement.hidden=FORA.includes('nome');toConfig()});
 click('cfgOk',()=>{fecharConfig()});
 $('oNome').addEventListener('input',e=>{S.nome=limparNome(e.target.value);saveS()});
 click('bOuvir',()=>{ouvir()});

@@ -40,9 +40,15 @@ export const OPCOES={
 export const TEMPO_FALA={0:'Sem tempo!',180:'Tempo grande!',90:'Tempo pequeno!'};
 export const DISFARCE={virei:'Virei um disfarce!',estatua:'Estátua!'};
 export const COR_FALA={vermelho:'Vermelho!',azul:'Azul!',amarelo:'Amarelo!'};
+// modos do menu; chave, frutas e escuro também são os nomes dos objetivos do labirinto
+export const MODOS={
+  lab:'Vamos aos labirintos!',plat:'Vamos pular!',chave:'Pegue a chave e abra a porta!',frutas:'Junte as frutinhas e ache a saída!',
+  escuro:'Está escuro! Siga o vaga-lume!',achouChave:'Achou a chave!',maisUm:'Mais um!',salinha:'Uma salinha de moedas!',
+  bandeira:'Bandeirinha!',arco:'Olha o arco-íris!'
+};
 
 export function todasAsFalas(){
-  const l=[AGORA,...Object.values(DEMO),...Object.values(FIXAS),...Object.values(OPCOES).flat(),...Object.values(TEMPO_FALA),...Object.values(COR_FALA),...Object.values(DISFARCE),...Object.values(ROBO)];
+  const l=[AGORA,...Object.values(DEMO),...Object.values(FIXAS),...Object.values(OPCOES).flat(),...Object.values(TEMPO_FALA),...Object.values(COR_FALA),...Object.values(DISFARCE),...Object.values(ROBO),...Object.values(MODOS)];
   l.push(...Object.values(PROPOSTA),...Object.values(NOMES).map(n=>n.toLowerCase()));
   for(let n=1;n<=10;n++)l.push(numero(n),numero(n,true));
   for(const id of MISSOES){
