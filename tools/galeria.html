@@ -24,6 +24,7 @@ import {TRAITS} from '../src/sprites/traits.js';
 import {SURPRISES,surprise} from '../src/sprites/surprises.js';
 import {SPR,ANIMALS,buildChars} from '../src/sprites/chars.js';
 import {BIO,mkBG} from '../src/biomes.js';
+import {MISS,miss} from '../src/sprites/missions.js';
 
 const g=document.getElementById('g');
 function section(title){const h=document.createElement('h2');h.textContent=title;const s=document.createElement('section');g.append(h,s);return s}
@@ -32,6 +33,8 @@ function zoom(src,k=4){const c=document.createElement('canvas');c.width=src.widt
 function show(s,name,...list){const f=document.createElement('figure'),row=document.createElement('div'),cap=document.createElement('figcaption');
   row.style.cssText='display:flex;gap:8px;align-items:flex-end';row.append(...list.map(c=>zoom(c)));cap.textContent=name;f.append(row,cap);s.append(f)}
 
+for(const id in MISS){const M=miss(id),s=section('Missão · '+id);
+  for(const e in M.frames)show(s,`${e} ${M.frames[e].map(c=>c.width+'x'+c.height).join(' ')}`,...M.frames[e])}
 for(const[title,set]of[['Esconderijos',T],['Móveis',FURN],['Casas',HOUSES]]){const s=section(title);
   for(const k in set){const o=obj(k),t=TRAITS[k];show(s,`${k} ${o.w}x${o.h} · ${t?t.cor:'SEM COR'}`,o.c)}}
 buildChars();
@@ -39,7 +42,7 @@ const sc=section('Personagens');
 for(const k of ANIMALS){const p=SPR[k];show(sc,k,...p.f,p.blink,p.cover)}
 for(const id in SURPRISES){const S=surprise(id),s=section(`${id} · ${S.fala}`);
   for(const e in S.frames)show(s,`${e} ${S.frames[e].map(f=>f.w+'x'+f.h).join(' ')}`,...S.frames[e].map(f=>f.c))}
-for(const biome of['dinos','cidade']){const s=section(BIO[biome].nome+' 960x450'),c=mkBG({seed:7,biome},960,450);c.className='bioma';
+for(const biome of['dinos','cidade','jardim']){const s=section(BIO[biome].nome+' 960x450'),c=mkBG({seed:7,biome},960,450);c.className='bioma';
   const x=c.getContext('2d');
   // uma amostra dos esconderijos por cima, para conferir o contraste
   BIO[biome].objs.forEach((t,i)=>{const o=obj(t);x.drawImage(o.c,40+(i%6)*155,i<6?180-o.h:400-o.h)});

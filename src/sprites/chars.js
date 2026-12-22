@@ -90,9 +90,55 @@ export const CHARS={
     '....oaaooaao....',
     '...oaaaooaaao...',
     '...oooo..oooo...'],
-    pal:{o:OL,a:'#5cc24a',l:'#e4f7a8',p:'#f2a03d',n:'#2a7d3b',c:'#f7a8b8',e:OL,h:'#ffffff'}}
+    pal:{o:OL,a:'#5cc24a',l:'#e4f7a8',p:'#f2a03d',n:'#2a7d3b',c:'#f7a8b8',e:OL,h:'#ffffff'}},
+  formiga:{nome:'FORMIGA',top:[                                         // anteninhas de bolinha
+    '.ooo........ooo.',
+    '.olao......olao.',
+    '.oaao......oaao.',
+    '..oooo....oooo..',
+    '...ooooaaoooo...'],
+    head:[                                                              // cabeção, cinturinha e bumbum
+    '.oaaaaaaaaaaaao.',
+    '.oallaaaaaaaaao.',
+    '.oaaheaaaaheaao.',
+    '.oaaeeaaaaeeaao.',
+    '.oacaeaaaaeacao.',
+    '.oaaaaeeeeaaaao.',
+    '..oaaaaaaaaaao..',
+    '...oooooooooo...',
+    '......obbo......',
+    '..ooooaaaaoooo..',
+    '.oaaoaallaaoaao.',
+    '..oooallllaooo..',
+    '....oaallaao....',
+    '...obbooooobbo..',
+    '..oooo....oooo..'],
+    pal:{o:OL,a:'#b8432a',b:'#7d2a1c',l:'#e8805a',c:'#f7a8b8',e:OL,h:'#ffffff'}},
+  besouro:{nome:'BESOURO',top:[                                        // chifrinho no meio
+    '....ooo..ooo....',
+    '....oppooppo....',
+    '..oo.oppppo.oo..',
+    '...oo.oppo.oo...',
+    '...ooooppoooo...'],
+    head:[                                                              // casco azul brilhante
+    '.oassaaaaaaaaao.',
+    '.oasaaaaaaaaaao.',
+    '.oahheaaaahheao.',
+    '.oaheeaaaaheeao.',
+    '.oacaeaaaaeacao.',
+    '.oaaaaeeeeaaaao.',
+    '..oaaaaaaaaaao..',
+    '..oooooooooooo..',
+    '.oassaaooaaaabo.',
+    'oassaaaooaaaaabo',
+    'oasaaaaooaaaaabo',
+    'obaaaaaooaaaabbo',
+    '.oobaaaooaaaboo.',
+    '...obboooobbo...',
+    '...oooo..oooo...'],
+    pal:{o:OL,a:'#2f7fe8',b:'#2350a8',s:'#bfe3ff',h:'#ffffff',p:'#8fd0ff',c:'#f7a8b8',e:OL}}
 };
-export const ANIMALS=['gato','coelho','urso','cachorro','dino'];
+export const ANIMALS=['gato','coelho','urso','cachorro','dino','formiga','besouro'];
 export const SPR={};
 export function buildChars(){
   for(const k in CHARS){

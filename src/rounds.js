@@ -73,7 +73,7 @@ export function toMenu(){
   reset();G.state='menu';G.run=null;
   loadLevel({seed:Math.random()*1e6|0,biome:pick(Object.keys(BIO)),night:false,fase:1});
   const s=G.world.start;
-  G.actors=ANIMALS.map((c,i)=>{const a=mkActor(c,s.x+(i-(ANIMALS.length-1)/2)*40,s.y+rnd(-10,20));a.wander=rnd(.3,2);return a});
+  G.actors=ANIMALS.map((c,i)=>{const a=mkActor(c,s.x+(i-(ANIMALS.length-1)/2)*Math.min(40,(VIEW.W-24)/ANIMALS.length),s.y+rnd(-10,20));a.wander=rnd(.3,2);return a});
   G.hider=G.seeker=null;optLabels();show('menu');
 }
 export function toAlbum(){G.state='album';renderAlbum();show('album')}
