@@ -1,766 +1,766 @@
 {
  "Acabou o tempo! Olha eu aqui!": {
-  "texto": "ACABOOOU o tempo! <laugh> Olha eu AQUIII!",
-  "estilo": "boisterous peekaboo clown"
+  "texto": "Acabooou o tempo! <giggle> Ooolha eu a-qui!",
+  "estilo": "silly clown peek-a-boo reveal"
  },
  "Achamos o ninho!": {
-  "texto": "ACHAAAMOS... <gasp> o NIINHOOO!",
-  "estilo": "Excited triumphant shout"
+  "texto": "Achaaamos... <cheer> o NIIINHO!",
+  "estilo": "triumphant and energetic"
  },
  "Achei você! Ai, que susto gostoso!": {
-  "texto": "<giggle> ACHEI VOCÊ! Ai, que SUUUSTO gostoso!",
-  "estilo": "playful dramatic surprise"
+  "texto": "<gasp> Achei VOCÊ! Ai... que SUUUSTO gostoso! <laugh>",
+  "estilo": "Feigned dramatic shock into giddy laughter"
  },
  "Achei você!": {
-  "texto": "ACHEEEI... <laugh> VOCÊEE!",
-  "estilo": "playful clown triumph"
+  "texto": "<gasp> ACHEI... vocêêê! <giggle>",
+  "estilo": "playful peekaboo discovery"
  },
  "Achou!": {
-  "texto": "<cheer> ACHOOOU!",
-  "estilo": "explosive celebration shout"
+  "texto": "A-CHOU! <cheer>",
+  "estilo": "triumphant short clown shout"
  },
  "Agora o outro! Escolha seu bichinho!": {
-  "texto": "Agoora o OUUTRO! <short pause> Escolha seu bichiiinho!",
-  "estilo": "chirpy double anticipation"
+  "texto": "Agoora o OUUTRO! <giggle> Escolha seu bichiiinho!",
+  "estilo": "playful clown tease"
  },
  "Agora procure!": {
-  "texto": "Agoora... PROCUUURE! <cheer>",
-  "estilo": "joyful explosion"
+  "texto": "Agoora... <cheer> PROCUUURE!",
+  "estilo": "explosive reveal shout"
  },
  "Agora é você!": {
-  "texto": "Agoora... é VOCÊÊ! <cheer>",
-  "estilo": "excited clumsy handoff"
+  "texto": "Agoora... é VOCÊ! <cheer>",
+  "estilo": "enthusiastic encouragement"
  },
  "Amarelo!": {
-  "texto": "A-MA-REEE-LO! <cheer>",
-  "estilo": "triumphant vibrant cheer"
+  "texto": "A-MA-REEE-LO! <giggle>",
+  "estilo": "Silly rhythmic teacher voice"
  },
  "Aperte aqui para pular!": {
-  "texto": "APERTE aqui... <short pause> para PULAAAR!",
-  "estilo": "bouncy cartoonish instruction"
+  "texto": "Apeeeerte aqui... <short pause> para PU-LAR!",
+  "estilo": "animated clumsy teacher prompt"
  },
  "As letras do nome se espalharam! Vamos juntar?": {
-  "texto": "<gasp> As letras do nome se espalharam! Vaaamos JUNTAR?",
-  "estilo": "playfully alarmed teacher mission"
+  "texto": "<gasp> As letras do nooome se espalhaaaaram! <short pause> Vamos JUNTAAAR?",
+  "estilo": "Playful mock-catastrophe with rallying call"
  },
  "Atchim!": {
-  "texto": "<gasp> ATCHIIIM!",
-  "estilo": "sudden exaggerated mechanical sneeze"
+  "texto": "<gasp> Aaa... TCHIIIIM!",
+  "estilo": "Comedic sneeze buildup"
  },
  "Azul!": {
-  "texto": "<gasp> A-ZUUUL!",
-  "estilo": "gasps with artistic wonder"
+  "texto": "AAAZUUUL! <laugh>",
+  "estilo": "Playful and bouncy delivery"
  },
  "Chama quem vai procurar!": {
-  "texto": "<cheer> CHAAAMA quem vai procuraarr!",
-  "estilo": "boisterous ringmaster shout"
+  "texto": "CHAAAMA quem vai procuraaar! <cheer>",
+  "estilo": "shouting clown call"
  },
  "Chegamos!": {
-  "texto": "<cheer> CHE-GA-MOOOS! <laugh>",
-  "estilo": "High-energy arrival shout"
+  "texto": "<cheer> CHEGAAAMOOOS!",
+  "estilo": "jubilant arrival"
  },
  "Cinco formigas!": {
-  "texto": "<cheer> CIIIIN-CO... for-MIII-GAS!",
-  "estilo": "all-out celebratory shout"
+  "texto": "<gasp> CIIINCO formiiigas! <cheer>",
+  "estilo": "Explosive joy and amazement"
  },
  "Conte os bichinhos e toque no número!": {
-  "texto": "Coonte os bichiiinhos... e toque no NÚÚÚMERO!",
-  "estilo": "animated counting game"
+  "texto": "Coonte os bichiinhos... e TOQUE no NÚÚÚMERO! <cheer>",
+  "estilo": "excited teacher challenge"
  },
  "Corra e pegue as argolas!": {
-  "texto": "<gasp> COORRA... e pegue as argooolas!",
-  "estilo": "flustered playful urgency"
+  "texto": "<gasp> CORRAAA... e pegue as argooolas!",
+  "estilo": "urgent and bouncy"
  },
  "Desisto! Cadê você?": {
-  "texto": "<groan> DESIIISTO! <sigh> Cadê VOCÊ?!",
-  "estilo": "melodramatic robot defeat"
+  "texto": "<groan> Desisto! <short pause> Cadêêê... você?",
+  "estilo": "overdramatic mechanical surrender"
  },
  "Desisto! Você se escondeu muito bem!": {
-  "texto": "<sigh> Desiiisto! <short pause> Você se escondeu MUUUITO bem!",
-  "estilo": "dramatically defeated yet proud sigh"
+  "texto": "<groan> Desiiisto! Você se escondeu MUUUITO beeeem! <cheer>",
+  "estilo": "Melodramatic defeat turning into celebration"
  },
  "Dez argolas! Que corrida!": {
-  "texto": "DÉÉÉZ ar-gooolas! <cheer> Que cor-RIIIII-DA!",
-  "estilo": "climax celebration with roaring energy"
+  "texto": "DEEEZ argolas! <cheer> Que CORRIIIDA!",
+  "estilo": "Maximum triumphant celebration"
  },
  "Dicas desligadas!": {
-  "texto": "Dicas... <whispers> desligaaadas!",
-  "estilo": "hushed circus secret"
+  "texto": "Dicas... <whispers> des-li-ga-das!",
+  "estilo": "theatrical secretive clown whisper"
  },
  "Dicas ligadas!": {
-  "texto": "DIIICAS... <cheer> LIGAAADAS!",
-  "estilo": "sparkling clown announcement"
+  "texto": "Dicas... LI-GA-DAS!",
+  "estilo": "punchy energetic clown announce"
  },
  "Encoste nos cristais para acender!": {
-  "texto": "Encooste nos cristais... para ACENDEEER!",
-  "estilo": "wide-eyed magical wonder"
+  "texto": "Encoooste nos cristaaais... <gasp> para ACENDEEER!",
+  "estilo": "magical wonder"
  },
  "Escolha como brincar!": {
-  "texto": "<giggle> Escolha como BRINCAAAR!",
-  "estilo": "bright clownish welcome"
+  "texto": "<gasp> Escolha cooomo BRINCAAAR!",
+  "estilo": "bright circus excitement"
  },
  "Escolha como quer o jogo!": {
-  "texto": "Escolha como QUEEER o jooogo!",
-  "estilo": "inviting happy bounce"
+  "texto": "Escoolha como queeer o JOOOGO! <cheer>",
+  "estilo": "sparkling party invitation"
  },
  "Escolha seu bichinho!": {
-  "texto": "EEESCOLHA seu bichiiinho! <cheer>",
-  "estilo": "explosive clown fanfare"
+  "texto": "<gasp> Escolha seu BICHIINHOOO!",
+  "estilo": "bubbly affectionate joy"
  },
  "Estou atrás de uma coisa amarela!": {
-  "texto": "Estou ATRÁÁÁS... <short pause> de uma cooisa AMAAREEELA!",
-  "estilo": "Bouncy dramatic clue"
+  "texto": "<whispers> Estooou atrás de uma cooisa... AMAREEELA!",
+  "estilo": "whispered hide-and-seek excitement"
  },
  "Estou atrás de uma coisa azul!": {
-  "texto": "Estooou atrás... <short pause> de uma cooisa AZUUUL! <gasp>",
-  "estilo": "Suspenseful peekaboo game"
+  "texto": "<whispers> Estooou atrás... de uma cooisa AZUUUL!",
+  "estilo": "teasing whispered clue"
  },
  "Estou atrás de uma coisa branca!": {
-  "texto": "Estou ATRÁÁÁS... <short pause> de uma coooisa... BRAAANCA!",
-  "estilo": "curious and dramatic clown"
+  "texto": "<whispers> Estooou atrás... </whispers> de uma cooisa... BRAAANCA!",
+  "estilo": "teasing clue with big finish"
  },
  "Estou atrás de uma coisa cinza!": {
-  "texto": "<whispers> Eeestou ATRÁÁÁS... de uma coooisa... <short pause> CINZA!",
-  "estilo": "exaggerated secret clue"
+  "texto": "Estooou atrás... de uma cooisa... <gasp> CINZA!",
+  "estilo": "dramatic peek-a-boo reveal"
  },
  "Estou atrás de uma coisa laranja!": {
-  "texto": "<whispers> Eeestou ATRÁÁÁS... de uma coooisa... <gasp> LARAAANJA!",
-  "estilo": "mysterious playful clown whisper"
+  "texto": "<whispers> Estooou atrás... de uma cooisa... </whispers> <gasp> LARANJA!",
+  "estilo": "mysterious clue turning into excitement"
  },
  "Estou atrás de uma coisa marrom!": {
-  "texto": "Estou ATRÁÁÁS... <short pause> de uma coooisa... MAAARROM!",
-  "estilo": "suspenseful peekaboo voice"
+  "texto": "Estooou atrás... <short pause> de uma cooisa... MAAARROM!",
+  "estilo": "playful suspense"
  },
  "Estou atrás de uma coisa rosa!": {
-  "texto": "<whispers> Eeestou ATRÁÁÁS... de uma coooisa... <giggle> ROOOSA!",
-  "estilo": "mischievous whisper"
+  "texto": "<whispers> Estooou atrás... </whispers> de uma cooisa... ROOOSA!",
+  "estilo": "sweet and silly clue"
  },
  "Estou atrás de uma coisa verde!": {
-  "texto": "<whispers> Eeestou atrás... de uma cooisa VEEERDE!",
-  "estilo": "Quiet conspiratorial teasing"
+  "texto": "Estooou atrás... de uma cooisa... <whispers> VEEERDE!",
+  "estilo": "mysterious slow discovery"
  },
  "Estou atrás de uma coisa vermelha!": {
-  "texto": "Estou ATRÁÁÁS... <giggle> de uma cooisa VEERMEELHA!",
-  "estilo": "Playful mischievous peekaboo"
+  "texto": "Estooou atrás de uma cooisa... <whispers> VERMEEELHA!",
+  "estilo": "hushed playful mystery"
  },
  "Estou contando!": {
-  "texto": "Estooou... CONTAAANDO! <giggle>",
-  "estilo": "gleeful hide-and-seek tease"
+  "texto": "Estoou... CONTAAANDO! <laugh>",
+  "estilo": "giddy hide-and-seek tease"
  },
  "Estou dentro de uma casa!": {
-  "texto": "<gasp> Eeestou DENTRO... <cheer> de uma CAASAAA!",
-  "estilo": "burst of theatrical joy"
+  "texto": "<gasp> Estooou deeentro... </gasp> de uma CAASA! <giggle>",
+  "estilo": "surprised and delighted discovery"
  },
  "Estou dentro de uma coisa amarela!": {
-  "texto": "<giggle> Eeestou DEEENTRO... de uma coisa AMAAREEELA!",
-  "estilo": "Giddy and bouncy hide-and-seek clue"
+  "texto": "Estooou dentro... <gasp> de uma cooisa AMAREEELA!",
+  "estilo": "gasping playful reveal"
  },
  "Estou dentro de uma coisa azul!": {
-  "texto": "<whispers> Eeestou DEEENTRO... de uma coisa AZUUUL!",
-  "estilo": "Mysterious clue with hushed intensity"
+  "texto": "<giggle> Estooou dentro de uma cooisa... AZUUUL!",
+  "estilo": "giggling hide-and-seek hint"
  },
  "Estou dentro de uma coisa branca!": {
-  "texto": "<gasp> Eeestou DENTRO... de uma coooisa... BRAAANCA!",
-  "estilo": "wide-eyed surprised clown"
+  "texto": "Estooou deeentro... <short pause> de uma cooisa... BRAAANCA!",
+  "estilo": "bouncy playful mystery"
  },
  "Estou dentro de uma coisa marrom!": {
-  "texto": "<giggle> Eeestou DENTRO... de uma coooisa MAAARROM!",
-  "estilo": "silly and sneaky clown"
+  "texto": "<whispers> Estooou deeentro... </whispers> de uma cooisa... MAAARROM!",
+  "estilo": "conspiratorial hide-and-seek whisper"
  },
  "Estou dentro de uma coisa vermelha!": {
-  "texto": "<whispers> Eeestou DEEENTRO... <short pause> de uma coisa VEERMEELHA!",
-  "estilo": "Intriguing hide-and-seek clue"
+  "texto": "<whispers> Estooou dentro de uma cooisa... VERMEEELHA!",
+  "estilo": "suspenseful hide-and-seek clue"
  },
  "Estou do lado de fora!": {
-  "texto": "<cheer> Eeestou do laaado de FOOORA!",
-  "estilo": "exuberant and celebratory shouting"
+  "texto": "Estooou do laaado de FOOORA! <laugh>",
+  "estilo": "bursting outside with joy"
  },
  "Feche os olhos!": {
-  "texto": "<whispers> Feeeche os OOOLHOS! </whispers>",
-  "estilo": "playful conspiratorial hush"
+  "texto": "<whispers> Feeeche os OOOLHOS! <gasp>",
+  "estilo": "hushed conspiratorial drama"
  },
  "Figurinha nova!": {
-  "texto": "<gasp> FIGURIIINHA... NOOOVA!",
-  "estilo": "wide-eyed magical wonder"
+  "texto": "<gasp> Figuriinha... NOOOVA!",
+  "estilo": "shocked clown wonder"
  },
  "Frutas desligadas!": {
-  "texto": "Frutas... <sigh> desligaaadas!",
-  "estilo": "comic clown pout"
+  "texto": "Frutas... des-li-ga-das! <sigh>",
+  "estilo": "comically disappointed clown"
  },
  "Frutas ligadas!": {
-  "texto": "FRUUUTAS... <laugh> LIGAADAS!",
-  "estilo": "juicy party burst"
+  "texto": "<gasp> Fruuutas... LI-GA-DAS!",
+  "estilo": "mouth-watering clown excitement"
  },
  "Hein? Eu não estava dormindo!": {
-  "texto": "HEIN?! <giggle> Eu NÃO estava dormindo!",
-  "estilo": "flustered robot defensive excuse"
+  "texto": "HEIN?! <gasp> Eu... NÃO estava dormiiindo!",
+  "estilo": "Comically startled and defensive awakening"
  },
  "Hum, acho que não é aqui.": {
-  "texto": "Huuuum... <short pause> acho que NÃO é aqui.",
-  "estilo": "puzzled robot thinking aloud"
+  "texto": "Huuuum... <short pause> acho que NÃO é aaqui. <sigh>",
+  "estilo": "Puzzled, comically disappointed deduction"
  },
  "Hum, procure a flor amarela!": {
-  "texto": "<groan> Huuum... <short pause> PROCURE a flor AMAAARELA!",
-  "estilo": "Comically clumsy teacher directive"
+  "texto": "Huuuum... <short pause> procure a flooor... AMAREEELA!",
+  "estilo": "curious and eccentric instruction"
  },
  "Hum, procure a flor azul!": {
-  "texto": "Huuum... procure a flor aZUL!",
-  "estilo": "playful, thoughtful, clear"
+  "texto": "Huuuum... <giggle> procure a flooor... AZUUUL!",
+  "estilo": "playful teacher with mystery"
  },
  "Hum, procure a flor vermelha!": {
-  "texto": "Huuuum... <short pause> PROCURE a flooor VEERMEEELHA!",
-  "estilo": "Puzzled yet enthusiastic teacher instruction"
+  "texto": "Huuuum... <short pause> procure a flooor... VERMEEELHA!",
+  "estilo": "bumbling teacher giving clues"
  },
  "Isso!": {
-  "texto": "IIISSO! <laugh>",
-  "estilo": "clumsy teacher eureka spark"
+  "texto": "ISSO! <cheer>",
+  "estilo": "ecstatic teacher affirmation"
  },
  "Junte as letras na ordem!": {
-  "texto": "Juunte as leetras... na OORDEM! <cheer>",
-  "estilo": "bouncy teacher encouragement"
+  "texto": "Juunte as leetras... <short pause> na OOORDEM!",
+  "estilo": "encouraging and emphatic"
  },
  "Leve o besouro na flor da mesma cor!": {
-  "texto": "Leve o besouro <short pause> na flooor da MESMA cooor!",
-  "estilo": "earnest professorial guidance"
+  "texto": "Leeve o besouro... <gasp> na FLOR da meeesma COOOR!",
+  "estilo": "playful animated instruction"
  },
  "Leve pelo caminho até o fim!": {
-  "texto": "Leeeve pelo camiiinho... até o FIIIM!",
-  "estilo": "sing-song clumsy prompt"
+  "texto": "Leeeve pelo camiiinho... até o FIIIM! <cheer>",
+  "estilo": "bouncy guiding cheer"
  },
  "Lá vou eu!": {
-  "texto": "LÁ... <gasp> vou EEEU!",
-  "estilo": "dramatic robotic charge"
+  "texto": "Lááá... vou EEU!",
+  "estilo": "dramatic robotic wind-up"
  },
  "Meus amigos querem flores! Leva cada besouro na flor da mesma cor?": {
-  "texto": "Meus amigos querem FLORES! <short pause> Leva cada besouro na flor da MEESMA cor?",
-  "estilo": "encouraging didactic puzzle challenge"
+  "texto": "Meus amigos querem FLOOORES! <short pause> Leva cada besouro na flor da MEEESMA cor?",
+  "estilo": "Warm, animated instructional challenge"
  },
  "Missões desligadas!": {
-  "texto": "<whispers> Missões... desligaaadas.",
-  "estilo": "mysterious soft lull"
+  "texto": "Missões... <short pause> des-li-ga-das.",
+  "estilo": "relaxing clown sign-off"
  },
  "Missões ligadas!": {
-  "texto": "MISSÕEES... <cheer> LIGAADAS!",
-  "estilo": "exciting adventure kickoff"
+  "texto": "Missõõões... LI-GA-DAS!",
+  "estilo": "epic heroic clown announcement"
  },
  "Muito bem! Cinco bananas!": {
-  "texto": "<cheer> MUUUITO BEM! CIIINCO BANAAANAS!",
-  "estilo": "explosive party energy"
+  "texto": "<cheer> Muiiito beeem! </cheer> Ciiinco BANAANAS! <laugh>",
+  "estilo": "party celebration climax"
  },
  "Muito bem! Cinco maçãs!": {
-  "texto": "<cheer> MUUUITO BEM! <laugh> CIIINCO MAÇÃÃÃS!",
-  "estilo": "grand triumphant climax"
+  "texto": "<cheer> Muiiito beeem! Ciiinco MAÇÃS! </cheer>",
+  "estilo": "triumphant explosive cheer"
  },
  "Muito bem! Cinco morangos!": {
-  "texto": "<cheer> MUUUITO BEM! <laugh> CIIINCO MORAAANGOS!",
-  "estilo": "over-the-top party finale"
+  "texto": "<cheer> Muiiito beeem! Ciiinco MORAANGOS! </cheer>",
+  "estilo": "grand finale celebration"
  },
  "Muito bem! Cinco uvas!": {
-  "texto": "MUUUITO BEM! <laugh> CIN-CO... uuuvas!",
-  "estilo": "Triumphant and explosive joy"
+  "texto": "<cheer> MUUITO BEM! CIIIINCO uvas!",
+  "estilo": "Triumphant clown fanfare"
  },
  "Muito bem! Dois morangos!": {
-  "texto": "MUUUITO BEM! <cheer> DOOOIS morangos!",
-  "estilo": "bouncy cheerful encouragement"
+  "texto": "Muiiito beeem! <cheer> Dooois MORAANGOS! </cheer>",
+  "estilo": "delighted circus fanfare"
  },
  "Muito bem! Duas bananas!": {
-  "texto": "MUUUITO BEM! <cheer> DUUAS bananas!",
-  "estilo": "joyous vibrant applause"
+  "texto": "Muiiito beeem! <cheer> Duuuas BANAANAS! </cheer>",
+  "estilo": "upbeat clapping energy"
  },
  "Muito bem! Duas maçãs!": {
-  "texto": "MUUUITO BEM! <laugh> DUUAS maçãs!",
-  "estilo": "cheerful energetic praise"
+  "texto": "Muiiito beeem! <cheer> Duuuas MAÇÃS! </cheer>",
+  "estilo": "cheerful energetic counting"
  },
  "Muito bem! Duas uvas!": {
-  "texto": "<cheer> MUUUIIITO BEM! <giggle> DUAS... uuvas!",
-  "estilo": "Extremely cheerful and celebratory clown"
+  "texto": "MUUUITO BEM! <cheer> DUAAS uvas!",
+  "estilo": "Joyful clown celebration"
  },
  "Muito bem! Quatro bananas!": {
-  "texto": "MUUUITO BEM! <gasp> QUAAATRO bananas!",
-  "estilo": "dramatic delighted surprise"
+  "texto": "Muiiito beeem! <cheer> Quaaatro BANAANAS! </cheer>",
+  "estilo": "boisterous encouragement"
  },
  "Muito bem! Quatro maçãs!": {
-  "texto": "MUUUITO BEM! <gasp> QUAAATRO maçãs!",
-  "estilo": "excited and astonished"
+  "texto": "Muiiito beeem! <gasp> Quaaatro MAÇÃS!",
+  "estilo": "amazed and excited praise"
  },
  "Muito bem! Quatro morangos!": {
-  "texto": "MUUUITO BEM! <gasp> QUAAATRO morangos!",
-  "estilo": "super excited theatrical awe"
+  "texto": "Muiiito beeem! <gasp> Quaaatro MORAANGOS!",
+  "estilo": "enthusiastic marveling tone"
  },
  "Muito bem! Quatro uvas!": {
-  "texto": "<gasp> MUITO BEM! <cheer> QUA-TRO... uuuvas!",
-  "estilo": "Thrilled and amazed clown"
+  "texto": "<gasp> MUITO BEM! <short pause> QUAAATRO uvas!",
+  "estilo": "Amazed explosive cheer"
  },
  "Muito bem! Três bananas!": {
-  "texto": "<laugh> MUUUITO BEM! TRÊÊÊS bananas!",
-  "estilo": "giggling energetic praise"
+  "texto": "<gasp> Muiiito beeem! </gasp> Trêêês BANAANAS!",
+  "estilo": "wide-eyed happy approval"
  },
  "Muito bem! Três maçãs!": {
-  "texto": "<cheer> MUUUITO BEM! TRÊÊÊS maçãs!",
-  "estilo": "bouncy enthusiastic clown"
+  "texto": "<laugh> Muiiito beeem! </laugh> Trêêês MAÇÃS!",
+  "estilo": "giggling celebratory applause"
  },
  "Muito bem! Três morangos!": {
-  "texto": "<giggle> MUUUITO BEM! TRÊÊÊS morangos!",
-  "estilo": "giddy happy clown"
+  "texto": "<laugh> Muiiito beeem! </laugh> Trêêês MORAANGOS!",
+  "estilo": "giggly festive encouragement"
  },
  "Muito bem! Três uvas!": {
-  "texto": "MUUUIIITO BEM! <short pause> TRÊÊÊS... uuuvas!",
-  "estilo": "Playful and bouncy celebration"
+  "texto": "Muiiiito bem! <giggle> TRÊÊS uvas!",
+  "estilo": "Playful bouncy praise"
  },
  "Muito bem! Um morango!": {
-  "texto": "<gasp> MUUUITO BEM! Uuum MOOORANGO!",
-  "estilo": "sweet enthusiastic surprise"
+  "texto": "<giggle> Muiiito beeem! </giggle> Uuum MORAANGO!",
+  "estilo": "tender joyful praise"
  },
  "Muito bem! Uma banana!": {
-  "texto": "<giggle> MUUUITO BEM! Uuuma BAAANAAANA!",
-  "estilo": "playful singsong clown"
+  "texto": "<laugh> Muiiito beeem! </laugh> Uuuma BANAANA!",
+  "estilo": "silly and proud clown"
  },
  "Muito bem! Uma maçã!": {
-  "texto": "<cheer> MUUUITO BEM! Uuuma MAÇÃÃÃ!",
-  "estilo": "explosive celebration"
+  "texto": "<cheer> Muiiito beeem! </cheer> Uuuma MAÇÃ!",
+  "estilo": "celebratory praise"
  },
  "Muito bem! Uma uva!": {
-  "texto": "<cheer> MUUUITO BEM! Uuuma UUVA!",
-  "estilo": "snappy delighted celebration"
+  "texto": "<gasp> Muiiito beeem! </gasp> Uuuma UUVA! <giggle>",
+  "estilo": "cute and playful victory"
  },
  "Muito bem!": {
-  "texto": "<cheer> MUUUITO BEM!",
-  "estilo": "high-energy clown cheer"
+  "texto": "MUI-TO... beeeem! <laugh>",
+  "estilo": "explosive clown praise"
  },
  "Nove argolas! Que corrida!": {
-  "texto": "NOOO-VE ar-gooolas! <short pause> Queee cor-RIII-DA!",
-  "estilo": "building sports excitement"
+  "texto": "NOOOVE argolas! <gasp> Que CORRIIIDA!",
+  "estilo": "Breathless thrill and celebration"
  },
  "O caminhão perdeu as rodas! Toca da menor para a maior?": {
-  "texto": "<gasp> O caminhão perdeu as rodas! Toca da MENOOOR para a MAIOOOR?",
-  "estilo": "shocked then lively instructional guide"
+  "texto": "<gasp> O caminhão perdeu as ROOODAS! Toca da MENOOOR para a MAIOOOR?",
+  "estilo": "Theatrical problem solving with emphatic guidance"
  },
  "O caminhão virou um robô!": {
-  "texto": "<gasp> O ca-mi-NHÃÃÃO... vi-rou UM RO-BÔÔÔ! <cheer>",
-  "estilo": "astounded wonder and explosive revelation"
+  "texto": "<gasp> O caminhããão... virou um ROBÔÔÔ! <cheer>",
+  "estilo": "Astounded, theatrical wonder"
  },
  "O robozinho está triste. Vamos repetir as luzes dele?": {
-  "texto": "<sigh> O robozinho está triste. <short pause> Vamos repetir as LUUUZES dele?",
-  "estilo": "sweet empathetic challenge"
+  "texto": "<sigh> O robozinho está triiiste... <short pause> Vamos repetir as LUUUZES dele?",
+  "estilo": "Tender empathy followed by clear directive"
  },
  "O robozinho ficou feliz!": {
-  "texto": "O ro-bo-ziiinho... fi-couuu FE-LIIIIZ! <laugh>",
-  "estilo": "heartwarming clown joy"
+  "texto": "<laugh> O roboziiinho... ficou FELIIIIZ!",
+  "estilo": "Heartwarming and infectious happiness"
  },
  "O tatu-bola quer correr! Vamos pegar as argolas?": {
-  "texto": "O tatu-bola quer COORRER! <cheer> Vamos pegar as ARGOLAS?",
-  "estilo": "bouncy energetic theater prompt"
+  "texto": "O tatu-booola quer CORREEER! <cheer> Vamos pegar as ARGOOOLAS?",
+  "estilo": "High-energy sporty motivation"
  },
  "Oito argolas! Que corrida!": {
-  "texto": "OIIITO ar-gooolas! <gasp> Que cor-RIII-DA!",
-  "estilo": "breathless race excitement"
+  "texto": "OOOITO argolas! <cheer> Que CORRIIIDA!",
+  "estilo": "High-octane excitement and celebration"
  },
  "Olha as suas figurinhas!": {
-  "texto": "OOOLHA <gasp> as suas FIGURIIINHAS!",
-  "estilo": "exuberant clown surprise"
+  "texto": "OOOLHA... as suas figuriiinhas! <cheer>",
+  "estilo": "bursting with colorful clown excitement"
  },
  "Olha essa sombra! De quem será?": {
-  "texto": "<gasp> Ooolha EEESSA sombra! <short pause> De quem... se-ráaa?",
-  "estilo": "comical suspense with exaggerated curiosity"
+  "texto": "<gasp> OOOLHA essa sooombra! <short pause> De quem... seráaaa?",
+  "estilo": "Curious and comically astonished professor"
  },
  "Olha só! O caminhão virou um robô!": {
-  "texto": "OOLHA SÓ! <gasp> O caminhão viroou um ROBOOÔ!",
-  "estilo": "Mind-blown dramatic reveal"
+  "texto": "Olha sóóó! <gasp> O caminhão virou um ROOOBÔ!",
+  "estilo": "astonished revelation"
  },
  "Olha! Tem alguém espiando no cano!": {
-  "texto": "<whispers> Ooolha! <short pause> Tem ALGUÉM espiando no CAAAANO!",
-  "estilo": "Suspenseful stage whisper"
+  "texto": "<gasp> Ooolha! <whispers> Tem alguém espiando no cano!",
+  "estilo": "conspiratorial suspense"
  },
  "Olha, pegadas de filhote! Vamos seguir?": {
-  "texto": "OOOLHA... pe-ga-das de filhooote! <short pause> Vaaamos seguir?",
-  "estilo": "enthusiastic discovery with eager anticipation"
+  "texto": "OOOLHA... pegadas de filhoteee! <giggle> Vamos... SEGUIIIR?",
+  "estilo": "Excited and conspiratorial teacher"
  },
  "Olhe as luzes e toque igual!": {
-  "texto": "OOOLHE as luzes... <short pause> e toque iguual!",
-  "estilo": "curious cartoonish suspense"
+  "texto": "OOLHE as luuuzes... <short pause> e toque IGUAAAL!",
+  "estilo": "mysterious playful challenge"
  },
  "Ops! É uma pedra!": {
-  "texto": "Oooops! <short pause> É uma PEEEDRA!",
-  "estilo": "clueless robot realization"
+  "texto": "OOOPS! <short pause> É uma PEEEDRA!",
+  "estilo": "Startled and clumsy realization"
  },
  "Os cristais apagaram! Vamos acender?": {
-  "texto": "<sigh> Os cristais a-pa-gaaaram! <short pause> Vaaamos a-cen-deeerr?",
-  "estilo": "dramatic dismay turning into energetic determination"
+  "texto": "<gasp> Os cristais APAGAAARAM! <short pause> Vamos... ACENDEEER?",
+  "estilo": "Dramatically shocked and motivating"
  },
  "Ouvi uma risadinha! Foi para lá?": {
-  "texto": "<gasp> Ouvi uma risadinha! Foi para LÁÁÁ?",
-  "estilo": "alert dramatic curiosity"
+  "texto": "<gasp> Ouvi uma risadinha! <short pause> Foi para LÁÁÁ?",
+  "estilo": "Intrigued and startled detective robot"
  },
  "Pise nas pedras na ordem!": {
-  "texto": "<gasp> PIISE nas peeedras... na oordem!",
-  "estilo": "dramatic obstacle prompt"
+  "texto": "PIIISE nas peeedras... <short pause> na OOORDEM!",
+  "estilo": "carefully exaggerated step"
  },
  "Plim! Uma moeda dourada!": {
-  "texto": "PLIM! <short pause> Uma moeda douRAAAda!",
-  "estilo": "dazzled, clear"
+  "texto": "Pliiiim! <gasp> Uma moeeeda DOURAAAADA!",
+  "estilo": "magical burst of excitement"
  },
  "Preciso dar corda.": {
-  "texto": "Preeeciiiso... <groan> dar COOOORDA.",
-  "estilo": "dramatic running out of power groan"
+  "texto": "<sigh> Preeeciso... dar COOOORDA...",
+  "estilo": "Wind-down mechanical exhaustion"
  },
  "Procurei nesses para você!": {
-  "texto": "PROCURRREI nesses... <short pause> para VOCÊ!",
-  "estilo": "quirky proud presentation"
+  "texto": "Procureeei nesses... <short pause> para vo-cê!",
+  "estilo": "proud clumsy teacher presentation"
  },
  "Qual é o bê de besouro?": {
-  "texto": "Qual é o BÊ... de beSOUro?",
-  "estilo": "curious, clear, playful"
+  "texto": "Quaaal é o BÊÊÊ... <short pause> de BESOUURO? <giggle>",
+  "estilo": "bouncy giggly inquiry"
  },
  "Qual é o cê de coelho?": {
-  "texto": "Qual é o CÊÊÊ... <whispers> de co-EEELHO?",
-  "estilo": "Playful, curious whispery question"
+  "texto": "<gasp> QUAAAL é o CÊ... de COELHO?",
+  "estilo": "suspenseful dramatic question"
  },
  "Qual é o dê de dino?": {
-  "texto": "Qual é... o DÊÊÊ... <short pause> de DIIINO?",
-  "estilo": "Energetic and curious challenge"
+  "texto": "<whispers> Quaaal é o DÊ... <short pause> de DINO?",
+  "estilo": "sneaky suspenseful whisper"
  },
  "Qual é o efe de formiga?": {
-  "texto": "<whispers> Qual é o ÉÉÉFE... <short pause> de for-miiiga?",
-  "estilo": "Secretive and playful clown inquiry"
+  "texto": "QUAAAL é o EFE... <gasp> de FORMIIGA?",
+  "estilo": "excited teasing question"
  },
  "Qual é o erre de robô?": {
-  "texto": "<gasp> Qual é o ÉÉÉRRE... <short pause> de ro-BÔÔÔ?",
-  "estilo": "Excited, dramatic game host"
+  "texto": "<cheer> QUAAAL é o ERRE... de ROBÔÔÔ?",
+  "estilo": "triumphant and grand query"
  },
  "Qual é o gê de gato?": {
-  "texto": "<gasp> Qual é... o GÊÊÊ... <short pause> de gaaato?",
-  "estilo": "Suspenseful, interactive mystery for toddlers"
+  "texto": "QUAAAL é o GÊ... <short pause> de GATO? <giggle>",
+  "estilo": "curious, playful riddle"
  },
  "Qual é o u de urso?": {
-  "texto": "<gasp> Qual é... o UUU... de URRRSO?",
-  "estilo": "Wide-eyed theatrical anticipation"
+  "texto": "Quaaal é o UUU... <short pause> de UURSO?",
+  "estilo": "deep playful suspense"
  },
  "Quase! Olha de novo, bem devagar.": {
-  "texto": "<gasp> QUAAASE! Olha de NOVO... <whispers> bem devagaaar.",
-  "estilo": "gentle encouraging whisper"
+  "texto": "<sigh> Quaaase! Olha de nooovo... <whispers> bem devagar.",
+  "estilo": "gentle mysterious teacher guidance"
  },
  "Quatro formigas!": {
-  "texto": "QUAAA-TRO... for-miii-gas! <laugh>",
-  "estilo": "joyful explosive surprise"
+  "texto": "QUAAATRO... formiiigas! <laugh>",
+  "estilo": "Bubbly and celebratory"
  },
  "Que desenho lindo!": {
-  "texto": "Que DESEEENHO... <gasp> LIIINDOOO!",
-  "estilo": "Melodramatic adoration"
+  "texto": "Que deeesenho... <sigh> LIIINDO!",
+  "estilo": "tender and enchanted admiration"
  },
  "Sem tempo!": {
-  "texto": "<gasp> SEM TEEEMPO!",
-  "estilo": "dramatic silly panic"
+  "texto": "<gasp> Seeem... TEMPO!",
+  "estilo": "thrilling breathless clown rush"
  },
  "Será que está aí dentro?": {
-  "texto": "<whispers> Serááá que está... <short pause> aí DENTRO?",
-  "estilo": "whispering theatrical suspense"
+  "texto": "<whispers> Seráaa que está... <short pause> aí DEEENTRO?",
+  "estilo": "Curious conspiratorial suspense"
  },
  "Siga as pegadas até o ninho!": {
-  "texto": "Siga as peegaadas... <short pause> até o NIIINHO!",
-  "estilo": "clumsy detective trail"
+  "texto": "Siiiga as pegaaadas... <short pause> até o NIIINHO!",
+  "estilo": "adventurous detective"
  },
  "Siga os pontinhos com o dedo!": {
-  "texto": "Siiiga os pontiiinhos... <short pause> com o DEEEDO!",
-  "estilo": "delicate goofy demonstration"
+  "texto": "Siiiga os pontiiinhos... com o DEEEDO! <giggle>",
+  "estilo": "silly tactile direction"
  },
  "Som desligado!": {
-  "texto": "<whispers> Som... desligaaado!",
-  "estilo": "silent mime tiptoe"
+  "texto": "Som... <whispers> des-li-ga-do!",
+  "estilo": "hushed clown pantomime"
  },
  "Som ligado!": {
-  "texto": "SOM... <cheer> LIGAADO!",
-  "estilo": "joyful sonic blast"
+  "texto": "Som... LI-GA-DO! <cheer>",
+  "estilo": "booming celebratory clown announce"
  },
  "Tempo grande!": {
-  "texto": "TEEEMPO... GRAAANDE! <laugh>",
-  "estilo": "explosive joyful clown celebration"
+  "texto": "TEEEMPO... <short pause> GRAAANDE! <cheer>",
+  "estilo": "Joyful and energetic announcement"
  },
  "Tempo pequeno!": {
-  "texto": "TEMPO... <short pause> pequeeenoo!",
-  "estilo": "suspenseful tiny alert"
+  "texto": "Tempo... <whispers> pe-QUEEE-NO!",
+  "estilo": "suspenseful tiny-scale whisper"
  },
  "Toque da roda menor para a maior!": {
-  "texto": "Toque da roda meenor... para a MAIOOOR!",
-  "estilo": "deliberate exaggerated lesson"
+  "texto": "TOQUE da roda menooor... <short pause> para a MAIOOOR!",
+  "estilo": "pedantic quirky professor"
  },
  "Toque em quem faz essa sombra!": {
-  "texto": "<whispers> Toque em quem faaz... </whispers> essa SOOOMBRA!",
-  "estilo": "mysterious goofy challenge"
+  "texto": "<whispers> Toque em quem faz... </whispers> eessa SOOOMBRA! <gasp>",
+  "estilo": "suspenseful whispering mystery"
  },
  "Toque na formiga e leve ao formigueiro!": {
-  "texto": "TOQUE na formiga <short pause> e leeeve ao formigueeiiro!",
-  "estilo": "bumbly enthusiastic instruction"
+  "texto": "TOQUE na formiiiga... <short pause> e leeve ao formigueeiiro!",
+  "estilo": "clumsy energetic instruction"
  },
  "Toque na letra do bichinho!": {
-  "texto": "TOQUE na leeetra <short pause> do biichiiinho!",
-  "estilo": "quirky academic spark"
+  "texto": "TOQUE na leetra... <giggle> do bichiiinho!",
+  "estilo": "goofy classroom prompt"
  },
  "Três besouros nas flores!": {
-  "texto": "TRÊÊÊS be-souuuros... nas FLÔÔÔ-RES! <cheer>",
-  "estilo": "dramatic, cheerful garden reveal"
+  "texto": "TRÊÊÊS besouuuros... <short pause> nas FLOOORES!",
+  "estilo": "Vibrant and enthusiastic announcement"
  },
  "Três cristais acesos!": {
-  "texto": "TRÊS cristais... <gasp> ACEEESOS!",
-  "estilo": "Awestruck and wonder-filled"
+  "texto": "TRÊS cristais... <cheer> ACEEEESOS!",
+  "estilo": "excited counting and wonder"
  },
  "Três formigas!": {
-  "texto": "TRÊÊÊS... for-miiigas! <cheer>",
-  "estilo": "triumphant counting burst"
+  "texto": "TRÊÊÊS... formiiigas! <cheer>",
+  "estilo": "Triumphant and joyous"
  },
  "Tudo bem! Até já!": {
-  "texto": "TUUDO bem! <gasp> Até JÁAA!",
-  "estilo": "flustered teacher wave"
+  "texto": "Tudo beeem! <short pause> Até... JÁ!",
+  "estilo": "bumbling warm teacher farewell"
  },
  "Uau! Um lagartão bonzinho!": {
-  "texto": "<gasp> UAAAU! Um lagartããão... BOOONZINHO! <giggle>",
-  "estilo": "Wide-eyed astonishment turning warm"
+  "texto": "<gasp> Uaaau! Um lagartãão... <giggle> BONZIIINHO!",
+  "estilo": "surprised relief and wonder"
  },
  "Uau! Um ovo de dinossauro!": {
-  "texto": "UUUAU! <whispers> Um ooovo... de DINOSSAAAURO!",
-  "estilo": "Hushed thrilling discovery"
+  "texto": "<gasp> Uaaau! Um ooovo de... DINOSSAAAURO!",
+  "estilo": "huge theatrical surprise"
  },
  "Um caminho cheio de voltas! Vamos?": {
-  "texto": "Um camiiinho cheio de VOOOLTAS! <short pause> Vaaamos?",
-  "estilo": "enthusiastic bouncy teacher prompt"
+  "texto": "Um camiiinho cheio de VOOOLTAS! <short pause> VAAAMOS? <cheer>",
+  "estilo": "Bumbling teacher hyping up an adventure"
  },
  "Um laguinho! Vamos pular nas pedras?": {
-  "texto": "Um LAGUIIINHO! <short pause> Vamos PUUULAR nas pedras?",
-  "estilo": "adventurous hopping teacher excitement"
+  "texto": "<gasp> Um laguiiiinho! Vamos PULAAAR nas peeedras?",
+  "estilo": "Excited discovery with active physical urge"
  },
  "Umas formigas se perderam! Vamos levar para o formigueiro?": {
-  "texto": "<gasp> Umas formigas se perderam! Vamos levar para o FORMIGUEEEIRO?",
-  "estilo": "urgent sympathetic mission"
+  "texto": "<gasp> Umas formiiigas se perderam! <short pause> Vamos levar para o FORMIGUEEEIRO?",
+  "estilo": "Urgent, comical mission for little heroes"
  },
  "Vai se esconder!": {
-  "texto": "<gasp> Vaaai se ESCONDEEER!",
-  "estilo": "thrilled mock panic"
+  "texto": "<whispers> Vaaai se escondeeer! <gasp>",
+  "estilo": "hushed frantic rush"
  },
  "Vamos brincar com as letras?": {
-  "texto": "VAAAMOS brincar com as LEEETRAS? <cheer>",
-  "estilo": "cheerful invitation to play"
+  "texto": "Vamos brincaaar... <giggle> com as LEEETRAS?",
+  "estilo": "Playful and teasing teacher prompt"
  },
  "Vamos brincar de novo?": {
-  "texto": "Vaaamos brincaaar... <gasp> de NOOOVO?",
-  "estilo": "hopeful eager pout"
+  "texto": "Vaaamos brincar de NOOOVO? <giggle>",
+  "estilo": "eager affectionate question"
  },
  "Vamos contar juntos!": {
-  "texto": "VAAAMOS contar... <cheer> JUNTOOS!",
-  "estilo": "warm teacher rally"
+  "texto": "Vaaamos... contar JUUUNTOS! <giggle>",
+  "estilo": "inviting teacher rallying the class"
  },
  "Vamos contar os bichinhos?": {
-  "texto": "Vaaamos CONTAAAR os bichinhos? <giggle>",
-  "estilo": "bright playful counting invite"
+  "texto": "Vamos cooontar... <short pause> os BICHIIINHOS? <giggle>",
+  "estilo": "Gentle, bouncy invitation to toddlers"
  },
  "Vamos desenhar com os pontinhos?": {
-  "texto": "VAAAMOS desenhar com os POOONTINHOS? <giggle>",
-  "estilo": "delighted artsy prompt"
+  "texto": "Vamos deseeenhar... <short pause> com os PONTIIINHOS? <laugh>",
+  "estilo": "Cheerful drawing teacher challenge"
  },
  "Vem cá me dar um abraço!": {
-  "texto": "Veeem cááá... <short pause> me dar um ABRÁÁÁÇO!",
-  "estilo": "dramatic warm mechanical affection"
+  "texto": "Veeem cááá... <short pause> me dar um ABRAAÇO!",
+  "estilo": "Dramatic, overly affectionate robot"
  },
  "Vermelho!": {
-  "texto": "VER-MEEE-LHO! <giggle>",
-  "estilo": "clumsy teacher discovery excited"
+  "texto": "VEEER... <gasp> MELHOOO!",
+  "estilo": "Excited discovery of a color"
  },
  "Viva! Um herói brilhante!": {
-  "texto": "<cheer> VIIIVA! Um heeerói BRILHAAANTE!",
-  "estilo": "Triumphant festive cheering"
+  "texto": "<cheer> VIIIVA! Um heróóói... BRILHAAANTE!",
+  "estilo": "festive superhero praise"
  },
  "Você achou as letras!": {
-  "texto": "Voocê ACHOOOU... as LEEETRAS! <cheer>",
-  "estilo": "Proud and celebratory cheering"
+  "texto": "Voocê achou... <gasp> as LEEETRAS!",
+  "estilo": "wide-eyed clown amazement"
  },
  "Você atravessou o lago!": {
-  "texto": "<gasp> Voocê ATRAVESSOOU o LAAAGO!",
-  "estilo": "Dramatic and amazed congratulations"
+  "texto": "<gasp> Voocêee atravessou... o LAAAGO!",
+  "estilo": "dramatic thrill and joy"
  },
  "Você contou direitinho!": {
-  "texto": "Voocê contou... <giggle> DIREITIIIINHO!",
-  "estilo": "Delighted and encouraging praise"
+  "texto": "<laugh> Voocê contou... DIREITIIINHO!",
+  "estilo": "playful approval"
  },
  "Você descobriu!": {
-  "texto": "<gasp> Voocêee... DESCOBRIU! <cheer>",
-  "estilo": "Burst of ecstatic celebration"
+  "texto": "Voocêee... <cheer> DESCOBRIU!",
+  "estilo": "explosive joy and celebration"
  },
  "Você ganhou!": {
-  "texto": "Você ganHOOOU! <cheer>",
-  "estilo": "explosive joy"
+  "texto": "<gasp> Você... GA-NHOU!",
+  "estilo": "awestruck robotic celebration"
  },
  "Você montou o nome!": {
-  "texto": "Você MONTOU... o NOOOME! <laugh>",
-  "estilo": "Playful clappy excitement"
+  "texto": "Voocê montou... <cheer> o NOOOME!",
+  "estilo": "proud festive celebration"
  },
  "agá": {
-  "texto": "AGÁAA! <short pause>",
-  "estilo": "grand dramatic announcement"
+  "texto": "A-GÁÁ!",
+  "estilo": "Crisp emphatic jump"
  },
  "besouro": {
-  "texto": "BeSOUro!",
-  "estilo": "joyful, clear"
+  "texto": "BESOUUURO! <cheer>",
+  "estilo": "explosive grand-finale cheer"
  },
  "besouros e flores": {
-  "texto": "<giggle> be-souuuros... e FLÔÔÔ-RES!",
-  "estilo": "bubbly clown announcement"
+  "texto": "<giggle> Besouuuros... e FLORES!",
+  "estilo": "Cheerful and bright"
  },
  "bê": {
-  "texto": "<giggle> BÊÊ!",
-  "estilo": "playful bouncy delivery"
+  "texto": "BÊÊÊ!",
+  "estilo": "Bouncy theatrical articulation"
  },
  "cachorro": {
-  "texto": "<laugh> Ca-CHORRRO!",
-  "estilo": "Punchy, joyful emphasis"
+  "texto": "CACHOOORRO! <laugh>",
+  "estilo": "delighted celebratory shout"
  },
  "corrida do tatu-bola": {
-  "texto": "cor-riiida... <short pause> do ta-tu-BOOO-LA!",
-  "estilo": "fast-paced and exciting circus call"
+  "texto": "CORRIIIDA... do tatu-BOOOLA!",
+  "estilo": "High-energy sports commentator style"
  },
  "cristais do herói": {
-  "texto": "cris-TAAAIS... do he-RÓÓÓI! <cheer>",
-  "estilo": "epic and heroic children's cheer"
+  "texto": "Cristaaais... do HERÓÓÓI! <cheer>",
+  "estilo": "Heroic and grandiose fanfare"
  },
  "cá": {
-  "texto": "CÁ! <laugh>",
-  "estilo": "sharp burst of theatrical laughter"
+  "texto": "CÁÁ!",
+  "estilo": "Snappy sharp projection"
  },
  "cê cedilha": {
-  "texto": "CÊ... <short pause> ce-DIII-lha!",
-  "estilo": "Bouncy and rhythmic educational clown"
+  "texto": "CÊ... <short pause> CEDILHA!",
+  "estilo": "rhythmic theatrical bounce"
  },
  "cê": {
-  "texto": "CÊÊÊ... <short pause>",
-  "estilo": "curious and anticipatory"
+  "texto": "<gasp> CÊÊ!",
+  "estilo": "Surprised playful burst"
  },
  "dáblio": {
-  "texto": "DÁÁÁBLIO! <laugh>",
-  "estilo": "clumsy comical tongue-twister"
+  "texto": "DÁÁÁBLIO! <giggle>",
+  "estilo": "bouncy, playful clown giggle"
  },
  "dê": {
-  "texto": "DÊ! <giggle>",
-  "estilo": "sharp cheerful snap"
+  "texto": "DÊÊÊ!",
+  "estilo": "Punchy clown delivery"
  },
  "efe": {
-  "texto": "<whispers> EEEFE!",
-  "estilo": "mysterious clown whisper"
+  "texto": "EEE-fe!",
+  "estilo": "Rhythmic musical prompt"
  },
  "ele": {
-  "texto": "EELE... <short pause>",
-  "estilo": "smooth singing tone"
+  "texto": "E-lee!",
+  "estilo": "Melodic singing inflection"
  },
  "eme": {
-  "texto": "EEEME! <cheer>",
-  "estilo": "delightful and yummy emphasis"
+  "texto": "<whispers> EEE-me!",
+  "estilo": "Playful conspiratorial whisper"
  },
  "ene": {
-  "texto": "EEENE!",
-  "estilo": "bright and teasing delivery"
+  "texto": "E-NEE!",
+  "estilo": "Lively percussive bounce"
  },
  "erre": {
-  "texto": "EEERRE!",
-  "estilo": "playful theatrical growl"
+  "texto": "E-RRRE!",
+  "estilo": "Playful rolling sound"
  },
  "esse": {
-  "texto": "EEESSE... <short pause>",
-  "estilo": "sneaky hissing suspense"
+  "texto": "E-SSSE!",
+  "estilo": "Hissing whimsical pop"
  },
  "formiga": {
-  "texto": "<whispers> For-MIII-ga...",
-  "estilo": "Tiny, playful stage whisper"
+  "texto": "<whispers> Formiiiga...",
+  "estilo": "tiny gentle clown whisper"
  },
  "formigas perdidas": {
-  "texto": "Formigas... perDIIIdas!",
-  "estilo": "playful, clear"
+  "texto": "Formiiigas... <whispers> perdiiidas!",
+  "estilo": "Playful and bouncy clown announcement"
  },
  "gê": {
-  "texto": "GÊÊÊ! <laugh>",
-  "estilo": "giggling silly clown voice"
+  "texto": "<giggle> GÊÊ!",
+  "estilo": "Giggly funny tone"
  },
  "i": {
-  "texto": "<giggle> IIII!",
-  "estilo": "squeaky high-pitched joy"
+  "texto": "III! <giggle>",
+  "estilo": "Squeaky mischievous chirp"
  },
  "jota": {
-  "texto": "JOOOTA!",
-  "estilo": "punchy jumping enthusiasm"
+  "texto": "JOO-ta!",
+  "estilo": "Rolling theatrical bounce"
  },
  "labirinto": {
-  "texto": "la-bi-RIIIN-tooo! <gasp>",
-  "estilo": "intriguing and winding exclamation"
+  "texto": "<gasp> LAAABIRIIINTO!",
+  "estilo": "Dramatic and mysterious challenge"
  },
  "letra do bichinho": {
-  "texto": "LEEE-tra... do bi-chiiinho! <giggle>",
-  "estilo": "sweet and bouncy educational tease"
+  "texto": "Leeetra... do bichiinho! <giggle>",
+  "estilo": "Cute and playful discovery"
  },
  "luzes do robozinho": {
-  "texto": "LUUU-ZES... do ro-bo-ziiinho! <gasp>",
-  "estilo": "sparkly and wonder-filled tone"
+  "texto": "Luuzes... do roboziiiinho! <gasp>",
+  "estilo": "Magical and wonderstruck"
  },
  "pedras do lago": {
-  "texto": "PEEE-dras... do laaago!",
-  "estilo": "rhythmic and bouncy cadence"
+  "texto": "Peeedras... do LAAAGO!",
+  "estilo": "Playful and rhythmic"
  },
  "pegadas do filhote": {
-  "texto": "pe-gaaa-das... do fi-lhooote! <giggle>",
-  "estilo": "tender and delightfully cute delivery"
+  "texto": "Pegaaadas... <short pause> do FILHOOOTE!",
+  "estilo": "Intriguing and cute mystery"
  },
  "pontinhos": {
-  "texto": "<giggle> pon-tiii-nhos!",
-  "estilo": "tiny, cheeky giggle tone"
+  "texto": "<whispers> Pontiiinhos... <giggle>",
+  "estilo": "Tiny, whispering cuteness"
  },
  "pê": {
-  "texto": "PÊÊÊ! <giggle>",
-  "estilo": "bubbly perky pop"
+  "texto": "PÊÊ!",
+  "estilo": "Popping energetic sound"
  },
  "quantos são": {
-  "texto": "QUAAAN-TOS... <short pause> sãooo?",
-  "estilo": "curious and questioning riddle voice"
+  "texto": "QUAAANTOS... sããão?",
+  "estilo": "Engaging and inquisitive"
  },
  "quê": {
-  "texto": "<whispers> QUÊÊÊ? <short pause>",
-  "estilo": "suspenseful questioning mystery"
+  "texto": "QUÊÊ?",
+  "estilo": "Funny curious question"
  },
  "rodas do caminhão": {
-  "texto": "ROOODAS... do ca-mi-NHÃÃÃO!",
-  "estilo": "boisterous and punchy announcement"
+  "texto": "ROOODAS... do caminhããão!",
+  "estilo": "Punchy and bouncy"
  },
  "sombra do lagartão": {
-  "texto": "<whispers> sooom-bra... <short pause> do la-gar-TÃÃÃO!",
-  "estilo": "mock-scary children's suspense"
+  "texto": "<whispers> Sooombra... <short pause> do LAGARTÃÃÃO!",
+  "estilo": "Spooky and playfully scary"
  },
  "tê": {
-  "texto": "TÊÊ! <cheer>",
-  "estilo": "bright punchy celebration"
+  "texto": "TÊÊÊ!",
+  "estilo": "Bright punchy call"
  },
  "u": {
-  "texto": "UUUU... <sigh>",
-  "estilo": "dramatic swooning slide"
+  "texto": "<giggle> UUU!",
+  "estilo": "Silly musical cheer"
  },
  "vê": {
-  "texto": "VÊÊÊ!",
-  "estilo": "speedy zooming excitement"
+  "texto": "VÊÊÊ! <cheer>",
+  "estilo": "explosive and energetic clown shout"
  },
  "xis": {
-  "texto": "<whispers> XIIS!",
-  "estilo": "hushed secret reveal"
+  "texto": "<whispers> Xiiisss...",
+  "estilo": "mysterious, conspiratorial whisper"
  },
  "zê": {
-  "texto": "ZÊÊÊ! <cheer>",
-  "estilo": "triumphant grand finale cheer"
+  "texto": "ZÊÊÊ! <laugh>",
+  "estilo": "joyful buzzing exclamation"
  },
  "á": {
-  "texto": "ÁAAA! <cheer>",
-  "estilo": "explosive energetic clown greeting"
+  "texto": "ÁÁÁ!",
+  "estilo": "Bright energetic exclamation"
  },
  "é": {
-  "texto": "<gasp> ÉEE!",
-  "estilo": "wide-eyed comical shock"
+  "texto": "ÉÉÉ!",
+  "estilo": "Excited high-pitched shout"
  },
  "ípsilon": {
-  "texto": "<giggle> ÍÍÍP-si-lon!",
-  "estilo": "Cheeky and playful pronunciation"
+  "texto": "<gasp> ÍÍÍPSILON!",
+  "estilo": "wide-eyed clown surprise"
  },
  "ó": {
-  "texto": "<gasp> ÓOO!",
-  "estilo": "exaggerated dramatic astonishment"
+  "texto": "<gasp> ÓÓÓ!",
+  "estilo": "Wide-eyed comical wonder"
  }
 }
