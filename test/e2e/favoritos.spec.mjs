@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './preparo.mjs';
 
 const TELAS = [[1280, 720], [844, 390], [390, 844]];
 const FORA = ['nome', 'traco', 'robozinho'];
@@ -152,7 +152,7 @@ test('as missões fora de circulação nunca são oferecidas, e o álbum fecha s
   expect(await page.evaluate(() => [window.PE.missao('nome'), window.PE.G.mis.id])).toEqual([true, 'nome']);
 
   await page.locator('#bHome').click();
-  await page.evaluate((l) => { window.PE.S.album = l; }, [...SURPRESAS, ...ATIVAS]);
+  await page.evaluate((l) => { window.PE.S.album = l; }, [...SURPRESAS, ...ATIVAS, 'chefao']);
   await page.locator('#bAlbum').click();
   const grid = page.locator('#albGrid');
   await expect(grid).toHaveClass(/completo/);
@@ -163,7 +163,7 @@ test('as missões fora de circulação nunca são oferecidas, e o álbum fecha s
     await page.locator('#bFwd').click();
   }
   await expect(grid).toHaveAttribute('data-page', '0');
-  expect(vistas.sort()).toEqual([...SURPRESAS, ...ATIVAS].sort());
+  expect(vistas.sort()).toEqual([...SURPRESAS, ...ATIVAS, 'chefao'].sort());
 });
 
 test('no labirinto escuro, só em volta do bichinho fica claro', async ({ page }) => {

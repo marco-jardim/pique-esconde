@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './preparo.mjs';
 
 test('abre o menu e começa uma partida com o robô sem erros', async ({ page }) => {
   const errors = [];

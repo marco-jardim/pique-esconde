@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './preparo.mjs';
 
 test.use({ hasTouch: true });
 

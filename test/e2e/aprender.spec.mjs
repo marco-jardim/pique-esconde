@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './preparo.mjs';
 import { TRAITS } from '../../src/sprites/traits.js';
 
 const state = (page) => page.evaluate(() => window.PE.G.state);

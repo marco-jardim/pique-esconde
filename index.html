@@ -61,7 +61,11 @@
       </div>
       <label class="adulto">Para o adulto: nome da criança (até 10 letras, fica só neste aparelho)
         <input id="oNome" type="text" maxlength="10" autocomplete="off"></label>
-      <button class="btn" id="cfgOk" type="button" aria-label="Voltar"><svg class="ic" viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2b1b2e" d="M6 0h2v3h8v6H8v3H6v-1H5v-1H4V9H3V8H2V7H1V5h1V4h1V3h1V2h1V1h1z"/></svg></button>
+      <div class="row" id="cfgRow">
+        <button class="btn sm alt" id="oRitmo" type="button" aria-label="Novidades aos poucos"><svg class="ic poucos" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2b1b2e" d="M0 8h4v4H0zM4 5h4v7H4zM8 1h4v11H8z"/></svg><svg class="ic tudo" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2b1b2e" d="M0 0h5v5H0zM7 0h5v5H7zM0 7h5v5H0zM7 7h5v5H7z"/></svg></button>
+        <button class="btn" id="cfgOk" type="button" aria-label="Voltar"><svg class="ic" viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2b1b2e" d="M6 0h2v3h8v6H8v3H6v-1H5v-1H4V9H3V8H2V7H1V5h1V4h1V3h1V2h1V1h1z"/></svg></button>
+        <button class="btn sm alt" id="oZero" type="button" aria-label="Recomeçar do zero (segurar 2 segundos)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#2b1b2e" stroke-width="2.5" d="M7 12a5 5 0 1 0 2-4M8 4v5h5"/><circle class="anel" cx="12" cy="12" r="10.5" pathLength="100" fill="none" stroke="#c0392b" stroke-width="3" transform="rotate(-90 12 12)"/></svg></button>
+      </div>
       <p id="help" class="adulto">TOQUE · MOUSE · SETAS + ESPAÇO · CONTROLE</p>
       <p id="padL" class="adulto" hidden>CONTROLE CONECTADO</p>
     </section>

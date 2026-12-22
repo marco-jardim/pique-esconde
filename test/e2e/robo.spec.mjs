@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './preparo.mjs';
 
 const state = (page) => page.evaluate(() => window.PE.G.state);
 const turbo = (page, n) => page.evaluate((n) => { window.PE.G.turbo = n; }, n);

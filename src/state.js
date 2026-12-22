@@ -1,6 +1,7 @@
 /* Estado compartilhado, temporizadores e balões. */
 import {$,clamp} from './util.js';
 import {camera} from './world.js';
+import {margens} from './bordas.js';
 
 export const C=$('c'),X=C.getContext('2d'),stage=$('stage');
 export const VIEW={W:0,H:0,U:4};   // tela: tamanho em pixels do jogo e ampliação (o mapa é a área atual)
@@ -8,7 +9,10 @@ export const G={state:'menu',mode:'2p',p:['gato','coelho'],turn:0,spots:[],hid:-
   timers:[],tweens:[],parts:[],amb:[],actors:[],hider:null,seeker:null,hintT:0,arrowT:0,cnt:null,hover:null,keyHot:null,pickIdx:0,stepT:0,
   lvl:null,run:null,input:'ptr',toastT:0,
   world:null,bgs:new Map(),cam:{x:0,y:0},view:0,focus:null,trans:null,hold:null,pending:null,turbo:1,
-  timer:null,fruits:null,fly:null,clue:null,clueN:0,clueT:0,hudH:0,mis:null,quadro:null,turma:null,modo:null};
+  timer:null,fruits:null,fly:null,clue:null,clueN:0,clueT:0,hudH:0,mis:null,quadro:null,turma:null,modo:null,chefao:null,
+  margem:null,brilho:null,estreou:false,buscaT:0,ajudas:0,dicaEm:13};
+const toque=()=>navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
+const COM_BOTOES=['hiding','hidden','seeking','found'];
 export const L={on:false,a:null,t:0};
 export const keys={};
 export const KD={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],a:[-1,0],d:[1,0],w:[0,-1],s:[0,1]};
@@ -19,7 +23,8 @@ export function follow(dt){
   if(!G.world||!VIEW.W)return;
   const f=G.focus||G.world.start;
   if(f.area!==G.view){G.view=f.area;dt=Infinity}
-  camera(G.cam,f,G.world.areas[G.view],VIEW.W,VIEW.H,dt,G.view===0?G.quadro:null);
+  G.margem=COM_BOTOES.includes(G.state)&&toque()?margens(VIEW.W,VIEW.H,VIEW.U,!!G.turma):null;   // no toque, a câmera passa da borda
+  camera(G.cam,f,G.world.areas[G.view],VIEW.W,VIEW.H,dt,G.view===0?G.quadro:null,G.margem);
 }
 export function after(s,fn){G.timers.push({t:s,fn,gen:G.gen})}
 export function tween(d,fn,done){G.tweens.push({t:0,d,fn,done,gen:G.gen})}

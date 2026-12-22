@@ -36,11 +36,13 @@ Também dá para jogar contra o robô, que é atrapalhado e às vezes desiste. E
 - **Cadê todo mundo?** Um modo em que a turma toda corre para se esconder, e a criança procura todos.
 - **Labirintos** com chave, frutinhas e vaga-lume, em cinco temas. Têm um modo próprio no menu.
 - **Fases de plataforma** curtas, sem vidas nem fim de jogo, dentro do cano verde ou direto pelo menu.
+- **Chefão bonzinho:** a cada cinco fases, um lagartão gigante se esconde com o rabo ou a pata de fora.
+- **Ajuste automático:** num aparelho novo, as novidades aparecem uma por partida, e a dificuldade acompanha a criança.
 - **Tudo por símbolos e voz**, para quem ainda não lê. O botão de orelha repete a instrução.
 
 ## Para o adulto
 
-A engrenagem do menu abre as opções: dicas, som, tempo, frutas e missões.
+A engrenagem do menu abre as opções: dicas, som, tempo, frutas e missões. O botão de escada alterna entre novidades aos poucos e tudo liberado. O de seta em círculo, segurado por 2 segundos, recomeça o progresso do zero.
 
 Para jogar sem internet, abra o jogo uma vez com conexão e espere cerca de um minuto. Para instalar:
 

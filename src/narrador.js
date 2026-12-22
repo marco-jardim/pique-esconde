@@ -21,6 +21,8 @@ import {FIXAS,COR_FALA} from './falas.js';
 import {saveS} from './audio.js';
 import {ocupados} from './turma-cena.js';
 import {OBJETIVOS,TEMAS_LAB} from './maze.js';
+import {ligado} from './ritmo.js';
+import {gostou,pesoDe} from './ritmo-cena.js';
 
 const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COR={vermelho:'Vermelho',azul:'Azul',amarelo:'Amarelo'};
@@ -49,7 +51,7 @@ function parar(){const a=G.seeker;a.tx=a.goal=null;a.moving=false;G.hold=G.pendi
 
 export function oferecer(id){
   const s=G.mis,a=G.seeker;
-  if(!id)id=M.escolher({dentro:G.world.areas[a.area].kind==='dentro',figurinhas:achadas(),ultima,labs});
+  if(!id)id=M.escolher({dentro:G.world.areas[a.area].kind==='dentro',figurinhas:achadas(),ultima,labs,gosto:pesoDe});
   parar();hideClue();
   Object.assign(s,{fase:'oferta',id,m:null,t:0,parado:0,dica:false,tatu:null,rastro:[]});
   s.nar={x:a.x-30,y:a.y-4,area:a.area};
@@ -90,7 +92,8 @@ export function aceitar(){
   if(s.fase!=='oferta')return;
   $('mOferta').hidden=true;setSel(null);
   let m=montar(s.id);
-  if(!m){s.id=M.escolher({dentro:true,figurinhas:achadas(),ultima});m=montar(s.id);fala(M.PROPOSTA[s.id])}
+  if(!m){s.id=M.escolher({dentro:true,figurinhas:achadas(),ultima,gosto:pesoDe});m=montar(s.id);fala(M.PROPOSTA[s.id])}
+  gostou(s.id,'i');
   Object.assign(s,{fase:'demo',m,t:0,parado:0,dica:false,rastro:[]});
   ultima=s.id;parar();
   abrirDemo(s.id,comecar);
@@ -104,11 +107,12 @@ function sair(){
 export function recusar(){
   const s=G.mis;
   if(s.fase!=='oferta'&&s.fase!=='pausa')return;
+  gostou(s.id,s.fase==='oferta'?'r':'a',s.t<15);
   fala('Tudo bem! Até já!');sair();
 }
 export function desistir(){
   const f=G.mis.fase;
-  if(f==='ativa'||f==='pausa'){fala('Tudo bem! Até já!');sair()}
+  if(f==='ativa'||f==='pausa'){gostou(G.mis.id,'a',G.mis.t<15);fala('Tudo bem! Até já!');sair()}
 }
 export function repetir(){
   const s=G.mis;
@@ -135,7 +139,7 @@ function premiar(){
   const s=G.mis,a=G.seeker,id=s.id;
   if(id==='labirinto')S.mazeProg=progredir(S.mazeProg,s.ajudou,5),S.maze=S.mazeProg.nivel;
   else S.nivel={...S.nivel,[id]:progredir(S.nivel?.[id],s.ajudou)};
-  saveS();objetivo(s.m);carimbar();
+  saveS();gostou(id,'t');G.ajudas++;objetivo(s.m);carimbar();
   Object.assign(s,{fase:'festa',t:0,dica:false});$('mSair').hidden=true;
   if(id==='tatu')correr(1);
   M.concluir(s.g);G.run.stars++;G.hintT=0;
@@ -190,7 +194,8 @@ export function stepMissao(dt){
   if(isCpu(G.seeker.char))return;
   if(s.varreT>0)s.varreT-=dt;
   if(s.fase==='livre'){
-    if(!S.missions)return;
+    if(!S.missions||!ligado(S.ritmo,'missoes'))return;
+    if(!S.ritmo.tudo&&!S.ritmo.vistas.includes('missoes'))s.g.espera=Math.min(s.g.espera,15);   // na estreia, chega cedo
     M.stepGatilho(s.g,dt);
     if(M.deveOferecer(s.g,livre()))oferecer();
     return;

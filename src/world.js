@@ -26,15 +26,18 @@ function place(r,o,box,taken,gap){
   return best;
 }
 
-export function makeWorld({seed,biome,night=false,fase=1},{viewW=GEN_W,viewH=GEN_H,sizeOf,outdoor,houses,furniture,maior=1}){
-  const r=mulberry(seed^0x9e3779b9),t=clamp((fase-1)/5,0,1);   // maior: amplia o lado de fora (1 = mapa comum)
-  const fora={id:0,kind:'fora',w:Math.round(viewW*(1.5+1.5*t)*maior),h:Math.round(Math.max(MIN_H,viewH*(1.5+t))*maior),spots:[],doors:[],houses:[]};
+// ajuste (ritmo.js): tamanho e número de esconderijos (fatores), casas a mais ou a menos e os limites da fase
+export function makeWorld({seed,biome,night=false,fase=1},{viewW=GEN_W,viewH=GEN_H,sizeOf,outdoor,houses,furniture,maior=1,ajuste={}}){
+  const{tamanho=1,esconderijos=1,casas=0,faseMin=1,faseMax=Infinity}=ajuste,f=clamp(fase,faseMin,faseMax);
+  const r=mulberry(seed^0x9e3779b9),t=clamp((f-1)/5,0,1);   // maior: amplia o lado de fora (1 = mapa comum)
+  const lado=(v,min)=>Math.round(Math.max(min,Math.round(v*maior)*tamanho));
+  const fora={id:0,kind:'fora',w:lado(viewW*(1.5+1.5*t),0),h:lado(Math.max(MIN_H,viewH*(1.5+t)),MIN_H),spots:[],doors:[],houses:[]};
   const areas=[fora],start={area:0,x:Math.round(fora.w/2),y:Math.round(fora.h/2)+20};
   let id=0;
   const addSpot=(a,type,size,p)=>a.spots.push({i:id++,area:a.id,type,x:p.x,y:p.y,w:size.w,h:size.h});
   const taken=[{x0:start.x-24,x1:start.x+24,y0:start.y-40,y1:start.y+16}];
 
-  const nHouses=fase<2?1:fase<4?2:3;
+  const nHouses=clamp((f<2?1:f<4?2:3)+casas,1,3);
   for(let n=0;n<nHouses;n++){
     const type=houses[r()*houses.length|0],s=sizeOf(type);
     const p=place(r,s,{x0:s.w/2+12,x1:fora.w-s.w/2-12,y0:52+s.h,y1:fora.h-24},taken,10);
@@ -45,7 +48,7 @@ export function makeWorld({seed,biome,night=false,fase=1},{viewW=GEN_W,viewH=GEN
     taken.push(footprint(house),doorZone(door),arrivalZone(door.x,door.y+14));
   }
 
-  const types=shuffle(outdoor.slice(),r),nOut=Math.round((12+3*(clamp(fase,1,6)-1))*maior);
+  const types=shuffle(outdoor.slice(),r),nOut=Math.round((12+3*(clamp(f,1,6)-1))*maior*esconderijos);
   for(let n=0;n<nOut;n++){
     const type=types[n%types.length],s=sizeOf(type);
     const p=place(r,s,{x0:7+s.w/2,x1:fora.w-7-s.w/2,y0:Math.max(52+s.h*.9,66),y1:fora.h-9},taken,4);
@@ -55,7 +58,7 @@ export function makeWorld({seed,biome,night=false,fase=1},{viewW=GEN_W,viewH=GEN
 
   const moveis=shuffle(furniture.slice(),r);let m=0;
   for(const house of fora.houses){
-    const rooms=[],count=fase>=3&&r()<.5?2:1;
+    const rooms=[],count=f>=3&&r()<.5?2:1;
     for(let n=0;n<count;n++){
       const a={id:areas.length,kind:'dentro',w:230+(r()*9|0)*10,h:170+(r()*3|0)*10,spots:[],doors:[]};
       areas.push(a);rooms.push(a);house.rooms.push(a.id);
@@ -97,15 +100,18 @@ export function pathTo(world,from,to){
 
 // cam é o canto superior esquerdo da tela no mapa. Sem dt, vai direto ao alvo.
 // teto: o que precisa aparecer inteiro abaixo do HUD ({topo,base,margem}), se o mapa deixar
-export function camera(cam,alvo,area,viewW,viewH,dt=Infinity,teto=null){
-  const k=1-Math.exp(-7*dt);
-  const axis=(pos,target,size,view,t)=>{
-    if(size<=view)return(size-view)/2;
-    let meta=clamp(target-view/2,0,size-view);
-    if(t)meta=clamp(Math.min(Math.max(meta,t.base-view),t.topo-t.margem),0,size-view);
-    return clamp(pos+(meta-pos)*k,0,size-view);
+// margem (bordas.js): quanto pode passar de cada borda, para nada ficar preso atrás de botão
+export function camera(cam,alvo,area,viewW,viewH,dt=Infinity,teto=null,margem=null){
+  const k=1-Math.exp(-7*dt),{e=0,d=0,c=0,b=0}=margem||{};
+  const axis=(pos,target,size,view,antes,depois,t)=>{
+    const min=antes?-antes:0,max=size-view+depois;
+    if(max<=min)return(size-view)/2;
+    const livre=target-view/2;
+    let meta=clamp(antes&&livre<0?livre*1.25:livre,min,max);   // com margem, chega a ela mesmo sem o bicho encostar na borda
+    if(t)meta=clamp(Math.min(Math.max(meta,t.base-view),t.topo-t.margem),min,max);
+    return clamp(pos+(meta-pos)*k,min,max);
   };
-  cam.x=axis(cam.x,alvo.x,area.w,viewW);
-  cam.y=axis(cam.y,alvo.y-10,area.h,viewH,teto);
+  cam.x=axis(cam.x,alvo.x,area.w,viewW,e,d);
+  cam.y=axis(cam.y,alvo.y-10,area.h,viewH,c,b,teto);
   return cam;
 }

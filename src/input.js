@@ -24,6 +24,8 @@ import {ICONS} from './sprites/icons.js';
 import {risadinha} from './robo-cena.js';
 import {estourar} from './graca-cena.js';
 import {disfarcar,psiu} from './disfarce-cena.js';
+import {toqueChefao,teclaChefao,acaoChefao} from './chefao-cena.js';
+import {proximoTurno} from './chefao.js';
 
 const screenPt=e=>{const r=C.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*VIEW.W,y:(e.clientY-r.top)/r.height*VIEW.H}};
 const toWorld=p=>({x:p.x+Math.round(G.cam.x),y:p.y+Math.round(G.cam.y)});
@@ -31,6 +33,7 @@ const toWorld=p=>({x:p.x+Math.round(G.cam.x),y:p.y+Math.round(G.cam.y)});
 C.addEventListener('pointerdown',e=>{
   if(e.button>0||G.plat)return;
   wake();G.input='ptr';setSel(null);const a=human(),p=screenPt(e);
+  if(G.chefao){e.preventDefault();toqueChefao(p,e.pointerId);return}
   if(pularAbertura()){e.preventDefault();return}   // "Cadê todo mundo?": um toque pula a abertura
   if(tocarNarrador(toWorld(p))){e.preventDefault();return}
   if(estourar(toWorld(p))){e.preventDefault();return}   // bolha de sabão: estoura no dedo
@@ -62,6 +65,7 @@ addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT'&&e.key!=='Escape')return;   // o adulto digitando o nome
   wake();G.input='key';const k=e.key.length===1?e.key.toLowerCase():e.key;
   if(G.plat){if(platKey(k,true,e.repeat))e.preventDefault();return}
+  if(G.chefao&&teclaChefao(k,e.repeat)){e.preventDefault();return}
   if(k==='j'){const a=human();if(a&&!e.repeat)hop(a);return}
   if(KD[k]&&direcaoPainel(...KD[k])){e.preventDefault();return}
   if(KD[k]){e.preventDefault();if(human())keys[k]=true;else if(!e.repeat)nav(KD[k][0]+KD[k][1]>0?1:-1);return}
@@ -113,7 +117,7 @@ click('bHome',toMenu);
 click('bMenu',toMenu);
 click('bAlbum',toAlbum);
 click('bBack',toMenu);
-click('bNext',()=>{G.turn++;newRound()});
+click('bNext',()=>{G.turn=proximoTurno(G.turn,!!G.chefao);newRound()});
 click('cvBtn',()=>{const f=G.coverFn;G.coverFn=null;if(f)f()});
 $('count').addEventListener('click',()=>{wake();skipCount()});
 addEventListener('resize',fit);
@@ -164,6 +168,7 @@ export function pollPad(dt){
   if(p.x||p.y||p.act||p.menu){G.input='pad';wake()}
   const naFase=!!G.plat;platPad(p.x,p.act,actDown,menuDown);if(naFase)return;   // lá dentro, o menu é a porta
   if(menuDown&&G.state!=='menu'){toMenu();return}
+  if(G.chefao&&G.chefao.fase!=='fim'){PAD.x=p.x;PAD.pDir=0;if(actDown)acaoChefao();return}
   const a=human();
   if(a){PAD.x=p.x;PAD.y=p.y;PAD.pDir=0;
     if(G.disf){PAD.segura=-1;if(actDown)psiu()}

@@ -101,5 +101,5 @@ Quem procura e entra no cano verde passa por uma fase curta, vista de lado, ante
 - [x] Disfarces
 - [x] Modo Cadê todo mundo?
 - [x] Modos de labirinto e de plataforma
-- [ ] Jogo que se ajusta sozinho
-- [ ] Chefão bonzinho
+- [x] Jogo que se ajusta sozinho
+- [x] Chefão bonzinho
