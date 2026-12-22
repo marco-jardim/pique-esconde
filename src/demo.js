@@ -11,6 +11,7 @@ import {speak} from './audio.js';
 import {progresso} from './missions.js';
 import {DEMO,AGORA} from './falas.js';
 import {cartao,barra,folha,ponto,certo,urlTile} from './tiles.js';
+import {pix} from './sprites/disfarce.js';
 
 export const DUR_DEMO=3.6;
 const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -27,7 +28,22 @@ const toca=(...alvos)=>{                       // [t,x,y] de cada toque
   for(const[t,x,y]of alvos)k.push([t-.2,x,y-8],[t,x,y],[t+.2,x,y-8]);
   return mao(k);
 };
+// primeira vez disfarçada: vira caixa, anda, o olho abre, congela e ganha o sinal de certo
+function cenaDisfarce(){
+  const anda=dy=>[[0,40,90+dy],[.8,40,90+dy],[2.2,100,90+dy]];
+  const passos=Array.from({length:6},(_,i)=>[.8+i*.24,pix('pes'+(i+1)%2)]);
+  return[
+    em(bicho('gato'),40,90,{ate:.5}),em(pix('nuvem0'),40,100,{de:.4,ate:.8,k:1.2}),
+    vai(pix('pes0'),anda(1),{troca:passos,de:.6,ate:2.2}),
+    vai(obj('caixa').c,anda(-4),{de:.6,ate:2.2}),em(obj('caixa').c,100,90,{de:2.2}),
+    vai(pix('olhos'),anda(-12),{de:.6,ate:2.2}),em(pix('fechados'),100,82,{de:2.2}),
+    em(bicho('robo'),165,95),
+    em(pix('olhoFechado'),140,55,{k:2,troca:[[1.6,pix('olhoMeio')],[2,pix('olhoAberto')]]}),
+    toca([.8,100,80])
+  ];
+}
 const CENAS={
+  disfarce:cenaDisfarce,
   formigas:()=>[em(q('formigueiro','parado'),145,90),vai(q('formiga','parada'),[[0,35,88],[1.3,35,88],[2.9,120,88]],{k:1.6,troca:[[1.3,q('formiga','andando')]]}),toca([1,35,74])],
   besouros:()=>[em(q('florAzul','parada'),140,100,{troca:[[2.8,q('florAzul','festa')]]}),em(q('florVermelha','parada'),90,100),vai(q('besouroAzul','parado'),[[0,30,92],[1.3,30,92],[2.8,140,62]],{k:1.5}),toca([1,30,78])],
   tatu:()=>[...[[60,1.5],[100,2],[140,2.6]].map(([x,t])=>em(q('argola','girando'),x,88,{ate:t})),vai(q('tatu','parado'),[[0,20,90],[1,20,90],[2.9,165,90]],{troca:[[1,q('tatu','correndo')]]}),toca([1,165,60])],
@@ -82,7 +98,7 @@ let D=null,C=null;
 export function abrirDemo(id,fim){
   $('demo').hidden=false;$('demo').dataset.id=id;
   D={t:0,fim,l:preparar($('dPalco'),[...CENAS[id](),em(certo(),160,28,{de:3})])};
-  speak(DEMO[id],true);speak(AGORA,true);
+  if(DEMO[id]){speak(DEMO[id],true);speak(AGORA,true)}   // a do disfarce não tem fala
 }
 export function fecharDemo(){D=null;$('demo').hidden=true;$('dPalco').textContent=''}
 export function pularDemo(){if(!D)return false;const f=D.fim;fecharDemo();f();return true}
@@ -92,7 +108,7 @@ export function stepDemo(dt){
   if(C){C.t+=dt;mostrar(C.l,C.t);if(C.t>2.6)fecharCarimbo()}
   if(!D)return;
   D.t+=dt;mostrar(D.l,D.t);
-  if(D.t>=DUR_DEMO)pularDemo();
+  if(D.t>=($('demo').dataset.id==='disfarce'?4:DUR_DEMO))pularDemo();
 }
 
 /* ---- objetivo em ícones no banner: um por passo, aceso quando feito, e o destino */

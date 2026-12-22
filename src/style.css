@@ -128,7 +128,7 @@ box-shadow:0 0 0 calc(var(--u)*1) var(--ink),0 calc(var(--u)*3) 0 0 var(--sun-d)
 .ctl.on{background:var(--sun)}
 .ctl:focus-visible{outline:calc(var(--u)*1) solid #fff;outline-offset:calc(var(--u)*2)}
 .ctl svg{width:55%;height:55%;pointer-events:none}
-#bPulo{right:calc(var(--u)*4);bottom:calc(var(--u)*34);width:max(64px,calc(var(--u)*24));height:max(64px,calc(var(--u)*24))}
+#bPulo{right:calc(var(--u)*4);bottom:calc(var(--u)*4 + max(64px,calc(var(--u)*22)) + max(8px,calc(var(--u)*4)));width:max(64px,calc(var(--u)*24));height:max(64px,calc(var(--u)*24))}
 #pEsq,#pDir{bottom:calc(var(--u)*5);width:max(64px,calc(var(--u)*30));height:max(64px,calc(var(--u)*30))}
 #pEsq{left:calc(var(--u)*3)}
 #pDir{left:calc(var(--u)*6 + max(64px,calc(var(--u)*30)))}
@@ -215,3 +215,6 @@ box-shadow:0 0 0 calc(var(--u)*1) var(--ink),0 calc(var(--u)*3) 0 0 var(--sun-d)
 #bRiso svg.usado{opacity:.22;filter:grayscale(1)}
 #bRiso.espera{opacity:.6}
 #bRiso:disabled{cursor:default}
+/* máscara do disfarce: no canto de baixo, na coluna à esquerda do pulo, para nunca encostar nele */
+#bDisf{right:calc(var(--u)*4 + max(64px,calc(var(--u)*24)) + max(8px,calc(var(--u)*4)));bottom:calc(var(--u)*4);width:max(64px,calc(var(--u)*24));height:max(64px,calc(var(--u)*24))}
+#bDisf img{width:75%;height:75%;object-fit:contain;pointer-events:none}
