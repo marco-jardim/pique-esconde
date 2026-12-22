@@ -18,6 +18,7 @@ import {setBtn,iconLabels,dezQuadro,hideClue} from './aprender.js';
 import {setupSurprises,surprisesIn,goSurprise} from './scenes.js';
 import {ocupa} from './surprises.js';
 import {renderAlbum} from './album.js';
+import {novaRodada,modal,palpiteErrado} from './narrador.js';
 
 /* ----------------------------------------------------------------- fases */
 const sizeOf=type=>{const o=obj(type);return{w:o.w,h:o.h}};
@@ -48,8 +49,8 @@ function lvlName(){const Lv=G.lvl;return'FASE '+G.run.fase+' · '+BIO[Lv.biome].
 /* ---------------------------------------------------------------- telas */
 const SCR=['menu','pick','cover','count','result','album'];
 let SEL=null;
-function curScreen(){for(const s of SCR)if(!$(s).hidden)return $(s);return null}
-function focusables(){const s=curScreen();return s?[...s.querySelectorAll('button:not(:disabled)')]:[]}
+function curScreen(){for(const s of SCR.concat('mOferta','mPainel'))if(!$(s).hidden)return $(s);return null}
+function focusables(){const s=curScreen();return s?[...s.querySelectorAll('button:not(:disabled):not([hidden])')]:[]}
 export function setSel(el){if(SEL)SEL.classList.remove('sel');SEL=el||null;if(SEL)SEL.classList.add('sel')}
 export function nav(d){const f=focusables();if(!f.length)return;let i=f.indexOf(SEL);i=i<0?0:(i+d+f.length)%f.length;setSel(f[i]);sfx.step()}
 export function activate(){
@@ -66,7 +67,7 @@ function banner(ch,txt){$('bIcon').src=SPR[ch].url;$('bTxt').textContent=txt}
 export function optLabels(){iconLabels()}
 function reset(){G.gen++;G.timers=[];G.tweens=[];G.parts=[];G.busy=false;G.hid=-1;G.tries=0;G.cnt=null;G.hover=G.keyHot=null;
   G.pending=G.trans=G.hold=null;G.arrowT=0;hush();
-  G.timer=G.fruits=G.fly=G.clue=null;G.clueN=G.hudH=0;hideClue();
+  G.timer=G.fruits=G.fly=G.clue=null;G.clueN=G.hudH=0;hideClue();novaRodada();
   try{speechSynthesis.cancel()}catch{/* recurso opcional indisponível */}}
 
 export function toMenu(){
@@ -76,7 +77,7 @@ export function toMenu(){
   G.actors=ANIMALS.map((c,i)=>{const a=mkActor(c,s.x+(i-(ANIMALS.length-1)/2)*40,s.y+rnd(-10,20));a.wander=rnd(.3,2);return a});
   G.hider=G.seeker=null;optLabels();show('menu');
 }
-export function toAlbum(){G.state='album';renderAlbum();show('album')}
+export function toAlbum(){G.state='album';renderAlbum(0);show('album')}
 export function showPick(){
   G.state='pick';
   $('pickT').textContent=G.mode==='2p'?'JOGADOR '+(G.pickIdx+1)+': ESCOLHA SEU BICHO':'ESCOLHA SEU BICHO';
@@ -146,7 +147,7 @@ function check(s,cb){
     if(s.checked){G.busy=false;if(cb)cb();return}
     G.tries++;
     if(s.i===G.hid){found(s);return}
-    s.checked=true;sfx.empty();
+    s.checked=true;sfx.empty();palpiteErrado();
     G.parts.push({kind:pick(BIO[G.lvl.biome].crit),area:s.area,x:s.x,y:s.y-s.h*.6,t:0,dir:Math.random()<.5?-1:1});
     if(isCpu(G.seeker.char))say('?',G.seeker,.7);
     G.hintT=Math.min(G.hintT,6);
@@ -223,7 +224,7 @@ function cpuSeek(){
 
 /* ---------------------------------------------------------- o que tocar */
 export function human(){
-  if(G.busy||G.trans)return null;
+  if(G.busy||G.trans||modal())return null;
   if(G.state==='hiding')return G.hider;
   if(G.state==='seeking'&&!isCpu(G.seeker.char))return G.seeker;
   return null;

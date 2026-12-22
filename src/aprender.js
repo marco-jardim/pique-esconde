@@ -9,6 +9,7 @@ import {SPR} from './sprites/chars.js';
 import {TRAITS} from './sprites/traits.js';
 import {ICONS,mancha} from './sprites/icons.js';
 import {timeUp,confetti} from './rounds.js';
+import {pausado,repetir} from './narrador.js';
 
 /* ------------------------------------------------------- botões sem leitura */
 export function setBtn(id,icon,txt){
@@ -25,14 +26,16 @@ export function iconLabels(){
   const t=S.timer===180?180:S.timer===90?90:0;
   setBtn('oTime',ICONS['t'+t],'TEMPO: '+{0:'NÃO',180:'LONGO',90:'CURTO'}[t]);
   setBtn('oFruit',S.fruits?ICONS.frutas:ICONS.semFrutas,'FRUTAS: '+(S.fruits?'SIM':'NÃO'));
+  setBtn('oMiss',S.missions?ICONS.missoes:ICONS.semMissoes,'MISSÕES: '+(S.missions?'SIM':'NÃO'));
 }
 // contagem: cada número acende uma bolinha
 export function dezQuadro(n){[...$('dez').children].forEach((d,i)=>d.classList.toggle('on',i<n))}
 
 /* ------------------------------------------------------------------ pistas */
 export function hideClue(){G.clueT=0;$('clue').hidden=true}
-// mostra e fala a pista atual; também serve para repetir
+// mostra e fala a pista atual; também serve para repetir (com missão, repete a instrução dela)
 export function showClue(){
+  if(repetir())return;
   const c=G.clue;if(!c||G.state!=='seeking')return;
   const el=$('clue');el.dataset.kind=c.kind;el.dataset.icon=c.icon||'';el.dataset.cor=c.cor||'';
   $('clueWho').src=SPR[G.hider.char].url;$('clueIc').src=c.cor?mancha(c.hex):ICONS[c.icon];$('clueTxt').textContent=c.fala;
@@ -57,5 +60,5 @@ export function stepAprender(dt){
   if(G.clueT>0){G.clueT-=dt;if(G.clueT<=0)hideClue()}
   if(G.state!=='seeking'||isCpu(G.seeker.char))return;
   takeFruits();
-  if(stepTimer(G.timer,dt,!G.busy&&!G.trans&&!G.sur.cena&&!document.hidden))timeUp();
+  if(stepTimer(G.timer,dt,!G.busy&&!G.trans&&!G.sur.cena&&!pausado()&&!document.hidden))timeUp();
 }

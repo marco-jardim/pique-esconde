@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------- som */
-export const S={sound:true,hints:true,timer:0,fruits:true};
+export const S={sound:true,hints:true,timer:0,fruits:true,missions:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem('pique-esconde')||'{}'))}catch{/* recurso opcional indisponível */}
 export function saveS(){try{localStorage.setItem('pique-esconde',JSON.stringify(S))}catch{/* recurso opcional indisponível */}}
 export let AC=null;

@@ -14,6 +14,8 @@ import {fit,draw} from './render.js';
 import {PAD,pollPad,holdStep} from './input.js';
 import {stepSurprises,plantSurprise} from './scenes.js';
 import {stepAlbum} from './album.js';
+import {stepMissao,pausado,iniciarMissao} from './narrador.js';
+import {alvo} from './missions.js';
 
 /* ------------------------------------------------------------- atualizar */
 const wrap=(v,from,size)=>from+((v-from)%size+size)%size;
@@ -44,9 +46,10 @@ function update(dt){
   if(G.arrowT>0)G.arrowT-=dt;
   if(G.state==='hiding'&&G.cnt&&!G.sur.cena){const c=G.cnt;c.t-=dt;    // a contagem espera a surpresa
     if(c.t<=0){if(c.n<10){c.n++;c.t=1;say(String(c.n),G.seeker);sfx.count(c.n);speak(NUM[c.n-1])}else{c.t=1e9;say('...',G.seeker)}}}
-  if(G.state==='seeking'&&!G.sur.cena&&S.hints&&!isCpu(G.seeker.char)&&G.hid>=0){
+  if(G.state==='seeking'&&!G.sur.cena&&!pausado()&&S.hints&&!isCpu(G.seeker.char)&&G.hid>=0){
     G.hintT+=dt;if(G.hintT>13){G.hintT=6;giveHint()}}
   stepAprender(dt);
+  stepMissao(dt);
   follow(dt);
   for(let i=G.parts.length-1;i>=0;i--){const p=G.parts[i];p.t+=dt;
     if(p.kind==='conf'){p.x+=p.vx*dt+Math.sin(p.t*6+p.vy)*.3;p.y+=p.vy*dt;if(p.y>G.cam.y+VIEW.H+4)G.parts.splice(i,1)}
@@ -67,3 +70,5 @@ function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;for(let i=0;i<G
 buildChars();buildMisc();buildFruits();buildIcons();fit();toMenu();requestAnimationFrame(frame);
 window.PE={G,S,T,BIO,obj,loadLevel,PAD,VIEW,newRound,toMenu};
 window.PE.plantSurprise=plantSurprise;
+window.PE.missao=iniciarMissao;                                      // começa uma missão específica
+window.PE.alvo=()=>G.mis.m?alvo(G.mis.m,G.seeker):null;            // o próximo passo dela

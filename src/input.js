@@ -7,6 +7,8 @@ import {human,thingAt,nearThing,act,goPoint,toMenu,showPick,newRound,skipCount,a
 import {fit} from './render.js';
 import {nextTempo} from './timer.js';
 import {showClue} from './aprender.js';
+import {aceitar,recusar,desistir,pedirPausa,tocarNarrador} from './narrador.js';
+import {virar} from './album.js';
 
 const screenPt=e=>{const r=C.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*VIEW.W,y:(e.clientY-r.top)/r.height*VIEW.H}};
 const toWorld=p=>({x:p.x+Math.round(G.cam.x),y:p.y+Math.round(G.cam.y)});
@@ -14,6 +16,7 @@ const toWorld=p=>({x:p.x+Math.round(G.cam.x),y:p.y+Math.round(G.cam.y)});
 C.addEventListener('pointerdown',e=>{
   if(e.button>0)return;
   wake();G.input='ptr';setSel(null);const a=human(),p=screenPt(e);
+  if(tocarNarrador(toWorld(p))){e.preventDefault();return}
   if(!a){if((G.busy||G.trans)&&G.state==='seeking'&&!isCpu(G.seeker.char))G.pending={...toWorld(p),area:G.view};return}
   e.preventDefault();
   const t=goPoint(a,toWorld(p));
@@ -41,6 +44,7 @@ addEventListener('keydown',e=>{
   wake();G.input='key';const k=e.key.length===1?e.key.toLowerCase():e.key;
   if(KD[k]){e.preventDefault();if(human())keys[k]=true;else if(!e.repeat)nav(KD[k][0]+KD[k][1]>0?1:-1);return}
   if(k==='Escape'){toMenu();return}
+  if(k==='x'){if(!e.repeat)pedirPausa();return}   // desistir da missão
   if(k===' '||k==='Enter'){
     e.preventDefault();if(e.repeat)return;
     const a=human();
@@ -59,7 +63,14 @@ click('oSnd',()=>{S.sound=!S.sound;saveS();optLabels();sfx.sel()});
 click('bSnd',()=>{S.sound=!S.sound;saveS();optLabels();sfx.sel()});
 click('oTime',()=>{S.timer=nextTempo(S.timer);saveS();optLabels()});
 click('oFruit',()=>{S.fruits=!S.fruits;saveS();optLabels()});
-$('banner').addEventListener('click',()=>{wake();showClue()});   // repete a pista
+$('banner').addEventListener('click',()=>{wake();showClue()});   // repete a pista ou a missão
+click('mSim',aceitar);
+click('mNao',recusar);
+click('mSair',desistir);
+click('mFecha',desistir);
+click('oMiss',()=>{S.missions=!S.missions;saveS();optLabels()});
+click('bPrev',()=>virar(-1));
+click('bFwd',()=>virar(1));
 click('bHome',toMenu);
 click('bMenu',toMenu);
 click('bAlbum',toAlbum);
@@ -72,7 +83,12 @@ addEventListener('resize',fit);
 /* ---- controle (Gamepad API). O 8BitDo M30 não tem analógico: conforme o modo em que é ligado,
     o direcional chega como botões 12-15 (mapeamento "standard", modo X-input/Switch), como eixos 0/1
     ou como um eixo "hat" único (D-input). Lemos as três formas. Qualquer botão de ação serve. */
-export const PAD={seen:false,rest:{},hat:{},pAct:false,pMenu:false,pDir:0,rep:0,x:0,y:0,n:0};
+export const PAD={seen:false,rest:{},hat:{},pAct:false,pMenu:false,pDir:0,rep:0,x:0,y:0,n:0,segura:-1};
+// ação segurada por 1 s sem nada por perto abre continuar/desistir; -1 espera um novo aperto
+function segurar(a,dt,act){
+  if(!act||PAD.segura<0||nearThing(a)){PAD.segura=-1;return}
+  PAD.segura+=dt;if(PAD.segura>=1){PAD.segura=-1;pedirPausa()}
+}
 const HX=[0,1,1,1,0,-1,-1,-1],HY=[-1,-1,0,1,1,1,0,-1];
 function readPads(){
   let x=0,y=0,act=false,menu=false,n=0,list;
@@ -109,7 +125,9 @@ export function pollPad(dt){
   if(p.x||p.y||p.act||p.menu){G.input='pad';wake()}
   if(menuDown&&G.state!=='menu'){toMenu();return}
   const a=human();
-  if(a){PAD.x=p.x;PAD.y=p.y;PAD.pDir=0;if(actDown){const t=nearThing(a);if(t)act(a,t);else showClue()}return}
+  if(a){PAD.x=p.x;PAD.y=p.y;PAD.pDir=0;
+    if(actDown){const t=nearThing(a);PAD.segura=t?-1:0;if(t)act(a,t);else showClue()}else segurar(a,dt,p.act);
+    return}
   const dir=p.x>0||p.y>0?1:p.x<0||p.y<0?-1:0;
   if(dir&&dir!==PAD.pDir){nav(dir);PAD.rep=.35}
   else if(dir){PAD.rep-=dt;if(PAD.rep<=0){nav(dir);PAD.rep=.22}}

@@ -24,6 +24,11 @@ function extent(id){
 }
 const EXT=Object.fromEntries(IDS.map(id=>[id,extent(id)]));
 export const ocupa=it=>{const e=EXT[it.id];return{x0:it.x+e.x0,x1:it.x+e.x1,y0:it.y-e.h,y1:it.y}};
+// luz da noite: elipse que cobre a surpresa inteira (na cena, somando todos os quadros)
+export function luzDe(it,emCena){
+  const b=emCena?ocupa(it):{x0:it.x-it.w/2,x1:it.x+it.w/2,y0:it.y-it.h,y1:it.y};
+  return{x:(b.x0+b.x1)/2,y:(b.y0+b.y1)/2,rx:Math.round((b.x1-b.x0)*.95),ry:Math.round((b.y1-b.y0)*.95)};
+}
 export const cabe=(id,bioma)=>{const b=SURPRISES[id].bioma;return!b||b.includes(bioma)};
 
 // o que não pode ser tapado: ponto de partida, esconderijos, casas, portas e a chegada de quem sai
