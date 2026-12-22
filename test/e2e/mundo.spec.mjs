@@ -77,7 +77,7 @@ test('a câmera rola nos quatro sentidos ao andar', async ({ page }) => {
 test('segurar o dedo faz o bicho continuar andando', async ({ page }) => {
   const box = await page.locator('#c').boundingBox();
   const x0 = await page.evaluate(() => window.PE.G.hider.x);
-  await page.evaluate(() => { for (const a of window.PE.G.world.areas) a.spots.length = 0; window.PE.G.world.areas[0].houses.length = 0; });
+  await page.evaluate(() => { for (const a of window.PE.G.world.areas) a.spots.length = 0; window.PE.G.world.areas[0].houses.length = 0; window.PE.G.sur.itens.length = 0; });
   await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.55);
   await page.mouse.down();
   // um toque só andaria até o ponto inicial; segurando, passa dele junto com a câmera

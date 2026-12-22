@@ -10,6 +10,14 @@ import {SPD,mkActor,walkTo,enter,lookAt} from './actors.js';
 import {makeWorld,pathTo,cpuPlan,bounds,GEN_W,GEN_H} from './world.js';
 import {CONTENT} from './content.js';
 import {paintRoom} from './rooms.js';
+import {mkTimer} from './timer.js';
+import {makeFruits} from './fruits.js';
+import {ICONS} from './sprites/icons.js';
+import {calmo,timerHead} from './hud.js';
+import {setBtn,iconLabels,dezQuadro,hideClue} from './aprender.js';
+import {setupSurprises,surprisesIn,goSurprise} from './scenes.js';
+import {ocupa} from './surprises.js';
+import {renderAlbum} from './album.js';
 
 /* ----------------------------------------------------------------- fases */
 const sizeOf=type=>{const o=obj(type);return{w:o.w,h:o.h}};
@@ -26,6 +34,7 @@ export function loadLevel(Lv){
   if(B.amb==='leaf')for(let i=0;i<9;i++)G.amb.push({k:'leaf',...at(),v:rnd(8,16),ph:rnd(0,9),c:pick(['#e8483f','#f2a03d','#ffd23f'])});
   if(Lv.night)for(let i=0;i<12;i++)G.amb.push({k:'fire',...at(),v:0,ph:rnd(0,9)});
   G.focus=null;G.view=0;G.cam.x=G.cam.y=0;follow(Infinity);
+  setupSurprises();
 }
 // "Roguelike": cada partida tem uma semente; cada fase sorteia bioma, hora do dia e um mapa maior.
 function startRun(){G.run={seed:1000+(Math.random()*9000|0),fase:0,stars:0,last:null}}
@@ -37,7 +46,7 @@ function nextLevel(){
 function lvlName(){const Lv=G.lvl;return'FASE '+G.run.fase+' · '+BIO[Lv.biome].nome+(Lv.night?' · NOITE':'')}
 
 /* ---------------------------------------------------------------- telas */
-const SCR=['menu','pick','cover','count','result'];
+const SCR=['menu','pick','cover','count','result','album'];
 let SEL=null;
 function curScreen(){for(const s of SCR)if(!$(s).hidden)return $(s);return null}
 function focusables(){const s=curScreen();return s?[...s.querySelectorAll('button:not(:disabled)')]:[]}
@@ -54,10 +63,10 @@ function show(name){
   setSel(null);if(G.input!=='ptr'){const f=focusables();if(f.length)setSel(f[0])}
 }
 function banner(ch,txt){$('bIcon').src=SPR[ch].url;$('bTxt').textContent=txt}
-export function optLabels(){$('oHint').textContent='DICAS: '+(S.hints?'SIM':'NÃO');
-  $('oSnd').textContent='SOM: '+(S.sound?'SIM':'NÃO');$('bSnd').textContent=S.sound?'SOM':'MUDO'}
+export function optLabels(){iconLabels()}
 function reset(){G.gen++;G.timers=[];G.tweens=[];G.parts=[];G.busy=false;G.hid=-1;G.tries=0;G.cnt=null;G.hover=G.keyHot=null;
   G.pending=G.trans=G.hold=null;G.arrowT=0;hush();
+  G.timer=G.fruits=G.fly=G.clue=null;G.clueN=G.hudH=0;hideClue();
   try{speechSynthesis.cancel()}catch{/* recurso opcional indisponível */}}
 
 export function toMenu(){
@@ -67,6 +76,7 @@ export function toMenu(){
   G.actors=ANIMALS.map((c,i)=>{const a=mkActor(c,s.x+(i-(ANIMALS.length-1)/2)*40,s.y+rnd(-10,20));a.wander=rnd(.3,2);return a});
   G.hider=G.seeker=null;optLabels();show('menu');
 }
+export function toAlbum(){G.state='album';renderAlbum();show('album')}
 export function showPick(){
   G.state='pick';
   $('pickT').textContent=G.mode==='2p'?'JOGADOR '+(G.pickIdx+1)+': ESCOLHA SEU BICHO':'ESCOLHA SEU BICHO';
@@ -75,7 +85,7 @@ export function showPick(){
     const im=document.createElement('img');im.src=SPR[c].url;im.alt='';b.appendChild(im);
     if(G.mode==='2p'&&G.pickIdx===1&&c===G.p[0])b.disabled=true;
     b.addEventListener('click',()=>{wake();sfx.sel();picked(c)});row.appendChild(b)});
-  show('pick');
+  show('pick');speak(G.pickIdx?'Agora o outro! Escolha seu bichinho!':'Escolha seu bichinho!');
 }
 function picked(c){
   if(G.mode==='2p'){if(G.pickIdx===0){G.p[0]=c;G.pickIdx=1;showPick();return}G.p[1]=c}
@@ -87,7 +97,7 @@ function showCover(lines,btn,fn){
   lines.forEach(l=>{const d=document.createElement('div');d.className=l.img?'line':'line head';
     if(l.img){const im=document.createElement('img');im.src=l.img;im.alt='';d.appendChild(im)}
     const sp=document.createElement('span');sp.textContent=l.txt;d.appendChild(sp);body.appendChild(d)});
-  $('cvBtn').textContent=btn;G.coverFn=fn;show('cover');
+  setBtn('cvBtn',ICONS.seguir,btn);G.coverFn=fn;show('cover');
 }
 
 /* -------------------------------------------------------------- rodadas */
@@ -96,9 +106,10 @@ export function newRound(){
   const hc=G.p[G.turn%2],sc=G.p[(G.turn+1)%2],s=G.world.start;
   G.hider=mkActor(hc,s.x,s.y);G.seeker=mkActor(sc,s.x,s.y+8);G.hider.vis=G.seeker.vis=false;
   G.actors=[G.hider,G.seeker];
+  if(S.fruits&&!isCpu(sc))G.fruits=makeFruits(G.world,G.lvl.seed,G.sur.itens.map(ocupa));
   if(isCpu(hc)){G.hid=Math.random()*G.spots.length|0;startCount()}
   else if(isCpu(sc)){beginHiding();toast(lvlName())}
-  else{G.state='cover';showCover([{txt:lvlName()},{img:SPR[sc].coverUrl,txt:'FECHA OS OLHOS!'},{img:SPR[hc].url,txt:'VAI SE ESCONDER!'}],'COMEÇAR',beginHiding)}
+  else{G.state='cover';showCover([{txt:lvlName()},{img:SPR[sc].coverUrl,txt:'FECHA OS OLHOS!'},{img:SPR[hc].url,txt:'VAI SE ESCONDER!'}],'COMEÇAR',beginHiding);speak('Feche os olhos!')}
 }
 function beginHiding(){
   G.state='hiding';G.hider.vis=true;G.focus=G.hider;follow(Infinity);banner(G.hider.char,'ESCONDA-SE!');show(null);
@@ -111,14 +122,14 @@ function hideAt(s){
     after(.9,()=>{G.busy=false;
       if(isCpu(G.seeker.char)){const r=G.seeker;r.cover=false;say('LÁ VOU EU!',r,1.2);sfx.go();speak('Lá vou eu!');
         G.state='seeking';banner(r.char,'PROCURANDO...');lookAt(r);after(1.3,cpuSeek)}
-      else{G.state='cover';showCover([{img:SPR[G.seeker.char].url,txt:'PRONTO! CHAMA QUEM VAI PROCURAR'}],'CHEGUEI!',startCount)}
+      else{G.state='cover';showCover([{img:SPR[G.seeker.char].url,txt:'PRONTO! CHAMA QUEM VAI PROCURAR'}],'CHEGUEI!',startCount);speak('Chama quem vai procurar!')}
     })});
 }
 function startCount(){
   G.state='count';const el=$('num');el.className='shadow';$('cntL').textContent=lvlName();show('count');
-  const gen=G.gen;let n=0;
+  const gen=G.gen;let n=0;dezQuadro(0);
   const tick=()=>{if(gen!==G.gen||G.state!=='count')return;n++;
-    if(n<=10){el.textContent=n;sfx.count(n);speak(NUM[n-1]);after(.85,tick)}
+    if(n<=10){el.textContent=n;dezQuadro(n);sfx.count(n);speak(NUM[n-1]);after(.85,tick)}
     else{el.className='shadow go';el.textContent='LÁ VOU EU!';sfx.go();speak('Lá vou eu!');after(1.1,beginSeeking)}};
   tick();
 }
@@ -126,6 +137,7 @@ function beginSeeking(){
   if(G.state==='seeking')return;
   G.state='seeking';G.busy=false;G.hintT=0;const a=G.seeker,s=G.world.start;a.vis=true;a.cover=false;a.area=0;a.x=s.x;a.y=s.y;
   G.focus=a;follow(Infinity);banner(a.char,'PROCURE!');show(null);
+  G.timer=mkTimer(S.timer);speak('Agora procure!',true);
 }
 export function skipCount(){if(G.state!=='count')return;G.gen++;G.timers=[];try{speechSynthesis.cancel()}catch{/* recurso opcional indisponível */}beginSeeking()}
 function check(s,cb){
@@ -141,7 +153,7 @@ function check(s,cb){
     after(.35,()=>{G.busy=false;if(cb)cb()});
   });
 }
-function confetti(area){
+export function confetti(area){
   const cols=['#ffd23f','#ff5a5a','#5ff0ff','#f7a8b8','#ffffff','#9be07a'];
   for(let i=0;i<70;i++)G.parts.push({kind:'conf',area,x:G.cam.x+rnd(0,VIEW.W),y:G.cam.y+rnd(-40,0),vx:rnd(-12,12),vy:rnd(40,90),c:pick(cols),t:0});
 }
@@ -152,7 +164,7 @@ function popOut(s,done){
   tween(.4,p=>{h.x=x0+(x1-x0)*p;h.y=y0+(y1-y0)*p;h.z=Math.sin(p*Math.PI)*10},()=>{h.z=0;done()});
 }
 function found(s){
-  G.state='found';const h=G.hider,k=G.seeker;
+  G.state='found';const h=G.hider,k=G.seeker;hideClue();
   sfx.found();speak(isCpu(k.char)?'Achei você!':'Achou!');say(isCpu(k.char)?'ACHEI!':'ACHOU!',k,2.2);
   popOut(s,()=>{h.joy=k.joy=true});
   confetti(s.area);
@@ -168,13 +180,32 @@ function giveUp(){
     lookAt(h,()=>{sfx.found();speak('Você ganhou!');popOut(s,()=>{h.joy=true});after(.6,()=>confetti(s.area));after(2.8,()=>showResult(true))});
   });
 }
-function showResult(gaveUp){
-  hush();const cpuFound=isCpu(G.seeker.char)&&!gaveUp;
-  $('resT').textContent=gaveUp?'VOCÊ GANHOU!':cpuFound?'O ROBÔ ACHOU!':'ACHOU!';
-  const st=$('stars');st.textContent='';const q=G.tries/G.spots.length,n=gaveUp||q<=.35?3:q<=.7?2:1;
-  if(!cpuFound){G.run.stars+=n;for(let i=0;i<3;i++){const im=document.createElement('img');im.src=MISC.star;im.alt='';if(i>=n)im.className='off';st.appendChild(im)}}
-  $('resS').textContent='FASE '+G.run.fase+' · TENTATIVAS: '+G.tries+' · ESTRELAS: '+G.run.stars;
-  show('result');$('hud').hidden=true;
+// acabou o tempo: a lagarta vira borboleta, voa até o esconderijo e todo mundo comemora
+export function timeUp(){
+  if(G.state!=='seeking')return;
+  const h=G.hider,k=G.seeker,s=G.spots[G.hid],from=timerHead(),calm=calmo();
+  G.state='found';G.hold=G.pending=null;G.arrowT=0;hideClue();hush();
+  k.tx=k.goal=null;k.moving=false;
+  const corta=s.area!==G.view;h.area=s.area;h.x=s.x;h.y=s.y-1;G.focus=h;if(corta)follow(Infinity);
+  const x0=G.cam.x+from.x,y0=G.cam.y+from.y,y1=s.y-s.h-2;
+  const voa=p=>{G.fly={area:s.area,x:x0+(s.x-x0)*p+(calm?0:Math.sin(p*Math.PI*4)*8*(1-p)),y:y0+(y1-y0)*p}};
+  voa(0);
+  tween(calm?.6:1.8,voa,()=>{
+    sfx.found();speak('Acabou o tempo! Olha eu aqui!');popOut(s,()=>{h.joy=k.joy=true});confetti(s.area);
+    after(3.2,()=>showResult(false,true));
+  });
+}
+function addStar(cls){const im=document.createElement('img');im.src=MISC.star;im.alt='';if(cls)im.className=cls;$('stars').appendChild(im)}
+function showResult(gaveUp,acabou){
+  hush();hideClue();const cpuFound=isCpu(G.seeker.char)&&!gaveUp&&!acabou;
+  $('resT').textContent=acabou?'QUE FESTA!':gaveUp?'VOCÊ GANHOU!':cpuFound?'O ROBÔ ACHOU!':'ACHOU!';
+  $('stars').textContent='';const q=G.tries/G.spots.length,n=acabou?1:gaveUp||q<=.35?3:q<=.7?2:1;
+  if(!cpuFound){G.run.stars+=n;for(let i=0;i<(acabou?1:3);i++)addStar(i>=n?'off':'')}
+  if(G.fruits&&G.fruits.done)addStar('extra');   // já somada quando pegou a última fruta
+  const duo=$('duo');duo.textContent='';
+  if(acabou)for(const c of[G.hider.char,G.seeker.char]){const im=document.createElement('img');im.src=SPR[c].url;im.alt='';duo.appendChild(im)}
+  $('resS').textContent='FASE '+G.run.fase+(acabou?'':' · TENTATIVAS: '+G.tries)+' · ESTRELAS: '+G.run.stars;
+  show('result');$('hud').hidden=true;speak('Vamos brincar de novo?',true);
 }
 // o robô anda até a área, porta por porta
 function goArea(a,area,then){
@@ -204,16 +235,19 @@ export function thingAt(x,y){
   for(const s of A.spots)hit(s,s.x-s.w/2-4,s.x+s.w/2+4,s.y-s.h-4,s.y+5,s.y);
   if(A.houses)for(const h of A.houses)hit(h.door,h.x-h.w/2,h.x+h.w/2,h.y-h.h,h.y+8,h.y);
   else for(const d of A.doors)hit(d,d.x-20,d.x+20,d.y-26,d.y+12,d.y);
+  for(const s of surprisesIn(A.id))hit(s,s.x-s.w/2,s.x+s.w/2,s.y-s.h,s.y+5,s.y);
   return best;
 }
 export function nearThing(a){
   const A=G.world.areas[a.area];let best=null,bd=1e9;
   for(const s of A.spots){const dx=Math.max(0,Math.abs(a.x-s.x)-s.w/2),dy=a.y-(s.y+5),d=Math.hypot(dx,dy*1.2);if(d<16&&d<bd){bd=d;best=s}}
   for(const o of A.doors){const d=Math.hypot(a.x-o.x,a.y-o.y);if(d<18&&d<bd){bd=d;best=o}}
+  for(const s of surprisesIn(a.area)){const d=Math.hypot(Math.max(0,Math.abs(a.x-s.x)-s.w/2),(a.y-(s.y+5))*1.2);if(d<16&&d<bd){bd=d;best=s}}
   return best;
 }
 export function act(a,t){
   if(!a||!t)return;
+  if(t.sur){goSurprise(a,t);return}
   if(t.to!==undefined){walkTo(a,t.x,t.y,()=>enter(a,t));return}
   const fn=G.state==='hiding'?()=>hideAt(t):()=>check(t);
   walkTo(a,t.x,t.y+5,fn);
