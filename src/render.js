@@ -11,6 +11,7 @@ import {drawHud,drawFruit,drawFly} from './hud.js';
 import {surpriseList,surpriseLights} from './scenes.js';
 import {missionList,missionLights,drawNarrador,alvoSeta} from './narrador.js';
 import {drawPlat} from './platview.js';
+import {desenharRobo,roboList,roboTopo} from './robo-cena.js';
 
 const SHADOW='rgba(25,30,60,.24)';
 let NIGHT=null;
@@ -25,6 +26,7 @@ export function fit(){
 
 function shadow(x,y,rx,ry){fe(X,x,y,rx,ry,SHADOW)}
 function drawActor(a){
+  if(a.pose){shadow(a.x,a.y,7,2);desenharRobo(a);return}
   const s=SPR[a.char];let img=s.f[0],bob=0;
   if(a.cover)img=s.cover;
   else if(a.moving){const k=(a.t*9|0)%4;img=s.f[[0,1,0,2][k]];bob=k%2}
@@ -115,6 +117,7 @@ export function draw(){
   if(out)for(const h of A.houses)if(seen(h.x-h.w/2,h.x+h.w/2,h.y-h.h-16,h.y+6))list.push([h.y,drawHouse,h]);
   surpriseList(list,A,seen);
   missionList(list,A,seen);
+  roboList(list,A);
   for(const a of G.actors)if(a.vis&&a.area===A.id&&seen(a.x-10,a.x+10,a.y-32,a.y+4))list.push([a.y,drawActor,a]);
   if(out&&G.fruits&&(G.state==='seeking'||G.state==='found'))for(const f of G.fruits.items)if(!f.got&&seen(f.x-8,f.x+8,f.y-14,f.y+3))list.push([f.y,drawFruit,f]);
   list.sort((p,q)=>p[0]-q[0]);
@@ -131,6 +134,7 @@ export function draw(){
   for(const p of G.parts)if(p.area===A.id&&seen(p.x-60,p.x+60,p.y-90,p.y+40))drawPart(p);
   drawFly();
   drawNarrador(A);
+  roboTopo(A);
   X.restore();
   if(!G.trans)ajudaArrow(cx,cy);
   if(G.arrowT>0&&G.state==='seeking'&&G.hid>=0&&!G.trans)hintArrow(cx,cy);

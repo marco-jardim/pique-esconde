@@ -23,7 +23,9 @@ export function follow(dt){
 }
 export function after(s,fn){G.timers.push({t:s,fn,gen:G.gen})}
 export function tween(d,fn,done){G.tweens.push({t:0,d,fn,done,gen:G.gen})}
-export function say(txt,a,dur){L.on=true;L.a=a;L.t=dur||1e9;$('say').textContent=txt;posSay()}
+// balão só com símbolos: palavras viram um sinal e ficam no rótulo para leitor de tela
+const simbolo=t=>!/\p{L}/u.test(t)?t:t.includes('?')?'?':'★!';
+export function say(txt,a,dur){L.on=true;L.a=a;L.t=dur||1e9;const e=$('say');e.textContent=simbolo(txt);e.setAttribute('aria-label',txt);posSay()}
 export function hush(){L.on=false;$('say').hidden=true}
 export function posSay(){
   if(!L.on)return;const a=L.a,e=$('say'),U=VIEW.U;
@@ -32,4 +34,7 @@ export function posSay(){
   e.style.left=clamp(a.x-G.cam.x,half,VIEW.W-half)*U+'px';
   e.style.top=clamp(a.y-25-(a.z||0)-G.cam.y,Math.max(36,G.hudH+14),VIEW.H-4)*U+'px';
 }
-export function toast(txt,dur=2.4){const e=$('toast');e.textContent=txt;e.hidden=false;G.toastT=dur}
+export function toast(txt,icone,dur=2.4){
+  const e=$('toast'),im=document.createElement('img');im.src=icone;im.alt=txt;
+  e.textContent='';e.appendChild(im);e.hidden=false;G.toastT=dur;
+}

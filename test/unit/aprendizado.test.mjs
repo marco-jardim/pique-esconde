@@ -1,0 +1,166 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdir, readFile } from 'node:fs/promises';
+import { gerarLab, caminho, visivel, vizinho, tamanhoLab, DIRS, TAMANHOS_LAB } from '../../src/maze.js';
+import { gerarLetra, limparNome, soletrar, nomeDaLetra, pergunta, BICHOS_LETRA, ALFABETO } from '../../src/letras.js';
+import { gerarQuantos, gerarPedras, gerarTraco, progredir, GLIFOS } from '../../src/numeros.js';
+import * as M from '../../src/missions.js';
+import { todasAsFalas, DEMO, AGORA, FIXAS, OPCOES, TEMPO_FALA, COR_FALA } from '../../src/falas.js';
+import { SURPRISES } from '../../src/sprites/surprises.js';
+import { TRAITS } from '../../src/sprites/traits.js';
+import { FRUTAS, parabens } from '../../src/fruits.js';
+import { makeClue } from '../../src/clues.js';
+import { mulberry } from '../../src/util.js';
+
+test('labirinto: em 500 sementes há um único caminho e tudo é alcançável', () => {
+  for (let seed = 0; seed < 500; seed++) {
+    const [w, h] = TAMANHOS_LAB[seed % 3];
+    const lab = gerarLab(seed, w, h);
+    let passagens = 0;
+    for (let c = 0; c < w * h; c++) {
+      for (const d of DIRS) {
+        if (!(lab.abertas[c] & d.bit)) continue;
+        const v = vizinho(lab, c, d);
+        assert.ok(v >= 0, `semente ${seed}: passagem para fora`);
+        assert.ok(lab.abertas[v] & d.volta, `semente ${seed}: passagem de mão única`);
+        passagens++;
+      }
+      assert.ok(caminho(lab, 0, c), `semente ${seed}: casa ${c} isolada`);
+    }
+    // conexo e com casas - 1 ligações: é uma árvore, então o caminho é único
+    assert.equal(passagens / 2, w * h - 1, `semente ${seed}`);
+    assert.deepEqual(gerarLab(seed, w, h), lab);
+  }
+});
+
+test('labirinto: cresce com o nível, anda só em corredor reto e termina pelos passos certos', () => {
+  assert.deepEqual([1, 2, 3, 9, 0].map(tamanhoLab), [[4, 4], [5, 5], [6, 5], [6, 5], [4, 4]]);
+  for (let nivel = 1; nivel <= 3; nivel++) {
+    const m = M.gerar('labirinto', { seed: 3, nivel });
+    assert.equal(m.lab.w * m.lab.h, [16, 25, 30][nivel - 1]);
+    const longe = m.lab.abertas.findIndex((_, k) => k !== m.pos && !visivel(m.lab, m.pos, k));
+    assert.equal(M.apertar(m, longe), 'errado');
+    assert.equal(m.pos, 0);
+    let res;
+    for (let i = 0; i < 40 && res !== 'fim'; i++) res = M.apertar(m, M.alvo(m));
+    assert.equal(res, 'fim');
+    assert.deepEqual(M.progresso(m), [1, 1]);
+  }
+});
+
+test('letras: três opções maiúsculas, fáceis no começo; o nome é limpo e soletrado', () => {
+  for (let seed = 0; seed < 100; seed++) {
+    for (const q of gerarLetra(mulberry(seed), 1)) {
+      assert.equal(q.alvo, BICHOS_LETRA[q.bicho]);
+      assert.equal(new Set(q.opcoes).size, 3);
+      assert.ok(q.opcoes.includes(q.alvo));
+      for (const c of q.opcoes) assert.ok(c === q.alvo || 'OXILTAMS'.includes(c), c);
+    }
+  }
+  assert.equal(pergunta('gato'), 'Qual é o gê de gato?');
+  assert.equal(limparNome(' joão 123! '), 'JOÃO');
+  assert.equal(limparNome('abcdefghijklmno').length, 10);
+  assert.equal(limparNome(undefined), '');
+  assert.deepEqual(soletrar('Gui'), ['gê', 'u', 'i']);
+  assert.equal(nomeDaLetra('H'), 'agá');
+});
+
+test('nome: as letras são juntadas só na ordem', () => {
+  const m = { id: 'nome', n: 0, letras: [{ x: 0, y: 0, c: 'L', pega: false }, { x: 100, y: 0, c: 'U', pega: false }] };
+  assert.deepEqual(M.tocar(m, m.letras[1]), []);
+  assert.deepEqual(M.tocar(m, m.letras[0]), [{ ev: 'pegou', n: 1, fala: 'ele' }]);
+  assert.deepEqual(M.tocar(m, m.letras[1]).map((e) => e.ev), ['pegou', 'fim']);
+});
+
+test('quantos: de 1 a 5 e depois até 10, com 3 opções', () => {
+  for (let seed = 0; seed < 200; seed++) {
+    for (const [nivel, max] of [[1, 5], [2, 10]]) {
+      for (const q of gerarQuantos(mulberry(seed), nivel)) {
+        assert.ok(q.alvo >= 1 && q.alvo <= max);
+        assert.equal(new Set(q.opcoes).size, 3);
+        assert.ok(q.opcoes.includes(q.alvo) && q.opcoes.every((n) => n >= 1 && n <= max));
+      }
+    }
+  }
+});
+
+test('pedras: 5 e depois 10, só na ordem', () => {
+  assert.equal(gerarPedras(mulberry(1), 1).total, 5);
+  const m = { id: 'pedras', ...gerarPedras(mulberry(1), 2) };
+  assert.deepEqual([...m.ordem].sort((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  assert.equal(M.apertar(m, 2), 'errado');
+  for (let n = 1; n <= 10; n++) assert.equal(M.apertar(m, n), n < 10 ? 'certo' : 'fim');
+});
+
+test('traço: pontos afastados, dentro da caixa, e na ordem', () => {
+  for (const [glifo, pontos] of Object.entries(GLIFOS)) {
+    pontos.forEach(([x, y], i) => {
+      assert.ok(x >= 0 && x <= 100 && y >= 0 && y <= 100, glifo);
+      for (const [a, b] of pontos.slice(i + 1)) assert.ok(Math.hypot(a - x, b - y) >= 20, `${glifo}: pontos juntos`);
+    });
+  }
+  const m = { id: 'traco', ...gerarTraco(mulberry(4), 1) };
+  assert.equal(M.apertar(m, 1), 'errado');
+  let res;
+  for (let i = 0; i < m.pontos.length; i++) res = M.apertar(m, i);
+  assert.equal(res, 'fim');
+});
+
+test('progressão: sobe depois de 2 acertos sem ajuda e desce depois de 2 ajudas', () => {
+  let p = progredir(undefined, false);
+  assert.equal(p.nivel, 1);
+  p = progredir(p, false);
+  assert.equal(p.nivel, 2);
+  for (let i = 0; i < 6; i++) p = progredir(p, false);
+  assert.equal(p.nivel, 3);
+  p = progredir(p, true);
+  assert.equal(p.nivel, 3);
+  p = progredir(p, true);
+  assert.equal(p.nivel, 2);
+  for (let i = 0; i < 6; i++) p = progredir(p, true);
+  assert.equal(p.nivel, 1);
+});
+
+test('escolha alterna entre mapa e painel', () => {
+  const r = mulberry(3);
+  for (let i = 0; i < 100; i++) {
+    const ultima = M.MISSOES[i % M.MISSOES.length];
+    assert.notEqual(M.PAINEL.has(M.escolher({ ultima, r })), M.PAINEL.has(ultima));
+  }
+  assert.equal(M.MISSOES.length, 14);
+});
+
+test('falas: sem repetição e com toda frase que o código pode dizer', async () => {
+  const lista = todasAsFalas(), falas = new Set(lista);
+  assert.equal(falas.size, lista.length);
+  const tem = (f) => assert.ok(falas.has(f), `falta: ${f}`);
+
+  // frases escritas direto no código
+  const raiz = new URL('../../src/', import.meta.url);
+  for (const nome of await readdir(raiz)) {
+    if (!nome.endsWith('.js')) continue;
+    const src = await readFile(new URL(nome, raiz), 'utf8');
+    for (const [, chamada] of src.matchAll(/\b(?:speak|fala)\(([^;]*)/g)) {
+      const literal = /^(?:isCpu\([^)]*\)\?)?'([^']+)'(?::'([^']+)')?/.exec(chamada);
+      if (literal) literal.slice(1).filter(Boolean).forEach(tem);
+    }
+  }
+  [AGORA, ...Object.values(DEMO), ...Object.values(FIXAS), ...Object.values(OPCOES).flat(), ...Object.values(TEMPO_FALA), ...Object.values(COR_FALA)].forEach(tem);
+  for (const id of M.MISSOES) {
+    tem(DEMO[id]);
+    tem(M.PROPOSTA[id]);
+    tem(M.NOMES[id].toLowerCase());
+  }
+  for (const s of Object.values(SURPRISES)) tem(s.fala);
+  const world = { areas: [{ kind: 'fora' }, { kind: 'dentro' }] };
+  for (const type of Object.keys(TRAITS)) {
+    for (const area of [0, 1]) for (const kind of ['cor', 'lugar']) tem(makeClue(kind, world, { type, area }, TRAITS).fala);
+  }
+  for (const k of Object.keys(FRUTAS)) for (let n = 2; n <= 5; n++) tem(parabens(k, n));
+  for (let n = 3; n <= 5; n++) tem(M.festejo({ id: 'formigas', formigas: Array(n) }));
+  for (let n = 8; n <= 10; n++) tem(M.festejo({ id: 'tatu', argolas: Array(n) }));
+  for (const id of M.MISSOES) if (!['formigas', 'tatu'].includes(id)) tem(M.festejo({ id }));
+  for (let n = 1; n <= 10; n++) { tem(M.numero(n)); tem(M.numero(n, true)); }
+  for (const c of [...ALFABETO, 'Ç', 'Ã', 'É']) tem(nomeDaLetra(c));
+  Object.keys(BICHOS_LETRA).forEach((b) => tem(pergunta(b)));
+});

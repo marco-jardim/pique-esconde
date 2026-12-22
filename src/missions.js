@@ -4,12 +4,22 @@ import {mulberry,shuffle} from './util.js';
 import {bounds,overlap} from './world.js';
 import {obstaculos} from './surprises.js';
 import {ANIMALS} from './sprites/chars.js';
+import {gerarLab,tamanhoLab,caminho,visivel} from './maze.js';
+import {gerarLetra,limparNome,nomeDaLetra} from './letras.js';
+import {gerarQuantos,gerarPedras,gerarTraco} from './numeros.js';
 
-export const MISSOES=['formigas','besouros','tatu','robozinho','rodas','sombra','pegadas','cristais'];
-export const PAINEL=new Set(['robozinho','rodas','sombra']);   // cabem em qualquer lugar, até dentro de casa
+export const MISSOES=['formigas','besouros','tatu','robozinho','rodas','sombra','pegadas','cristais','labirinto','letra','nome','quantos','pedras','traco'];
+export const PAINEL=new Set(['robozinho','rodas','sombra','labirinto','letra','quantos','pedras','traco']);   // cabem em qualquer lugar, até dentro de casa
 export const NOMES={formigas:'FORMIGAS PERDIDAS',besouros:'BESOUROS E FLORES',tatu:'CORRIDA DO TATU-BOLA',robozinho:'LUZES DO ROBOZINHO',
-  rodas:'RODAS DO CAMINHÃO',sombra:'SOMBRA DO LAGARTÃO',pegadas:'PEGADAS DO FILHOTE',cristais:'CRISTAIS DO HERÓI'};
+  rodas:'RODAS DO CAMINHÃO',sombra:'SOMBRA DO LAGARTÃO',pegadas:'PEGADAS DO FILHOTE',cristais:'CRISTAIS DO HERÓI',
+  labirinto:'LABIRINTO',letra:'LETRA DO BICHINHO',nome:'O NOME',quantos:'QUANTOS SÃO',pedras:'PEDRAS DO LAGO',traco:'PONTINHOS'};
 export const PROPOSTA={
+  labirinto:'Um caminho cheio de voltas! Vamos?',
+  letra:'Vamos brincar com as letras?',
+  nome:'As letras do nome se espalharam! Vamos juntar?',
+  quantos:'Vamos contar os bichinhos?',
+  pedras:'Um laguinho! Vamos pular nas pedras?',
+  traco:'Vamos desenhar com os pontinhos?',
   formigas:'Umas formigas se perderam! Vamos levar para o formigueiro?',
   besouros:'Meus amigos querem flores! Leva cada besouro na flor da mesma cor?',
   tatu:'O tatu-bola quer correr! Vamos pegar as argolas?',
@@ -42,6 +52,12 @@ export function festejo(m){
     case'pegadas':return'Achamos o ninho!';
     case'robozinho':return'O robozinho ficou feliz!';
     case'rodas':return'O caminhão virou um robô!';
+    case'labirinto':return'Chegamos!';
+    case'letra':return'Você achou as letras!';
+    case'nome':return'Você montou o nome!';
+    case'quantos':return'Você contou direitinho!';
+    case'pedras':return'Você atravessou o lago!';
+    case'traco':return'Que desenho lindo!';
     default:return'Você descobriu!';
   }
 }
@@ -59,13 +75,32 @@ export function concluir(g){adiar(g);g.feitas++;g.espera=60;g.limite=5}
 export function escolher({dentro=false,figurinhas=[],ultima=null,r=Math.random}={}){
   const todas=MISSOES.filter(id=>(!dentro||PAINEL.has(id))&&id!==ultima);
   const novas=todas.filter(id=>!figurinhas.includes(id)),l=novas.length?novas:todas;
-  return l[r()*l.length|0];
+  // alterna entre missão de mapa e de painel, quando dá
+  const outras=ultima?l.filter(id=>PAINEL.has(id)!==PAINEL.has(ultima)):[],fim=outras.length?outras:l;
+  return fim[r()*fim.length|0];
+}
+
+// [passos feitos, total]
+export function progresso(m){
+  switch(m.id){
+    case'formigas':return[m.n,m.formigas.length];
+    case'tatu':return[m.n,m.argolas.length];
+    case'pegadas':return[m.n,m.pegadas.length];
+    case'besouros':case'cristais':return[m.n,3];
+    case'robozinho':return[m.rodada,3];
+    case'rodas':return[m.postas,3];
+    case'nome':return[m.n,m.letras.length];
+    case'pedras':return[m.n,m.total];
+    case'traco':return[m.n,m.pontos.length];
+    case'labirinto':return[m.pos===m.fim?1:0,1];
+    default:return[m.rodada,m.rodadas.length];
+  }
 }
 
 /* ------------------------------------------------------------ onde nascem */
 export const RAIO=270,RAIO_MAX=360;
 // [largura, altura] com folga sobre o desenho
-export const TAM={formiga:[18,14],formigueiro:[50,36],besouro:[22,18],flor:[28,34],argola:[20,22],pegada:[18,16],ninho:[52,44],cristal:[24,32]};
+export const TAM={formiga:[18,14],formigueiro:[50,36],besouro:[22,18],flor:[28,34],argola:[20,22],pegada:[18,16],ninho:[52,44],cristal:[24,32],letra:[22,26]};
 export const caixa=(tipo,p)=>({x0:p.x-TAM[tipo][0]/2,x1:p.x+TAM[tipo][0]/2,y0:p.y-TAM[tipo][1],y1:p.y+2});
 
 function campo(world,from,ocupados,r){
@@ -108,8 +143,16 @@ export const TAMANHOS=['P','M','G'];
 export const SOMBRAS=['cano','lagartao','caminhao','ovo','heroi',...ANIMALS];
 
 // devolve a missão pronta, ou null se não couber no mapa
-export function gerar(id,{seed=0,world=null,from=null,ocupados=[]}={}){
+export function gerar(id,{seed=0,world=null,from=null,ocupados=[],nivel=1,nome='GATO'}={}){
   const r=mulberry(seed^0x2b7e1516),m={id};
+  if(id==='labirinto'){
+    const[w,h]=tamanhoLab(nivel);
+    return Object.assign(m,{lab:gerarLab(seed,w,h),pos:0,fim:w*h-1,rastro:[0],carga:r()*3|0});
+  }
+  if(id==='letra'){m.rodadas=gerarLetra(r,nivel);m.rodada=0;return m}
+  if(id==='quantos'){m.rodadas=gerarQuantos(r,nivel);m.rodada=0;return m}
+  if(id==='pedras')return Object.assign(m,gerarPedras(r,nivel));
+  if(id==='traco')return Object.assign(m,gerarTraco(r,nivel));
   if(id==='robozinho'){m.seqs=[2,3,3].map(n=>Array.from({length:n},()=>r()*3|0));m.rodada=0;m.pos=0;return m}
   if(id==='rodas'){
     do{m.ordem=shuffle(TAMANHOS.slice(),r)}while(m.ordem.join('')==='PMG');
@@ -144,6 +187,10 @@ export function gerar(id,{seed=0,world=null,from=null,ocupados=[]}={}){
   }else if(id==='cristais'){
     const l=n3('cristal');if(l.includes(null))return null;
     m.cristais=l.map(p=>({...p,aceso:false}));m.n=0;
+  }else if(id==='nome'){
+    const l=[...(limparNome(nome)||'GATO')].map(c=>{const p=C.solto('letra',feitos);return p&&{...p,c,pega:false}});
+    if(l.includes(null))return null;
+    m.letras=l;m.n=0;
   }else return null;
   return m;
 }
@@ -151,7 +198,7 @@ export function gerar(id,{seed=0,world=null,from=null,ocupados=[]}={}){
 export function itensDe(m){
   const t=(tipo,l=[])=>l.map(p=>({...p,tipo}));
   return[...t('formigueiro',m.formigueiro?[m.formigueiro]:[]),...t('formiga',m.formigas),...t('flor',m.flores),...t('besouro',m.besouros),
-    ...t('argola',m.argolas),...t('pegada',m.pegadas),...t('ninho',m.ninho?[m.ninho]:[]),...t('cristal',m.cristais)];
+    ...t('argola',m.argolas),...t('pegada',m.pegadas),...t('ninho',m.ninho?[m.ninho]:[]),...t('cristal',m.cristais),...t('letra',m.letras)];
 }
 
 /* ---------------------------------------------------------------- progresso */
@@ -181,6 +228,10 @@ export function tocar(m,p){
   }else if(m.id==='cristais'){
     for(const c of m.cristais)if(!c.aceso&&perto(p,c,15)){c.aceso=true;m.n++;ev.push({ev:'pegou',n:m.n})}
     if(m.n===3)ev.push({ev:'fim'});
+  }else if(m.id==='nome'){
+    const l=m.letras[m.n];
+    if(l&&perto(p,l,15)){l.pega=true;m.n++;ev.push({ev:'pegou',n:m.n,fala:nomeDaLetra(l.c)})}
+    if(m.n===m.letras.length)ev.push({ev:'fim'});
   }
   return ev;
 }
@@ -195,6 +246,10 @@ export function alvo(m,p={x:0,y:0}){
     case'cristais':return prox(m.cristais.filter(c=>!c.aceso))||null;
     case'robozinho':return m.rodada<3?m.seqs[m.rodada][m.pos]:null;
     case'rodas':return TAMANHOS[m.postas]??null;
+    case'nome':return m.letras[m.n]||null;
+    case'pedras':return m.n<m.total?m.n+1:null;
+    case'traco':return m.n<m.pontos.length?m.n:null;
+    case'labirinto':return m.pos===m.fim?null:caminho(m.lab,m.pos,m.fim)[1];
     default:return m.rodadas[m.rodada]?.alvo??null;
   }
 }
@@ -209,6 +264,15 @@ export function apertar(m,k){
   if(m.id==='rodas'){
     if(k!==alvo(m))return'errado';
     return++m.postas<3?'certo':'fim';
+  }
+  if(m.id==='pedras'||m.id==='traco'){
+    if(k!==alvo(m))return'errado';
+    m.n++;return alvo(m)===null?'fim':'certo';
+  }
+  if(m.id==='labirinto'){
+    const l=visivel(m.lab,m.pos,k);if(!l)return'errado';
+    for(const c of l){m.pos=c;if(!m.rastro.includes(c))m.rastro.push(c);if(c===m.fim)return'fim'}
+    return'certo';
   }
   const q=m.rodadas[m.rodada];
   if(k!==q.alvo){if(!q.fora.includes(k))q.fora.push(k);return'errado'}

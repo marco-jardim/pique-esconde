@@ -11,6 +11,15 @@ import {aceitar,recusar,desistir,pedirPausa,tocarNarrador} from './narrador.js';
 import {virar} from './album.js';
 import {platKey,platPad,platBlur} from './platview.js';
 import {hop} from './hop.js';
+import {speak} from './audio.js';
+import {toConfig,fecharConfig} from './rounds.js';
+import {direcaoPainel} from './mission-panels.js';
+import {pularDemo} from './demo.js';
+import {ouvir,mexeu} from './simbolos.js';
+import {limparNome} from './letras.js';
+import {OPCOES,TEMPO_FALA} from './falas.js';
+import {ICONS} from './sprites/icons.js';
+import {risadinha} from './robo-cena.js';
 
 const screenPt=e=>{const r=C.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*VIEW.W,y:(e.clientY-r.top)/r.height*VIEW.H}};
 const toWorld=p=>({x:p.x+Math.round(G.cam.x),y:p.y+Math.round(G.cam.y)});
@@ -19,6 +28,7 @@ C.addEventListener('pointerdown',e=>{
   if(e.button>0||G.plat)return;
   wake();G.input='ptr';setSel(null);const a=human(),p=screenPt(e);
   if(tocarNarrador(toWorld(p))){e.preventDefault();return}
+  if(risadinha()){e.preventDefault();return}   // escondido do robô, tocar na tela faz rir
   if(!a){if((G.busy||G.trans)&&G.state==='seeking'&&!isCpu(G.seeker.char))G.pending={...toWorld(p),area:G.view};return}
   e.preventDefault();
   const t=goPoint(a,toWorld(p));
@@ -43,16 +53,18 @@ C.addEventListener('pointerleave',()=>{G.hover=null});
 $('ui').addEventListener('pointerdown',()=>{G.input='ptr';setSel(null)},true);
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.target&&e.target.tagName==='INPUT'&&e.key!=='Escape')return;   // o adulto digitando o nome
   wake();G.input='key';const k=e.key.length===1?e.key.toLowerCase():e.key;
   if(G.plat){if(platKey(k,true,e.repeat))e.preventDefault();return}
   if(k==='j'){const a=human();if(a&&!e.repeat)hop(a);return}
+  if(KD[k]&&direcaoPainel(...KD[k])){e.preventDefault();return}
   if(KD[k]){e.preventDefault();if(human())keys[k]=true;else if(!e.repeat)nav(KD[k][0]+KD[k][1]>0?1:-1);return}
   if(k==='Escape'){toMenu();return}
   if(k==='x'){if(!e.repeat)pedirPausa();return}   // desistir da missão
   if(k===' '||k==='Enter'){
     e.preventDefault();if(e.repeat)return;
     const a=human();
-    if(a){const t=nearThing(a);if(t)act(a,t);else showClue()}else activate();
+    if(a){const t=nearThing(a);if(t)act(a,t);else showClue()}else if(!risadinha())activate();
     return;
   }
   if(G.state==='pick'&&'1234567'.includes(k)){const b=$('pickRow').children[+k-1];if(b&&!b.disabled)b.click()}
@@ -62,17 +74,27 @@ addEventListener('blur',()=>{for(const k in keys)delete keys[k];drop();platBlur(
 const click=(id,fn)=>$(id).addEventListener('click',()=>{wake();sfx.sel();fn()});
 click('b2p',()=>{G.mode='2p';G.pickIdx=0;showPick()});
 click('bCpu',()=>{G.mode='cpu';G.pickIdx=0;showPick()});
-click('oHint',()=>{S.hints=!S.hints;saveS();optLabels()});
-click('oSnd',()=>{S.sound=!S.sound;saveS();optLabels();sfx.sel()});
-click('bSnd',()=>{S.sound=!S.sound;saveS();optLabels();sfx.sel()});
-click('oTime',()=>{S.timer=nextTempo(S.timer);saveS();optLabels()});
-click('oFruit',()=>{S.fruits=!S.fruits;saveS();optLabels()});
+// cada toque numa opção diz o novo estado
+const opcao=(id,k)=>click(id,()=>{
+  const fala=OPCOES[k][S[k]?1:0];
+  if(S[k])speak(fala,true);                                // antes de desligar, para o "som desligado" ser ouvido
+  S[k]=!S[k];saveS();optLabels();
+  if(S[k])speak(fala,true);
+});
+opcao('oHint','hints');opcao('oSnd','sound');opcao('bSnd','sound');
+click('oTime',()=>{S.timer=nextTempo(S.timer);saveS();optLabels();speak(TEMPO_FALA[S.timer]||TEMPO_FALA[0],true)});
+opcao('oFruit','fruits');
+click('bCfg',()=>{$('oNome').value=limparNome(S.nome);toConfig()});
+click('cfgOk',()=>{fecharConfig()});
+$('oNome').addEventListener('input',e=>{S.nome=limparNome(e.target.value);saveS()});
+click('bOuvir',()=>{ouvir()});
 $('banner').addEventListener('click',()=>{wake();showClue()});   // repete a pista ou a missão
 click('mSim',aceitar);
 click('mNao',recusar);
 click('mSair',desistir);
 click('mFecha',desistir);
-click('oMiss',()=>{S.missions=!S.missions;saveS();optLabels()});
+opcao('oMiss','missions');
+$('demo').addEventListener('click',()=>{wake();pularDemo()});
 click('bPrev',()=>virar(-1));
 click('bFwd',()=>virar(1));
 click('bHome',toMenu);
@@ -123,7 +145,8 @@ function readPads(){
 export function pollPad(dt){
   const p=readPads();PAD.x=PAD.y=0;
   if(!p||!p.n){PAD.n=0;PAD.pAct=PAD.pMenu=false;platPad(0,false);return}
-  if(!PAD.n){toast('CONTROLE CONECTADO');$('padL').hidden=false}
+  if(!PAD.n){toast('CONTROLE CONECTADO',ICONS.seguir);$('padL').hidden=false}
+  if(p.x||p.y||p.act||p.menu)mexeu();
   PAD.n=p.n;
   const actDown=p.act&&!PAD.pAct,menuDown=p.menu&&!PAD.pMenu;PAD.pAct=p.act;PAD.pMenu=p.menu;
   if(p.x||p.y||p.act||p.menu){G.input='pad';wake()}
@@ -134,9 +157,14 @@ export function pollPad(dt){
     if(actDown){const t=nearThing(a);PAD.segura=t?-1:0;if(t)act(a,t);else hop(a)}else segurar(a,dt,p.act);
     return}
   const dir=p.x>0||p.y>0?1:p.x<0||p.y<0?-1:0;
+  if(dir&&direcaoPainel(p.x,p.x?0:p.y)){                  // no labirinto, o direcional anda
+    if(dir!==PAD.pDir)PAD.rep=.35;
+    else{PAD.rep-=dt;if(PAD.rep<=0){PAD.rep=.3;PAD.pDir=0;return}}
+    PAD.pDir=dir;return;
+  }
   if(dir&&dir!==PAD.pDir){nav(dir);PAD.rep=.35}
   else if(dir){PAD.rep-=dt;if(PAD.rep<=0){nav(dir);PAD.rep=.22}}
   PAD.pDir=dir;
-  if(actDown)activate();
+  if(actDown&&!risadinha())activate();
 }
 addEventListener('gamepadconnected',()=>{});   // alguns navegadores só expõem o controle depois de haver um ouvinte

@@ -7,6 +7,7 @@ import {VIEW} from './state.js';
 import {surprise,SURPRISES} from './sprites/surprises.js';
 import {IDS,anchorX} from './surprises.js';
 import {jingle} from './jingles.js';
+import {cartao,folha,ponto} from './tiles.js';
 
 export const FIGS=[...IDS,...MISSOES],POR_PAGINA=6;
 export const achadas=()=>Array.isArray(S.album)?S.album.filter(id=>FIGS.includes(id)):[];
@@ -33,6 +34,9 @@ const MFIG={
   pegadas:['ninho',['festa',0],['festa',1]],
   cristais:['cristal',['aceso',0],['aceso',1]]
 };
+// as missões novas usam os desenhos próprios
+const NOVAS={labirinto:()=>[folha()],letra:()=>[cartao('A'),cartao('A','#ffd23f')],nome:()=>[cartao('N'),cartao('N','#ffd23f')],
+  quantos:()=>[cartao(3),cartao(3,'#ffd23f')],pedras:()=>[cartao(1,'#c3c9d4'),cartao(2,'#c3c9d4')],traco:()=>[ponto('#ffd23f'),ponto('#fff6e2')]};
 let SOMBRA=null;
 // a sombra é o lagartão pintado de uma cor só
 function sombra(){
@@ -48,6 +52,7 @@ function quadros(id){
     return{capa:q(CAPA[id]),anim:ANIM[id].map(q)};
   }
   if(id==='sombra'){const l=sombra().map(solto);return{capa:l[0],anim:[l[0],l[1],l[0],l[1]]}}
+  if(NOVAS[id]){const l=NOVAS[id]().map(solto);return{capa:l[0],anim:l.concat(l)}}
   const[s,capa,...resto]=MFIG[id],q=([e,i])=>solto(miss(s).frames[e][i]);
   return{capa:q(capa),anim:(resto.length?resto:[capa]).map(q)};
 }
@@ -72,8 +77,8 @@ function tocar(id,img){
   if(!achadas().includes(id)){sfx.shake();return}
   if(anim)quadro(anim.img,anim.id,quadros(anim.id).capa);
   anim={id,img,t:0,i:-1};
-  if(SURPRISES[id]){jingle(id);speak(SURPRISES[id].fala)}
-  else{jingle('figurinha');speak(NOMES[id].toLowerCase())}
+  if(SURPRISES[id]){jingle(id);speak(SURPRISES[id].fala,true)}
+  else{jingle('figurinha');speak(NOMES[id].toLowerCase(),true)}
 }
 export function virar(d){const n=Math.ceil(FIGS.length/POR_PAGINA);renderAlbum((pagina+d+n)%n)}
 export function renderAlbum(p=pagina){
@@ -97,11 +102,11 @@ export function renderAlbum(p=pagina){
 
 /* ---- figurinha nova voando até o ícone do álbum (x,y em pixels do jogo) */
 let voo=null;
-export function colar(id,x,y,depois=false){
+export function colar(id,x,y){
   const fig=$('fig'),capa=quadros(id).capa;fig.src=url(capa.c);
   voo={t:0,x,y,w:capa.w};
   fig.hidden=false;$('albIcon').hidden=false;mover();
-  jingle('figurinha');speak('Figurinha nova!',depois);
+  jingle('figurinha');speak('Figurinha nova!',true);
 }
 function mover(){
   const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches,p=calmo?1:Math.min(1,Math.max(0,voo.t-.3)/.9),k=p*p*(3-2*p);

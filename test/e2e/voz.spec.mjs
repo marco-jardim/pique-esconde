@@ -33,7 +33,8 @@ test('a contagem do robô na tela cheia fala todos os números inteiros', async 
   await page.goto('/');
   await page.locator('#bCpu').click();
   await page.locator('#pickRow button').first().click();
-  await page.evaluate(() => { window.PE.G.turn = 1; window.PE.newRound(); });
+  // a escolha espera o nome do bicho ser dito; troca de rodada no mesmo quadro em que começa
+  await page.waitForFunction(() => { const { G } = window.PE; if (G.state !== 'hiding') return false; G.turn = 1; window.PE.newRound(); return true; });
   await expect.poll(() => page.evaluate(() => window.PE.G.state), { timeout: 30000 }).toBe('seeking');
   const voz = await page.evaluate(() => window.VOZ);
   expect(numeros(voz.fim)).toEqual(NUMEROS);
