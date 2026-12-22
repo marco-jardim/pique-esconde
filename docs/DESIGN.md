@@ -75,8 +75,14 @@ O jardim gigante é um bioma em que os bichinhos ficam do tamanho de insetos, en
 
 Quem procura e entra no cano verde passa por uma fase curta, vista de lado, antes de sair pelo outro cano. O pulo perdoa atraso, não há vidas, e uma bolha traz de volta quem cai. Depois de três quedas no mesmo lugar, surge uma ponte.
 
-## Entregas
+## 7. Brincadeira mais viva
 
+- **Esconderijos vivos.** Cada esconderijo reage do seu jeito quando é procurado: a geladeira solta um pinguim, a banheira transborda de bolhas, o barril sai rolando. Errar o palpite também tem graça.
+- **Disfarces.** Contra o robô, quem se esconde pode virar um objeto do cenário, com olhinhos, e andar de fininho enquanto o robô não olha. Quando ele olha, é "estátua!".
+- **Jogo que se ajusta sozinho.** As primeiras partidas são pequenas e simples. As novidades aparecem uma de cada vez, conforme a criança domina.
+- **Chefão bonzinho.** A cada cinco fases, um lagartão gigante brinca de se esconder com o rabo de fora.
+
+## Entregas
 - [x] Protótipo publicado, CI e Pages
 - [x] Código em módulos
 - [x] Mundo com câmera e casas
@@ -91,3 +97,7 @@ Quem procura e entra no cano verde passa por uma fase curta, vista de lado, ante
 - [x] Labirinto, letras e números
 - [x] Voz com personalidade e sotaque carioca
 - [x] Jogo instalável, que abre sem internet
+- [ ] Esconderijos vivos
+- [ ] Disfarces
+- [ ] Jogo que se ajusta sozinho
+- [ ] Chefão bonzinho
