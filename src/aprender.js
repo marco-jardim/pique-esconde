@@ -5,6 +5,7 @@ import {G,isCpu,toast} from './state.js';
 import {stepTimer} from './timer.js';
 import {kindAt,makeClue} from './clues.js';
 import {parabens} from './fruits.js';
+import {encosta} from './alcance.js';
 import {SPR} from './sprites/chars.js';
 import {TRAITS} from './sprites/traits.js';
 import {ICONS,mancha} from './sprites/icons.js';
@@ -52,7 +53,7 @@ export function giveHint(){
 function takeFruits(){
   const F=G.fruits,a=G.seeker;if(!F||F.done||a.area!==0)return;
   for(const f of F.items){
-    if(f.got||Math.hypot(a.x-f.x,a.y-f.y)>(a.hop!=null?16:10))continue;   // no ar, o alcance é maior
+    if(f.got||!encosta(a,f,a.hop!=null?22:16))continue;   // no ar, o alcance é maior
     f.got=true;F.n++;sfx.count(F.n);speak(NUM[F.n-1],true);G.hintT=Math.min(G.hintT,8);
     if(F.n===F.items.length){const txt=parabens(F.kind,F.n);F.done=true;G.run.stars++;speak(txt,true);toast(txt,ICONS.frutas);confetti(0)}
   }
