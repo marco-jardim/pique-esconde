@@ -8,14 +8,14 @@ import {S,sfx,NUM,speak,wake} from './audio.js';
 import {G,VIEW,isCpu,follow,after,tween,say,hush,toast} from './state.js';
 import {SPD,mkActor,walkTo,enter,lookAt} from './actors.js';
 import {makeWorld,pathTo,cpuPlan,bounds,GEN_W,GEN_H} from './world.js';
-import {CONTENT,HOUSE_SCALE,isHouse,outdoorOf} from './content.js';
+import {CONTENT} from './content.js';
 import {paintRoom} from './rooms.js';
 
 /* ----------------------------------------------------------------- fases */
-const sizeOf=type=>{const o=obj(type),k=isHouse(type)?HOUSE_SCALE:1;return{w:o.w*k,h:o.h*k}};
+const sizeOf=type=>{const o=obj(type);return{w:o.w,h:o.h}};
 export function loadLevel(Lv){
   G.lvl=Lv;const B=BIO[Lv.biome],K=CONTENT[Lv.biome];
-  G.world=makeWorld(Lv,{viewW:GEN_W,viewH:GEN_H,sizeOf,outdoor:outdoorOf(B.objs),houses:K.houses,furniture:K.furniture});
+  G.world=makeWorld(Lv,{viewW:GEN_W,viewH:GEN_H,sizeOf,outdoor:B.objs,houses:K.houses,furniture:K.furniture});
   G.spots=[];G.bgs=new Map();
   for(const a of G.world.areas){
     for(const s of a.spots)G.spots[s.i]=Object.assign(s,obj(s.type),{checked:false,shake:0,hint:0});
@@ -64,7 +64,7 @@ export function toMenu(){
   reset();G.state='menu';G.run=null;
   loadLevel({seed:Math.random()*1e6|0,biome:pick(Object.keys(BIO)),night:false,fase:1});
   const s=G.world.start;
-  G.actors=ANIMALS.map((c,i)=>{const a=mkActor(c,s.x+(i-1.5)*40,s.y+rnd(-10,20));a.wander=rnd(.3,2);return a});
+  G.actors=ANIMALS.map((c,i)=>{const a=mkActor(c,s.x+(i-(ANIMALS.length-1)/2)*40,s.y+rnd(-10,20));a.wander=rnd(.3,2);return a});
   G.hider=G.seeker=null;optLabels();show('menu');
 }
 export function showPick(){
@@ -171,7 +171,7 @@ function giveUp(){
 function showResult(gaveUp){
   hush();const cpuFound=isCpu(G.seeker.char)&&!gaveUp;
   $('resT').textContent=gaveUp?'VOCÊ GANHOU!':cpuFound?'O ROBÔ ACHOU!':'ACHOU!';
-  const st=$('stars');st.textContent='';const n=gaveUp||G.tries<=2?3:G.tries<=4?2:1;
+  const st=$('stars');st.textContent='';const q=G.tries/G.spots.length,n=gaveUp||q<=.35?3:q<=.7?2:1;
   if(!cpuFound){G.run.stars+=n;for(let i=0;i<3;i++){const im=document.createElement('img');im.src=MISC.star;im.alt='';if(i>=n)im.className='off';st.appendChild(im)}}
   $('resS').textContent='FASE '+G.run.fase+' · TENTATIVAS: '+G.tries+' · ESTRELAS: '+G.run.stars;
   show('result');$('hud').hidden=true;

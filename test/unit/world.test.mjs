@@ -3,22 +3,23 @@ import assert from 'node:assert/strict';
 import { makeWorld, pathTo, camera, cpuPlan, bounds, inDoor, footprint, doorZone, overlap } from '../../src/world.js';
 import { T } from '../../src/sprites/spots.js';
 import { BIO } from '../../src/biomes.js';
-import { CONTENT, HOUSE_SCALE, isHouse, outdoorOf } from '../../src/content.js';
+import { FURN } from '../../src/sprites/furniture.js';
+import { HOUSES } from '../../src/sprites/houses.js';
+import { CONTENT } from '../../src/content.js';
 import { mulberry } from '../../src/util.js';
 
 const sizes = new Map();
 function sizeOf(type) {
   if (!sizes.has(type)) {
-    const b = T[type]();
-    const k = isHouse(type) ? HOUSE_SCALE : 1;
-    sizes.set(type, { w: b.w * k, h: b.h * k });
+    const b = (T[type] || FURN[type] || HOUSES[type])();
+    sizes.set(type, { w: b.w, h: b.h });
   }
   return sizes.get(type);
 }
 const biomes = Object.keys(BIO);
 function world(seed, fase = 1) {
   const biome = biomes[seed % biomes.length];
-  return makeWorld({ seed, biome, night: false, fase }, { viewW: 320, viewH: 180, sizeOf, outdoor: outdoorOf(BIO[biome].objs), ...CONTENT[biome] });
+  return makeWorld({ seed, biome, night: false, fase }, { viewW: 320, viewH: 180, sizeOf, outdoor: BIO[biome].objs, ...CONTENT[biome] });
 }
 
 test('a mesma semente gera o mesmo mundo', () => {
@@ -31,13 +32,13 @@ test('tamanho, casas e esconderijos crescem com a fase até o teto', () => {
   assert.equal(first.areas[0].w, 480);
   assert.equal(first.areas[0].houses.length, 1);
   assert.equal(first.areas.length, 2);
-  assert.equal(first.areas[0].spots.length, 8);
+  assert.equal(first.areas[0].spots.length, 12);
   for (const fase of [6, 12]) {
     const w = world(7, fase).areas[0];
     assert.equal(w.w, 960);
     assert.equal(w.h, 450);
     assert.equal(w.houses.length, 3);
-    assert.equal(w.spots.length, 18);
+    assert.equal(w.spots.length, 27);
   }
 });
 

@@ -45,7 +45,7 @@ addEventListener('keydown',e=>{
     if(a){const t=nearThing(a);if(t)act(a,t)}else activate();
     return;
   }
-  if(G.state==='pick'&&'1234'.includes(k)){const b=$('pickRow').children[+k-1];if(b&&!b.disabled)b.click()}
+  if(G.state==='pick'&&'12345'.includes(k)){const b=$('pickRow').children[+k-1];if(b&&!b.disabled)b.click()}
 });
 addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;delete keys[k]});
 addEventListener('blur',()=>{for(const k in keys)delete keys[k];drop()});

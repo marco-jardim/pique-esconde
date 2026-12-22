@@ -45,7 +45,7 @@ export function makeWorld({seed,biome,night=false,fase=1},{viewW=GEN_W,viewH=GEN
     taken.push(footprint(house),doorZone(door),arrivalZone(door.x,door.y+14));
   }
 
-  const types=shuffle(outdoor.slice(),r),nOut=8+2*(clamp(fase,1,6)-1);
+  const types=shuffle(outdoor.slice(),r),nOut=12+3*(clamp(fase,1,6)-1);
   for(let n=0;n<nOut;n++){
     const type=types[n%types.length],s=sizeOf(type);
     const p=place(r,s,{x0:7+s.w/2,x1:fora.w-7-s.w/2,y0:Math.max(52+s.h*.9,66),y1:fora.h-9},taken,4);
