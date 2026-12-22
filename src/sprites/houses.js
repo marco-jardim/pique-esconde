@@ -1,4 +1,4 @@
-import {OL} from '../util.js';
+import {OL,mulberry} from '../util.js';
 import {Bmp} from './bmp.js';
 
 /* ------------------------------------------------------------------- casas */
@@ -71,6 +71,22 @@ export const HOUSES={
     b.ell(41,50,8,9,'#c8742a').rect(33,50,17,10,'#c8742a').ell(41,53,5,6,'#f2a03d').rect(36,53,11,7,'#f2a03d').ell(41,56,3,3,'#ffd23f').rect(38,56,7,4,'#ffd23f');
     for(const x of[8,74]){b.rect(x,48,1,12,'#2a7d3b').ell(x-2,49,3,1,'#3fa34a').ell(x+2,53,3,1,'#3fa34a').ell(x,46,2,2,'#f7a8b8').set(x,46,'#ffd23f')}
     box(b,27,57,29,3,m);
+    return b.fin()},
+  formigueiroGrande(){const b=new Bmp(76,62),r=mulberry(31),m='#a86a3d',l='#c98a52',d='#7d4a28';
+    b.ell(37.5,62,37,52,m).ell(33,50,26,34,l).ell(28,30,11,11,'#e0a468');
+    for(let i=0;i<150;i++){const x=r()*76|0,y=6+r()*56|0;if(b.get(x,y))b.rect(x,y,2,1,i%3?d:'#ecd09a')}
+    b.cutBelow(62);
+    for(const[x,y]of[[18,42],[57,42],[37.5,19]]){b.ell(x,y,8,8,OL).ell(x,y,7,7,'#fff1d6').ell(x,y,5,5,'#ffd23f').rect(x,y-5,1,11,'#c8742a').rect(x-5,y,11,1,'#c8742a')}
+    b.rect(37,0,2,11,'#6b4226').rect(39,1,11,6,'#e8483f').rect(39,1,11,1,'#ff9a85');
+    door(b,38,62,'#8a5a34','#a86a3d','#6b4226','#ecd09a');
+    return b.fin()},
+  casaCogumelo(){const b=new Bmp(76,66),w='#fff1d6',s='#e0cfae';
+    b.ell(37.5,31,37,30,OL).ell(37.5,31,36,29,'#e8483f').ell(31,23,23,16,'#f46a5c').cutBelow(34);
+    b.rect(2,32,72,2,'#b5352e').rect(1,34,74,1,OL);
+    for(let y=35;y<66;y++){const hw=25+Math.round((y-35)**2/180);b.rect(38-hw,y,hw*2,1,OL).rect(39-hw,y,hw*2-2,1,w).rect(38+hw-8,y,7,1,s)}
+    for(const[x,y,rx,ry]of[[37.5,11,7,5],[16,21,5,4],[59,21,5,4],[5,29,2,2],[70,29,2,2],[27,27,3,2],[48,27,3,2]])b.ell(x,y,rx,ry,'#ffffff',true);
+    for(const x of[17,58]){b.ell(x,47,7,7,OL).ell(x,47,6,6,'#a86a3d').ell(x,47,4,4,'#ffd23f').rect(x,43,1,9,'#c8742a').rect(x-4,47,9,1,'#c8742a')}
+    door(b,38,66,'#a86a3d','#c98a52','#7d4a28',s);
     return b.fin()},
   predio(){const b=new Bmp(64,78),w='#f2a0b4',l='#f7c0ce',s='#d67a92';
     box(b,4,6,56,72,w).rect(5,7,3,70,l).rect(52,7,7,70,s);

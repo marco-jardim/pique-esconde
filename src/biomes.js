@@ -120,8 +120,40 @@ export const BIO={
         px(x,OL,a,top-1,w,48-top);px(x,c,a+1,top,w-2,46-top);px(x,d,a+w-5,top,4,46-top);px(x,d,a+1,top,w-2,2);
         for(let wy=top+5;wy<38;wy+=8)for(let wx=a+4;wx<a+w-7;wx+=7){px(x,'#5b6071',wx,wy,4,5);px(x,r()<.45?'#ffd23f':'#eaf1fb',wx+1,wy+1,2,3)}
         a+=w}
-      px(x,'#9aa1b0',0,46,W,3);px(x,'#eaf1fb',0,46,W,1)}}
+      px(x,'#9aa1b0',0,46,W,3);px(x,'#eaf1fb',0,46,W,1)}},
+  jardim:{nome:'JARDIM GIGANTE',base:'#b48c5c',pa:'#bf9966',pb:'#a67f51',trail:['#d9b382','#c2a070'],
+    objs:['florGigante','folhaGigante','regador','vasoTombado','morangoGigante','joaninha','pinha','botaBorracha','trevo','cogumelo','florGigante'],
+    crit:['fly','frog','liz'],
+    paint(x,r){
+      // tufos de grama sobre a terra
+      scatter(r,W*H/1700,(a,b)=>{fe(x,a,b,7+r()*12|0,3+r()*4|0,'#7fb84a')});
+      tufts(x,r,['#5f9a38','#9bd05e']);pebbles(x,r,'#d9c2a0','#8a6a48',5000);
+      // pétalas caídas
+      scatter(r,W*H/2600,(a,b)=>{const c=['#f7a8b8','#fff6e2','#ffd23f'][r()*3|0];px(x,c,a,b,3,1);px(x,c,a-1,b+1,5,2);px(x,c,a,b+3,4,1);px(x,c,a+2,b+4,2,1);px(x,'#ffffff',a,b+1,2,1)});
+      // gotas de orvalho
+      scatter(r,W*H/3000,(a,b)=>{px(x,'#4f8fc0',a,b+1,3,2);px(x,'#bfe3ff',a,b,3,2);px(x,'#bfe3ff',a+1,b-1);px(x,'#ffffff',a,b)});
+      // trilhas de formiguinhas
+      for(let n=Math.max(2,W*H/20000|0);n>0;n--)antTrail(x,r,r()*(W-90),66+r()*(H-90));
+      // ao fundo: céu, cerca vista de baixo, grama e margaridas enormes
+      px(x,'#8fd0ff',0,0,W,22);px(x,'#bfe3ff',0,22,W,26);
+      for(let a=4+(r()*14|0);a<W;a+=34){for(let y=0;y<46;y++){const w=8+Math.round(y*14/46),l=a+11-(w>>1);
+        px(x,OL,l-1,y,w+2,1);px(x,'#d9b382',l,y,w,1);px(x,'#ecd09a',l,y,3,1);px(x,'#b98a5a',l+w-4,y,4,1)}}
+      px(x,OL,0,20,W,9);px(x,'#c9a066',0,21,W,7);px(x,'#e6c088',0,21,W,2);
+      for(let b=-4;b<W+8;b+=7+(r()*7|0))blade(x,b,52,20+(r()*30|0),(r()*17|0)-8,r()<.5?'#3f8a34':'#56a83e');
+      for(let a=24+(r()*40|0);a<W;a+=80+(r()*60|0))daisy(x,a,12+(r()*14|0));
+      for(let b=0;b<W+8;b+=5+(r()*6|0))blade(x,b,54,7+(r()*11|0),(r()*9|0)-4,r()<.5?'#6cc04a':'#8fd05a')}}
 };
+// lâmina de grama: larga na base, curvando até a ponta
+function blade(x,a,base,h,lean,col){for(let i=0;i<h;i++){const t=i/h,w=Math.max(1,Math.round(5*(1-t))),p=a+Math.round(lean*t*t)-(w>>1);
+  px(x,'#2a6b2e',p-1,base-i,w+2,1);px(x,col,p,base-i,w,1)}}
+function daisy(x,a,b){px(x,'#2a6b2e',a-2,b,5,52-b);px(x,'#56a83e',a-1,b,2,52-b);
+  for(let i=0;i<10;i++){const g=i*Math.PI/5,cx=a+Math.cos(g)*10,cy=b+Math.sin(g)*8;fe(x,cx,cy,5,4,'#9aa1b0');fe(x,cx,cy,4,3,'#ffffff')}
+  fe(x,a,b,7,6,'#e8a02e');fe(x,a-1,b-1,5,4,'#ffd23f');px(x,'#fbe88a',a-3,b-3,3,2)}
+// fila de formiguinhas bem pequenas, cada uma com cabeça, meio e bumbum
+function antTrail(x,r,a,b){const ph=r()*6,dir=r()<.5?-1:1;
+  for(let i=0;i<10;i++){const p=a+i*9|0,q=b+Math.sin(i*.6+ph)*5|0,c='#5a2a1c';
+    px(x,c,p,q,3,3);px(x,c,p+dir*3+(dir<0?1:0),q+1,2,1);px(x,c,p+(dir>0?5:-3),q,2,2);
+    px(x,c,p,q+3);px(x,c,p+3,q+3);px(x,'#e8805a',p,q)}}
 function fern(x,a,b){for(const[d,c]of[[-1,'#2a7d3b'],[1,'#2a7d3b']])for(let i=0;i<7;i++){px(x,c,a+d*i,b-Math.round(Math.sin(i/6*Math.PI*.8)*5),2,2)}
   for(let i=0;i<8;i++)px(x,'#3fa34a',a,b-i,2,1);px(x,'#9be07a',a,b-8,2,1)}
 // pegadas de três dedos, em fila
