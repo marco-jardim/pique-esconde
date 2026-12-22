@@ -9,6 +9,8 @@ import {stepActor,walkTo,stepTransition} from './actors.js';
 import {loadLevel,human,nearThing,goPoint,newRound,toMenu} from './rounds.js';
 import {fit,draw} from './render.js';
 import {PAD,pollPad,holdStep} from './input.js';
+import {stepSurprises,plantSurprise} from './scenes.js';
+import {stepAlbum} from './album.js';
 
 /* ------------------------------------------------------------- atualizar */
 const wrap=(v,from,size)=>from+((v-from)%size+size)%size;
@@ -19,6 +21,7 @@ function update(dt){
   for(let i=G.tweens.length-1;i>=0;i--){const t=G.tweens[i];if(t.gen!==G.gen){G.tweens.splice(i,1);continue}
     t.t+=dt;const p=Math.min(1,t.t/t.d);t.fn(p);if(p>=1){G.tweens.splice(i,1);if(t.done)t.done()}}
   stepTransition(dt);
+  stepSurprises(dt);stepAlbum(dt);
   const h=human();
   if(h&&G.pending){const p=G.pending;G.pending=null;if(p.area===h.area)goPoint(h,p)}
   const holding=holdStep(h,dt);
@@ -36,7 +39,7 @@ function update(dt){
   if(me&&me.moving){G.stepT-=dt;if(G.stepT<=0){G.stepT=.24;sfx.step()}}
   for(const s of G.spots){if(s.shake>0)s.shake-=dt;if(s.hint>0)s.hint-=dt}
   if(G.arrowT>0)G.arrowT-=dt;
-  if(G.state==='hiding'&&G.cnt){const c=G.cnt;c.t-=dt;
+  if(G.state==='hiding'&&G.cnt&&!G.sur.cena){const c=G.cnt;c.t-=dt;    // a contagem espera a surpresa
     if(c.t<=0){if(c.n<10){c.n++;c.t=1;say(String(c.n),G.seeker);sfx.count(c.n);speak(NUM[c.n-1])}else{c.t=1e9;say('...',G.seeker)}}}
   if(G.state==='seeking'&&S.hints&&!isCpu(G.seeker.char)&&G.hid>=0){
     G.hintT+=dt;if(G.hintT>13){G.hintT=6;G.spots[G.hid].hint=1.4;G.arrowT=3;sfx.hint()}}
@@ -59,3 +62,4 @@ function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;for(let i=0;i<G
 /* ------------------------------------------------------------------ boot */
 buildChars();buildMisc();fit();toMenu();requestAnimationFrame(frame);
 window.PE={G,S,T,BIO,obj,loadLevel,PAD,VIEW,newRound,toMenu};
+window.PE.plantSurprise=plantSurprise;

@@ -10,6 +10,8 @@ import {SPD,mkActor,walkTo,enter,lookAt} from './actors.js';
 import {makeWorld,pathTo,cpuPlan,bounds,GEN_W,GEN_H} from './world.js';
 import {CONTENT} from './content.js';
 import {paintRoom} from './rooms.js';
+import {setupSurprises,surprisesIn,goSurprise} from './scenes.js';
+import {renderAlbum} from './album.js';
 
 /* ----------------------------------------------------------------- fases */
 const sizeOf=type=>{const o=obj(type);return{w:o.w,h:o.h}};
@@ -26,6 +28,7 @@ export function loadLevel(Lv){
   if(B.amb==='leaf')for(let i=0;i<9;i++)G.amb.push({k:'leaf',...at(),v:rnd(8,16),ph:rnd(0,9),c:pick(['#e8483f','#f2a03d','#ffd23f'])});
   if(Lv.night)for(let i=0;i<12;i++)G.amb.push({k:'fire',...at(),v:0,ph:rnd(0,9)});
   G.focus=null;G.view=0;G.cam.x=G.cam.y=0;follow(Infinity);
+  setupSurprises();
 }
 // "Roguelike": cada partida tem uma semente; cada fase sorteia bioma, hora do dia e um mapa maior.
 function startRun(){G.run={seed:1000+(Math.random()*9000|0),fase:0,stars:0,last:null}}
@@ -37,7 +40,7 @@ function nextLevel(){
 function lvlName(){const Lv=G.lvl;return'FASE '+G.run.fase+' · '+BIO[Lv.biome].nome+(Lv.night?' · NOITE':'')}
 
 /* ---------------------------------------------------------------- telas */
-const SCR=['menu','pick','cover','count','result'];
+const SCR=['menu','pick','cover','count','result','album'];
 let SEL=null;
 function curScreen(){for(const s of SCR)if(!$(s).hidden)return $(s);return null}
 function focusables(){const s=curScreen();return s?[...s.querySelectorAll('button:not(:disabled)')]:[]}
@@ -67,6 +70,7 @@ export function toMenu(){
   G.actors=ANIMALS.map((c,i)=>{const a=mkActor(c,s.x+(i-(ANIMALS.length-1)/2)*40,s.y+rnd(-10,20));a.wander=rnd(.3,2);return a});
   G.hider=G.seeker=null;optLabels();show('menu');
 }
+export function toAlbum(){G.state='album';renderAlbum();show('album')}
 export function showPick(){
   G.state='pick';
   $('pickT').textContent=G.mode==='2p'?'JOGADOR '+(G.pickIdx+1)+': ESCOLHA SEU BICHO':'ESCOLHA SEU BICHO';
@@ -204,16 +208,19 @@ export function thingAt(x,y){
   for(const s of A.spots)hit(s,s.x-s.w/2-4,s.x+s.w/2+4,s.y-s.h-4,s.y+5,s.y);
   if(A.houses)for(const h of A.houses)hit(h.door,h.x-h.w/2,h.x+h.w/2,h.y-h.h,h.y+8,h.y);
   else for(const d of A.doors)hit(d,d.x-20,d.x+20,d.y-26,d.y+12,d.y);
+  for(const s of surprisesIn(A.id))hit(s,s.x-s.w/2,s.x+s.w/2,s.y-s.h,s.y+5,s.y);
   return best;
 }
 export function nearThing(a){
   const A=G.world.areas[a.area];let best=null,bd=1e9;
   for(const s of A.spots){const dx=Math.max(0,Math.abs(a.x-s.x)-s.w/2),dy=a.y-(s.y+5),d=Math.hypot(dx,dy*1.2);if(d<16&&d<bd){bd=d;best=s}}
   for(const o of A.doors){const d=Math.hypot(a.x-o.x,a.y-o.y);if(d<18&&d<bd){bd=d;best=o}}
+  for(const s of surprisesIn(a.area)){const d=Math.hypot(Math.max(0,Math.abs(a.x-s.x)-s.w/2),(a.y-(s.y+5))*1.2);if(d<16&&d<bd){bd=d;best=s}}
   return best;
 }
 export function act(a,t){
   if(!a||!t)return;
+  if(t.sur){goSurprise(a,t);return}
   if(t.to!==undefined){walkTo(a,t.x,t.y,()=>enter(a,t));return}
   const fn=G.state==='hiding'?()=>hideAt(t):()=>check(t);
   walkTo(a,t.x,t.y+5,fn);

@@ -3,7 +3,7 @@ import {$} from './util.js';
 import {S,saveS,wake,sfx} from './audio.js';
 import {C,G,VIEW,keys,KD,isCpu,toast} from './state.js';
 import {walkTo} from './actors.js';
-import {human,thingAt,nearThing,act,goPoint,toMenu,showPick,newRound,skipCount,activate,nav,setSel,optLabels} from './rounds.js';
+import {human,thingAt,nearThing,act,goPoint,toMenu,showPick,newRound,skipCount,activate,nav,setSel,optLabels,toAlbum} from './rounds.js';
 import {fit} from './render.js';
 
 const screenPt=e=>{const r=C.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*VIEW.W,y:(e.clientY-r.top)/r.height*VIEW.H}};
@@ -57,6 +57,8 @@ click('oSnd',()=>{S.sound=!S.sound;saveS();optLabels();sfx.sel()});
 click('bSnd',()=>{S.sound=!S.sound;saveS();optLabels();sfx.sel()});
 click('bHome',toMenu);
 click('bMenu',toMenu);
+click('bAlbum',toAlbum);
+click('bBack',toMenu);
 click('bNext',()=>{G.turn++;newRound()});
 click('cvBtn',()=>{const f=G.coverFn;G.coverFn=null;if(f)f()});
 $('count').addEventListener('click',()=>{wake();skipCount()});
