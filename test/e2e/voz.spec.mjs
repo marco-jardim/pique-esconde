@@ -76,3 +76,15 @@ test('com as gravações, a contagem toca os dez números inteiros, sem a voz do
   expect(numeros(d.corte)).toEqual([]);
   expect(numeros(d.aparelho)).toEqual([]);
 });
+
+test('nas opções, a fala nova corta a velha: vale o último toque', async ({ page }) => {
+  await anotar(page);
+  await page.goto('/');
+  await page.locator('#bCfg').click();
+  await page.locator('#oHint').click();
+  await page.locator('#oHint').click();
+  await expect.poll(async () => (await page.evaluate(() => window.DIARIO)).fim.at(-1), { timeout: 15000 }).toBe('Dicas ligadas!');
+  const d = await page.evaluate(() => window.DIARIO);
+  expect(d.corte).toContain('Dicas desligadas!');
+  expect(d.fim).not.toContain('Dicas desligadas!');
+});

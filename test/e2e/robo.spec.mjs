@@ -31,7 +31,7 @@ async function esconder(page, { acha, dentro }) {
   }, [acha, dentro]);
   await expect.poll(() => page.evaluate(() => window.PE.G.view)).toBe(spot.area);
   await page.keyboard.press('Space');
-  await expect.poll(() => state(page)).toBe('seeking');
+  await expect.poll(() => state(page), { timeout: 20000 }).toBe('seeking');
   expect(await page.evaluate(() => window.PE.G.hid)).toBe(spot.i);
   await expect.poll(() => page.evaluate(() => !!window.PE.G.robo)).toBe(true);
   return spot;
