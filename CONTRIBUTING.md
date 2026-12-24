@@ -7,7 +7,7 @@ Obrigado pelo interesse. O público deste jogo é uma criança de 4 anos jogando
 - **Ninguém precisa ler.** Toda instrução para a criança tem ícone, animação ou voz. Texto é só apoio para o adulto.
 - **Ninguém perde.** O fim do tempo ou um palpite errado gera algo engraçado, nunca bronca.
 - **Nada assusta.** Monstro, dinossauro e robô gigante são simpáticos.
-- **Alvo grande e toque simples.** Tudo tem que funcionar com um dedo, sem gesto complicado.
+- **Alvo grande e toque simples.** Tudo tem que funcionar com um dedo, sem gesto complicado. O tamanho dos botões do jogo sai de `tamanhos()`, em `src/bordas.js`, conforme a tela e o toque; não fixe pixels no CSS.
 - **Privacidade.** Nada de anúncio, rastreador, cadastro ou chamada a servidor de terceiros.
 
 ## Arte e personagens

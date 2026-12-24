@@ -64,6 +64,7 @@ for (const objetivo of OBJETIVOS) {
         assert.ok(m.chave > 0 && m.chave !== fim && !caminho(lab, 0, m.chave).includes(m.porta), `${msg}: chave atrás da porta`);
       } else assert.deepEqual([m.porta, m.chave], [null, null], msg);
       if (objetivo === 'frutas') {
+    for (const c of m.frutas) assert.ok(!caminho(lab, 0, c).includes(fim), `${msg}: fruta depois da saída`);
         assert.ok(m.frutas.length >= 2 && m.frutas.length <= 4, msg);
         assert.equal(new Set(m.frutas).size, m.frutas.length, msg);
         assert.ok(!m.frutas.includes(0) && !m.frutas.includes(fim), msg);

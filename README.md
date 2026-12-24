@@ -59,7 +59,8 @@ O Windows só entrega o controle à janela em primeiro plano, então o jogo para
 powershell -ExecutionPolicy Bypass -File tools\segundo-monitor\criar-atalho.ps1
 ```
 
-- Funciona com controles de Xbox e compatíveis com XInput (no 8BitDo, o modo X).
+- Funciona com controles de Xbox (XInput) e com controles comuns (D-input).
+- **8BitDo M30 por Bluetooth:** ligue com **B + Start** (D-input). No modo de Xbox (X + Start), o driver do Windows pode falhar com o código 10, e aí nenhum programa recebe os botões.
 - Na primeira vez, o navegador pode pedir acesso à rede local ou a apps deste dispositivo. É a ponte; permita.
 - Não minimize a janela do jogo nem a cubra por inteiro, porque o navegador pausa janelas escondidas.
 - A ponte só aceita conexões do próprio jogo, só envia o estado dos botões e fecha sozinha depois que o jogo é fechado.

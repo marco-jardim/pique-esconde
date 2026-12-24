@@ -30,7 +30,7 @@ box-shadow:0 0 0 calc(var(--u)*1) var(--ink),0 calc(var(--u)*3) 0 0 var(--sun-d)
 #banner{display:flex;align-items:center;gap:calc(var(--u)*3);font-size:calc(var(--u)*6);background:var(--ink);padding:calc(var(--u)*2) calc(var(--u)*4);color:var(--sun)}
 #banner img{width:calc(var(--u)*16);height:calc(var(--u)*20);margin:calc(var(--u)*-6) 0 calc(var(--u)*-3)}
 #say{position:absolute;transform:translate(-50%,-100%);background:#fff;color:var(--ink);font-size:calc(var(--u)*6);padding:calc(var(--u)*2) calc(var(--u)*3);box-shadow:0 0 0 calc(var(--u)*1) var(--ink);white-space:nowrap}
-#toast{position:absolute;left:50%;top:calc(var(--u)*24);transform:translateX(-50%);background:var(--ink);color:var(--cream);font-size:calc(var(--u)*5);padding:calc(var(--u)*3) calc(var(--u)*4);white-space:nowrap}
+#toast{position:absolute;left:50%;top:calc(var(--u)*var(--hud,24));transform:translateX(-50%);background:var(--ink);color:var(--cream);font-size:calc(var(--u)*5);padding:calc(var(--u)*3) calc(var(--u)*4);white-space:nowrap}
 #title{font-size:calc(var(--u)*17);line-height:1.15;margin:0;color:var(--sun)}
 #title span{display:block;color:var(--cream)}
 #help,#padL{font-size:calc(var(--u)*4);line-height:1.6;margin:0}
@@ -68,7 +68,6 @@ box-shadow:0 0 0 calc(var(--u)*1) var(--ink),0 calc(var(--u)*3) 0 0 var(--sun-d)
 #clue{position:absolute;left:50%;bottom:calc(var(--u)*4);transform:translateX(-50%);display:flex;align-items:center;gap:calc(var(--u)*3);width:max-content;max-width:96%;background:#fff;color:var(--ink);font-size:calc(var(--u)*5);line-height:1.5;padding:calc(var(--u)*2) calc(var(--u)*3);box-shadow:0 0 0 calc(var(--u)*1) var(--ink)}
 #clueWho{flex:none;width:calc(var(--u)*20);height:calc(var(--u)*25)}
 #clueIc{flex:none;width:calc(var(--u)*26);height:auto}
-#stage.comHud #toast{top:calc(var(--u)*57)}
 #duo{display:flex;gap:calc(var(--u)*10)}
 #duo:empty{display:none}
 #duo.turma{flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*4)}
@@ -109,7 +108,7 @@ box-shadow:0 0 0 calc(var(--u)*1) var(--ink),0 calc(var(--u)*3) 0 0 var(--sun-d)
 #mBalao{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*3);background:#fff;padding:calc(var(--u)*3) calc(var(--u)*4);box-shadow:0 0 0 calc(var(--u)*1) var(--ink)}
 #mBalao b{border-style:solid;border-width:calc(var(--u)*4) 0 calc(var(--u)*4) calc(var(--u)*6);border-color:transparent transparent transparent var(--ink)}
 .escuro{filter:brightness(0)}
-#mSair{position:absolute;right:calc(var(--u)*4);bottom:calc(var(--u)*4);width:calc(var(--u)*22);height:calc(var(--u)*22);padding:calc(var(--u)*4)}
+#mSair{position:absolute;right:calc(var(--u)*4);bottom:calc(var(--u)*4);width:clamp(var(--alvo),calc(var(--u)*22),var(--teto));height:clamp(var(--alvo),calc(var(--u)*22),var(--teto));padding:3%}
 #mSair svg{width:100%;height:100%}
 #mPainel{position:absolute;left:0;right:0;top:calc(var(--u)*24);bottom:0;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*7);background:rgba(22,40,34,.82)}
 #mCena{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:calc(var(--u)*2);height:calc(var(--u)*62)}
@@ -130,16 +129,16 @@ box-shadow:0 0 0 calc(var(--u)*1) var(--ink),0 calc(var(--u)*3) 0 0 var(--sun-d)
 .ctl.on{background:var(--sun)}
 .ctl:focus-visible{outline:calc(var(--u)*1) solid #fff;outline-offset:calc(var(--u)*2)}
 .ctl svg{width:55%;height:55%;pointer-events:none}
-#bPulo{right:calc(var(--u)*4);bottom:calc(var(--u)*4 + max(64px,calc(var(--u)*22)) + max(8px,calc(var(--u)*4)));width:max(64px,calc(var(--u)*24));height:max(64px,calc(var(--u)*24))}
-#pEsq,#pDir{bottom:calc(var(--u)*5);width:max(64px,calc(var(--u)*30));height:max(64px,calc(var(--u)*30))}
+#bPulo{right:calc(var(--u)*4);bottom:calc(var(--u)*4 + clamp(var(--alvo),calc(var(--u)*22),var(--teto)) + max(8px,calc(var(--u)*4)));width:clamp(var(--alvo),calc(var(--u)*24),var(--teto));height:clamp(var(--alvo),calc(var(--u)*24),var(--teto))}
+#pEsq,#pDir{bottom:calc(var(--u)*5);width:clamp(var(--alvo),calc(var(--u)*30),var(--teto));height:clamp(var(--alvo),calc(var(--u)*30),var(--teto))}
 #pEsq{left:calc(var(--u)*3)}
-#pDir{left:calc(var(--u)*6 + max(64px,calc(var(--u)*30)))}
-#pPulo{right:calc(var(--u)*3);bottom:calc(var(--u)*5);width:max(80px,calc(var(--u)*42));height:max(80px,calc(var(--u)*42))}
-#pSair{left:calc(var(--u)*4);top:calc(var(--u)*4);width:max(64px,calc(var(--u)*20));height:max(64px,calc(var(--u)*20))}
+#pDir{left:calc(var(--u)*6 + clamp(var(--alvo),calc(var(--u)*30),var(--teto)))}
+#pPulo{right:calc(var(--u)*3);bottom:calc(var(--u)*5);width:clamp(calc(var(--alvo)*1.3),calc(var(--u)*42),calc(var(--teto)*1.6));height:clamp(calc(var(--alvo)*1.3),calc(var(--u)*42),calc(var(--teto)*1.6))}
+#pSair{left:calc(var(--u)*4);top:calc(var(--u)*4);width:clamp(var(--alvo),calc(var(--u)*20),var(--teto));height:clamp(var(--alvo),calc(var(--u)*20),var(--teto))}
 #pMao{position:absolute;width:calc(var(--u)*30);transform:translate(-30%,-100%);pointer-events:none}
 /* ---- tudo por símbolos: o texto fica só para leitor de tela e para o adulto */
 .leitor,.btn>span,.mini>span{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.scr button,.mini,#mSim,#mNao,#mFecha,#mSair,#bOuvir,#banner{min-width:64px;min-height:64px}
+.scr button,.mini,#mSim,#mNao,#mFecha{min-width:max(48px,var(--alvo));min-height:max(48px,var(--alvo))}
 .btn,.mini,.card{position:relative}
 /* três por linha; com sete botões, quatro */
 #modos{gap:calc(var(--u)*7) calc(var(--u)*6);max-width:calc(var(--u)*164)}
@@ -154,7 +153,7 @@ box-shadow:0 0 0 calc(var(--u)*1) var(--ink),0 calc(var(--u)*3) 0 0 var(--sun-d)
 #opts .btn.sm{width:max(64px,calc(var(--u)*44));min-height:max(64px,calc(var(--u)*36));justify-content:center}
 #opts .btn>span{position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;white-space:normal;font-size:calc(var(--u)*3)}
 /* MENU e SOM quadrados, no tamanho que bordas.js usa para a margem da câmera */
-#hud .mini{width:max(64px,calc(var(--u)*18));height:max(64px,calc(var(--u)*18))}
+#hud .mini{width:clamp(var(--alvo),calc(var(--u)*18),var(--teto));height:clamp(var(--alvo),calc(var(--u)*18),var(--teto))}
 /* ritmo: os dois botões do adulto ao lado do voltar, e o brilho de estreia */
 #cfgRow{flex-wrap:nowrap;align-items:center}
 #oRitmo[data-tudo="0"] .tudo,#oRitmo[data-tudo="1"] .poucos{display:none}
@@ -188,7 +187,7 @@ box-shadow:0 0 0 calc(var(--u)*1) var(--ink),0 calc(var(--u)*3) 0 0 var(--sun-d)
 #bObj{display:flex;align-items:center;gap:calc(var(--u)*1)}
 #banner #bObj img{width:calc(var(--u)*11);height:calc(var(--u)*11);margin:0;object-fit:contain}
 #bObj img.apagado{filter:grayscale(1) brightness(.6)}
-#bOuvir{left:calc(var(--u)*3);bottom:calc(var(--u)*3);width:max(64px,calc(var(--u)*22));height:max(64px,calc(var(--u)*22));z-index:2}
+#bOuvir{left:calc(var(--u)*3);bottom:calc(var(--u)*3);width:clamp(var(--alvo),calc(var(--u)*22),var(--teto));height:clamp(var(--alvo),calc(var(--u)*22),var(--teto));z-index:2}
 .balanca{animation:tremer .5s 4}
 /* demonstração e carimbo */
 #demo,#carimbo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
@@ -220,7 +219,7 @@ box-shadow:0 0 0 calc(var(--u)*1) var(--ink),0 calc(var(--u)*3) 0 0 var(--sun-d)
 #festaEstrelas{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*4);max-width:calc(var(--u)*150)}
 #festaEstrelas img{width:calc(var(--u)*22);height:calc(var(--u)*22)}
 #festaEstrelas img:last-child{animation:carimba .5s both}
-#bCasa{left:calc(var(--u)*4);top:calc(var(--u)*4);width:max(64px,calc(var(--u)*20));height:max(64px,calc(var(--u)*20));z-index:4}
+#bCasa{left:calc(var(--u)*4);top:calc(var(--u)*4);width:clamp(var(--alvo),calc(var(--u)*20),var(--teto));height:clamp(var(--alvo),calc(var(--u)*20),var(--teto));z-index:4}
 #mBotoes.lago{display:grid;grid-template-columns:repeat(5,max(64px,calc(var(--u)*30)));gap:calc(var(--u)*3);padding:calc(var(--u)*4);background:#4aa8e8}
 .pedra{pointer-events:auto;height:max(64px,calc(var(--u)*30));border-radius:50%;background:#c3c9d4;font-size:calc(var(--u)*10);box-shadow:0 0 0 calc(var(--u)*1) var(--ink)}
 .pedra:nth-child(even){transform:translateY(calc(var(--u)*4))}
@@ -237,11 +236,27 @@ box-shadow:0 0 0 calc(var(--u)*1) var(--ink),0 calc(var(--u)*3) 0 0 var(--sun-d)
 .contar img{width:calc(var(--u)*20);height:calc(var(--u)*25)}
 .contar img.aceso{filter:drop-shadow(0 0 calc(var(--u)*3) var(--sun));transform:translateY(calc(var(--u)*-4))}
 /* risadinha de quem se escondeu do robô: três carinhas, num botão só com símbolo */
-#bRiso{right:calc(var(--u)*4);bottom:calc(var(--u)*4);gap:calc(var(--u)*2);border-radius:calc(var(--u)*12);padding:0 calc(var(--u)*4);height:max(64px,calc(var(--u)*22))}
+#bRiso{right:calc(var(--u)*4);bottom:calc(var(--u)*4);gap:calc(var(--u)*2);border-radius:calc(var(--u)*12);padding:0 calc(var(--u)*4);height:clamp(var(--alvo),calc(var(--u)*22),var(--teto))}
 #bRiso svg{width:max(28px,calc(var(--u)*14));height:max(28px,calc(var(--u)*14))}
 #bRiso svg.usado{opacity:.22;filter:grayscale(1)}
 #bRiso.espera{opacity:.6}
 #bRiso:disabled{cursor:default}
 /* máscara do disfarce: no canto de baixo, na coluna à esquerda do pulo, para nunca encostar nele */
-#bDisf{right:calc(var(--u)*4 + max(64px,calc(var(--u)*24)) + max(8px,calc(var(--u)*4)));bottom:calc(var(--u)*4);width:max(64px,calc(var(--u)*24));height:max(64px,calc(var(--u)*24))}
+#bDisf{right:calc(var(--u)*4 + clamp(var(--alvo),calc(var(--u)*24),var(--teto)) + max(8px,calc(var(--u)*4)));bottom:calc(var(--u)*4);width:clamp(var(--alvo),calc(var(--u)*24),var(--teto));height:clamp(var(--alvo),calc(var(--u)*24),var(--teto))}
 #bDisf img{width:75%;height:75%;object-fit:contain;pointer-events:none}
+/* banner fino, para o mapa aparecer */
+#banner{gap:calc(var(--u)*2);padding:calc(var(--u)*1) calc(var(--u)*3)}
+#banner img{width:calc(var(--u)*11);height:calc(var(--u)*14);margin:0}
+#bAcao{width:calc(var(--u)*10)!important;height:calc(var(--u)*10)!important}
+#banner #bObj img{width:calc(var(--u)*8);height:calc(var(--u)*8)}
+#hud .mini{min-width:0;min-height:0;padding:0}
+#hud .mini .ic{height:55%}
+#mSair{padding:0}
+#mSair svg{width:55%;height:55%}
+#bRiso svg{width:auto;height:55%}
+/* sem toque (controle, teclado ou mouse): os botões de dedo somem e os outros viram lembretes */
+#stage:not(.toque) :is(#bPulo,#pEsq,#pDir,#pPulo){display:none}
+#stage:not(.toque) :is(#hud .mini,#bOuvir,#mSair,#pSair,#bCasa){width:clamp(var(--alvo),calc(var(--u)*12),var(--teto));height:clamp(var(--alvo),calc(var(--u)*12),var(--teto))}
+#stage:not(.toque) :is(#bOuvir,#mSair,#pSair,#bCasa,#bRiso,#bDisf){opacity:.8}
+#stage:not(.toque) #bRiso{height:clamp(var(--alvo),calc(var(--u)*13),var(--teto));padding:0 calc(var(--u)*2);gap:calc(var(--u)*1)}
+#stage:not(.toque) #bDisf{right:calc(var(--u)*4);width:clamp(var(--alvo),calc(var(--u)*15),var(--teto));height:clamp(var(--alvo),calc(var(--u)*15),var(--teto))}

@@ -4,7 +4,7 @@ import {SPR} from './sprites/chars.js';
 import {obj} from './sprites/spots.js';
 import {MISC} from './sprites/misc.js';
 import {fe} from './biomes.js';
-import {C,X,stage,G,VIEW,follow} from './state.js';
+import {C,X,stage,G,VIEW,follow,dimensionar} from './state.js';
 import {pathTo} from './world.js';
 import {human} from './rounds.js';
 import {drawHud,drawFruit,drawFly} from './hud.js';
@@ -24,9 +24,13 @@ let NIGHT=null;
 export function fit(){
   const vw=innerWidth,vh=innerHeight,land=vw>=vh;let w,h;
   if(land){h=180;w=clamp(Math.round(180*vw/vh),280,400)}else{w=180;h=clamp(Math.round(180*vh/vw),260,340)}
-  let u=Math.min(vw/w,vh/h);const ui=Math.floor(u);if(ui>=2&&ui/u>.88)u=ui;
+  let u=Math.min(vw/w,vh/h);const ui=Math.floor(u);if(ui>=2&&ui/u>.88&&devicePixelRatio<1.5)u=ui;          // em tela densa (celular, tablet) a fração não borra: preenche tudo
+  // deitada, com ampliação inteira: mostra um pouco mais de mapa em vez de deixar moldura
+  const inteiro=Math.floor(vh/180),alto=Math.floor(vh/inteiro);
+  if(land&&inteiro>=3&&alto<=225&&vw/inteiro>=280){u=inteiro;h=alto;w=Math.min(412,Math.floor(vw/inteiro))}
   VIEW.U=u;stage.style.setProperty('--u',u+'px');stage.style.width=w*u+'px';stage.style.height=h*u+'px';
   if(w!==VIEW.W||h!==VIEW.H){VIEW.W=w;VIEW.H=h;C.width=w;C.height=h;NIGHT=mkCanvas(w,h);follow(Infinity)}
+  dimensionar();
 }
 
 function shadow(x,y,rx,ry){fe(X,x,y,rx,ry,SHADOW)}

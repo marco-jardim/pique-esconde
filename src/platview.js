@@ -1,7 +1,7 @@
 /* Fase de plataforma em jogo: entrada por toque, teclado e controle, câmera, paralaxe e desenho. */
 import {$,OL,clamp,mkCanvas,mulberry} from './util.js';
 import {S,saveS,sfx,tone,speak,wake} from './audio.js';
-import {X,G,VIEW,hush} from './state.js';
+import {X,G,VIEW,hush,toque as comDedo} from './state.js';
 import {fe,px} from './biomes.js';
 import {jingle} from './jingles.js';
 import {SPR} from './sprites/chars.js';
@@ -60,7 +60,7 @@ export function platPad(x,act,desceu,menu){
 /* -------------------------------------------------------- abrir e fechar */
 /* opts: seed, char, nivel (padrão: o salvo), tema (padrão: o bioma da fase) e onExit(terminou). */
 export function abrirPlataforma({seed,char=G.p[0],nivel=nivelSalvo(),tema=null,onExit}){
-  const st=criarJogo(gerarFase(seed,nivel,tema)),primeira=!(S.plat&&S.plat.demo);
+  const st=criarJogo(gerarFase(seed,nivel,tema)),primeira=comDedo()&&!(S.plat&&S.plat.demo);
   soltarTudo();hush();
   for(const id of['hud','clue','toast','say','bPulo','mSair','bOuvir'])$(id).hidden=true;
   $('plat').hidden=false;$('pDemo').hidden=!primeira;
