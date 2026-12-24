@@ -1,3 +1,6 @@
 * text=auto eol=lf
 *.woff2 binary
 *.png binary
+*.ico binary
+*.cmd text eol=crlf
+tools/segundo-monitor/LEIA-ME.txt text eol=crlf

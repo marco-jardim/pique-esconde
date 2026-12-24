@@ -1,0 +1,29 @@
+name: Pacote do segundo monitor
+
+# git tag windows-v1 && git push origin windows-v1
+on:
+  push:
+    tags: ['windows-v*']
+
+permissions:
+  contents: write
+
+jobs:
+  pacote:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Testa a instalação e a ponte
+        shell: powershell
+        run: ./tools/segundo-monitor/testar.ps1
+      - name: Publica
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $d = 'tools/segundo-monitor'
+          Copy-Item LICENSE LICENCA.txt
+          Compress-Archive -DestinationPath pique-esconde-segundo-monitor.zip -Path "$d/Instalar.cmd", "$d/LEIA-ME.txt", "$d/criar-atalho.ps1", "$d/jogar.ps1", "$d/jogo.ico", LICENCA.txt
+          gh release create $env:GITHUB_REF_NAME pique-esconde-segundo-monitor.zip --title "Segundo monitor (Windows) $($env:GITHUB_REF_NAME -replace 'windows-','')" --notes-file "$d/NOTAS.md"
+          if ($LASTEXITCODE) { exit 1 }
