@@ -11,6 +11,7 @@ import {aceitar,recusar,desistir,pedirPausa,tocarNarrador} from './narrador.js';
 import {virar} from './album.js';
 import {platKey,platPad,platBlur} from './platview.js';
 import {hop} from './hop.js';
+import {padsLocais} from './controle-local.js';
 import {speak} from './audio.js';
 import {toConfig,fecharConfig} from './rounds.js';
 import {direcaoPainel} from './mission-panels.js';
@@ -67,7 +68,7 @@ addEventListener('keydown',e=>{
   if(G.plat){if(platKey(k,true,e.repeat))e.preventDefault();return}
   if(G.chefao&&teclaChefao(k,e.repeat)){e.preventDefault();return}
   if(k==='j'){const a=human();if(a&&!e.repeat)hop(a);return}
-  if(KD[k]&&direcaoPainel(...KD[k])){e.preventDefault();return}
+  if(KD[k]&&noLabirinto()){e.preventDefault();if(!e.repeat)direcaoPainel(...KD[k]);return}
   if(KD[k]){e.preventDefault();if(human())keys[k]=true;else if(!e.repeat)nav(KD[k][0]+KD[k][1]>0?1:-1);return}
   if(k==='Escape'){toMenu();return}
   if(k==='x'){if(!e.repeat)pedirPausa();return}   // desistir da missão
@@ -125,7 +126,7 @@ addEventListener('resize',fit);
 /* ---- controle (Gamepad API). O 8BitDo M30 não tem analógico: conforme o modo em que é ligado,
     o direcional chega como botões 12-15 (mapeamento "standard", modo X-input/Switch), como eixos 0/1
     ou como um eixo "hat" único (D-input). Lemos as três formas. Qualquer botão de ação serve. */
-export const PAD={seen:false,rest:{},hat:{},pAct:false,pMenu:false,pDir:0,rep:0,x:0,y:0,n:0,segura:-1};
+export const PAD={seen:false,rest:{},hat:{},pAct:false,pMenu:false,pDir:0,rep:0,x:0,y:0,n:0,segura:-1,seta:''};
 // ação segurada por 1 s sem nada por perto abre continuar/desistir; -1 espera um novo aperto
 function segurar(a,dt,act){
   if(!act||PAD.segura<0||nearThing(a)){PAD.segura=-1;return}
@@ -134,7 +135,7 @@ function segurar(a,dt,act){
 const HX=[0,1,1,1,0,-1,-1,-1],HY=[-1,-1,0,1,1,1,0,-1];
 function readPads(){
   let x=0,y=0,act=false,menu=false,n=0,list;
-  try{list=navigator.getGamepads?navigator.getGamepads():[]}catch{return null}
+  try{list=padsLocais()||(navigator.getGamepads?navigator.getGamepads():[])}catch{return null}
   for(const p of list||[]){
     if(!p||p.connected===false)continue;n++;
     const B=p.buttons||[],A=p.axes||[],std=p.mapping==='standard',id=p.index+'|'+p.id;
@@ -158,11 +159,13 @@ function readPads(){
   }
   return{x:Math.sign(x),y:Math.sign(y),act,menu,n};
 }
+const noLabirinto=()=>direcaoPainel(0,0);
 export function pollPad(dt){
   const p=readPads();PAD.x=PAD.y=0;
-  if(!p||!p.n){PAD.n=0;PAD.pAct=PAD.pMenu=false;platPad(0,false);return}
+  if(!p||!p.n){PAD.n=0;PAD.pAct=PAD.pMenu=false;PAD.seta='';platPad(0,false);return}
   if(!PAD.n){toast('CONTROLE CONECTADO',ICONS.seguir);$('padL').hidden=false}
   if(p.x||p.y||p.act||p.menu)mexeu();
+  const seta=p.x?p.x+',0':p.y?'0,'+p.y:'',nova=seta!==PAD.seta;PAD.seta=seta;
   PAD.n=p.n;
   const actDown=p.act&&!PAD.pAct,menuDown=p.menu&&!PAD.pMenu;PAD.pAct=p.act;PAD.pMenu=p.menu;
   if(p.x||p.y||p.act||p.menu){G.input='pad';wake()}
@@ -175,10 +178,9 @@ export function pollPad(dt){
     else if(actDown){const t=nearThing(a);PAD.segura=t?-1:0;if(t)act(a,t);else hop(a)}else segurar(a,dt,p.act);
     return}
   const dir=p.x>0||p.y>0?1:p.x<0||p.y<0?-1:0;
-  if(dir&&direcaoPainel(p.x,p.x?0:p.y)){                  // no labirinto, o direcional anda
-    if(dir!==PAD.pDir)PAD.rep=.35;
-    else{PAD.rep-=dt;if(PAD.rep<=0){PAD.rep=.3;PAD.pDir=0;return}}
-    PAD.pDir=dir;return;
+  if(noLabirinto()){                                      // no labirinto, cada aperto anda uma casa
+    if(seta&&nova)direcaoPainel(p.x,p.x?0:p.y);
+    PAD.pDir=dir;if(actDown)activate();return;
   }
   if(dir&&dir!==PAD.pDir){nav(dir);PAD.rep=.35}
   else if(dir){PAD.rep-=dt;if(PAD.rep<=0){nav(dir);PAD.rep=.22}}

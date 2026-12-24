@@ -179,3 +179,43 @@ test('no labirinto escuro, só em volta do bichinho fica claro', async ({ page }
   });
   expect(Math.max(...cor)).toBeLessThan(80);
 });
+
+// labirinto sem paredes e com um controle falso, para medir quantas casas um aperto anda
+async function corredor(page) {
+  await page.evaluate(() => {
+    window.PE.S.maze = 0;
+    window.PAD_FALSO = { index: 0, id: 'falso', connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 16 }, () => ({ pressed: false, value: 0 })) };
+    Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [window.PAD_FALSO] });
+  });
+  await page.locator('#bLab').click();
+  await page.locator('#pickRow button').first().click();
+  await expect(page.locator('#mBotoes .casa').first()).toBeVisible({ timeout: 20000 });
+  await page.evaluate(() => {
+    const { lab, pos } = window.PE.G.modo.mis;
+    window.INICIO = pos;
+    lab.abertas.fill(15);                       // sem paredes: se passar de uma casa, aparece
+  });
+}
+const casa = (page) => page.evaluate(() => window.PE.G.modo.mis.pos - window.INICIO);
+const botao = (page, k, on) => page.evaluate(([k, on]) => { window.PAD_FALSO.buttons[k] = { pressed: on, value: +on }; }, [k, on]);
+
+test('no labirinto, cada aperto do controle ou da seta anda uma casa só', async ({ page }) => {
+  await page.goto('/');
+  await corredor(page);
+  await botao(page, 15, true);                  // segura para a direita
+  await expect.poll(() => casa(page)).toBe(1);
+  await page.waitForTimeout(1500);
+  expect(await casa(page)).toBe(1);
+  const largura = await page.evaluate(() => window.PE.G.modo.mis.lab.w);
+  await botao(page, 13, true); await botao(page, 15, false);      // rola para baixo sem soltar
+  await expect.poll(() => casa(page)).toBe(1 + largura);
+  await botao(page, 13, false);
+  await page.waitForTimeout(150);
+  await botao(page, 14, true);
+  await expect.poll(() => casa(page)).toBe(largura);
+  await botao(page, 14, false);
+  await page.keyboard.down('ArrowRight'); await page.keyboard.down('ArrowRight'); await page.keyboard.down('ArrowRight');
+  await page.waitForTimeout(300);
+  expect(await casa(page)).toBe(largura + 1);
+  await page.keyboard.up('ArrowRight');
+});
