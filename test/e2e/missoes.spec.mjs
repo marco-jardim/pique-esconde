@@ -144,6 +144,9 @@ test('controle: segurar a ação por 1 s abre continuar ou desistir', async ({ p
   await seek(page);
   await comecar(page, 'formigas');
   await page.evaluate(() => {
+    // o mapa é sorteado: tira o que estiver por perto, porque aí a ação serviria para procurar
+    const A = window.PE.G.world.areas[0];
+    A.spots = []; A.houses = []; A.doors = []; window.PE.G.sur.itens = [];
     const buttons = Array.from({ length: 17 }, () => ({ pressed: false, value: 0 }));
     window.botao = buttons[0];
     const pad = { index: 0, id: 'teste', connected: true, mapping: 'standard', buttons, axes: [0, 0, 0, 0] };

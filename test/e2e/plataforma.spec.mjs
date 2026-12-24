@@ -74,7 +74,19 @@ async function centro(page, id) {
   return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
 }
 
-test('entra pelo cano, anda e pula com dois dedos, cai, volta na bolha, termina e sai no cano par', async ({ page }) => {
+// dois dedos ao mesmo tempo: toque de verdade no Chromium, eventos equivalentes nos outros
+async function doisDedos(page, navegador) {
+  if (navegador === 'chromium') {
+    const cdp = await page.context().newCDPSession(page), envia = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+    return { apertar: async (a, b) => { await envia('touchStart', [a]); await envia('touchStart', [a, b]); }, soltar: () => envia('touchEnd', []) };
+  }
+  const dispara = (tipo, l) => page.evaluate(([tipo, l]) => {
+    for (const d of l) (document.elementFromPoint(d.x, d.y) || window).dispatchEvent(new PointerEvent(tipo, { pointerId: d.id, pointerType: 'touch', bubbles: true, cancelable: true, clientX: d.x, clientY: d.y }));
+  }, [tipo, l]);
+  let l = [];
+  return { apertar: (...d) => { l = d; return dispara('pointerdown', l); }, soltar: () => dispara('pointerup', l) };
+}
+test('entra pelo cano, anda e pula com dois dedos, cai, volta na bolha, termina e sai no cano par', async ({ page, browserName }) => {
   test.setTimeout(90000);
   await procurar(page);
   await page.evaluate(() => { window.PE.S.timer = 180; window.PE.G.timer = { total: 180, t: 0, done: false }; });
@@ -90,11 +102,10 @@ test('entra pelo cano, anda e pula com dois dedos, cai, volta na bolha, termina 
   const dir = { ...(await centro(page, '#pDir')), id: 1 };
   const pulo = { ...(await centro(page, '#pPulo')), id: 2 };
   const x0 = (await heroi(page)).x;
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [dir] });
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [dir, pulo] });
+  const dedos = await doisDedos(page, browserName);
+  await dedos.apertar(dir, pulo);
   await expect.poll(async () => { const h = await heroi(page); return h.x > x0 + 8 && h.y < 140; }, { intervals: [40] }).toBe(true);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await dedos.soltar();
   await expect(page.locator('#pMao')).toBeHidden();
   await expect.poll(async () => !!(await heroi(page)).chao).toBe(true);
 
