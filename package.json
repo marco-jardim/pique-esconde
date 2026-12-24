@@ -10,7 +10,8 @@
     "start": "node tools/serve.mjs",
     "lint": "eslint .",
     "test": "node --test --test-concurrency=2 \"test/unit/**/*.test.mjs\"",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test --project=chromium",
+    "test:e2e:todos": "playwright test",
     "build": "node tools/build.mjs"
   },
   "devDependencies": {

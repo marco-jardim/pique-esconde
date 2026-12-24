@@ -15,6 +15,11 @@ export default defineConfig({
     trace: 'retain-on-failure',
     serviceWorkers: 'block', // só offline.spec.mjs liga
   },
+  projects: [
+    { name: 'chromium', use: { browserName: 'chromium' } },
+    { name: 'firefox', use: { browserName: 'firefox' } },
+    { name: 'webkit', use: { browserName: 'webkit' } }, // o motor do Safari
+  ],
   webServer: {
     command: `node tools/serve.mjs _site ${port}`,
     url: `http://127.0.0.1:${port}`,

@@ -11,7 +11,7 @@ test('depois da primeira visita, o jogo abre e fala sem internet', async ({ page
   await page.goto('/');
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await context.setOffline(true);
-  await page.addInitScript(() => { window.FIM = []; window.APARELHO = 0; addEventListener('voz', (e) => { if (e.detail.ev === 'fim') window.FIM.push(e.detail.t); }); SpeechSynthesis.prototype.speak = () => { window.APARELHO++; }; });
+  await page.addInitScript(() => { window.FIM = []; window.APARELHO = 0; addEventListener('voz', (e) => { if (e.detail.ev === 'fim') window.FIM.push(e.detail.t); }); if (window.SpeechSynthesis) SpeechSynthesis.prototype.speak = () => { window.APARELHO++; }; });
   await page.reload();
   await page.locator('#bCpu').click();
   await page.locator('#pickRow button').first().click();

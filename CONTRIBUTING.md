@@ -8,6 +8,7 @@ Obrigado pelo interesse. O público deste jogo é uma criança de 4 anos jogando
 - **Ninguém perde.** O fim do tempo ou um palpite errado gera algo engraçado, nunca bronca.
 - **Nada assusta.** Monstro, dinossauro e robô gigante são simpáticos.
 - **Alvo grande e toque simples.** Tudo tem que funcionar com um dedo, sem gesto complicado. O tamanho dos botões do jogo sai de `tamanhos()`, em `src/bordas.js`, conforme a tela e o toque; não fixe pixels no CSS.
+- **A URL vem primeiro.** Qualquer pessoa abre a página e joga, em qualquer aparelho, sem instalar nada. Toda novidade entra nela. Versões especiais, como a do segundo monitor, abrem a mesma página e só acrescentam o que o navegador não consegue fazer; sem elas, o jogo continua completo.
 - **Privacidade.** Nada de anúncio, rastreador, cadastro ou chamada a servidor de terceiros.
 
 ## Arte e personagens
@@ -19,7 +20,7 @@ Só aceito arte original ou com licença compatível com a GPLv3. Homenagens sã
 1. Abra uma issue antes de mudanças grandes.
 2. Crie um branch a partir de `main`.
 3. Faça commits pequenos, em português, no formato `tipo: descrição` (`feat`, `fix`, `docs`, `test`, `refactor`, `chore`).
-4. Rode `npm run lint`, `npm test`, `npm run build` e `npm run test:e2e`.
+4. Rode `npm run lint`, `npm test`, `npm run build` e `npm run test:e2e`. A CI repete os testes no Firefox e no WebKit.
 5. Abra o PR. O merge exige a CI verde.
 
 ## Código

@@ -54,11 +54,15 @@ test('a contagem enquanto a criança se esconde fala todos os números inteiros'
   expect(numeros(voz.cortadas)).toEqual([]);
 });
 
+// o WebKit dos testes para Windows não tem áudio nenhum; no Linux da CI e no Safari, tem
+const semAudio = (page) => page.evaluate(() => !(window.AudioContext || window.webkitAudioContext));
+
 // anota o que as gravações tocaram e se a voz do aparelho foi chamada
 async function anotar(page) {
   await page.addInitScript(() => {
     window.DIARIO = { ini: [], fim: [], corte: [], aparelho: [] };
     addEventListener('voz', (e) => window.DIARIO[e.detail.ev].push(e.detail.t));
+    if (!window.SpeechSynthesis) return;          // o WebKit dos testes não tem voz própria
     const falar = SpeechSynthesis.prototype.speak;
     SpeechSynthesis.prototype.speak = function (u) { window.DIARIO.aparelho.push(u.text); return falar.call(this, u); };
   });
@@ -68,6 +72,7 @@ test('com as gravações, a contagem toca os dez números inteiros, sem a voz do
   test.setTimeout(60000);
   await anotar(page);
   await page.goto('/');
+  test.skip(await semAudio(page), 'este navegador de teste não tem áudio');
   await page.locator('#bCpu').click();
   await page.locator('#pickRow button').first().click();
   await expect.poll(async () => numeros((await page.evaluate(() => window.DIARIO)).fim).length, { timeout: 40000 }).toBe(10);
@@ -80,6 +85,7 @@ test('com as gravações, a contagem toca os dez números inteiros, sem a voz do
 test('nas opções, a fala nova corta a velha: vale o último toque', async ({ page }) => {
   await anotar(page);
   await page.goto('/');
+  test.skip(await semAudio(page), 'este navegador de teste não tem áudio');
   await page.locator('#bCfg').click();
   await page.locator('#oHint').click();
   await page.locator('#oHint').click();
@@ -87,4 +93,13 @@ test('nas opções, a fala nova corta a velha: vale o último toque', async ({ p
   const d = await page.evaluate(() => window.DIARIO);
   expect(d.corte).toContain('Dicas desligadas!');
   expect(d.fim).not.toContain('Dicas desligadas!');
+});
+
+test('a primeira fala depois do primeiro toque já sai gravada', async ({ page }) => {
+  await anotar(page);
+  await page.goto('/');
+  test.skip(await semAudio(page), 'este navegador de teste não tem áudio');
+  await page.locator('#bCpu').click();
+  await expect.poll(async () => (await page.evaluate(() => window.DIARIO)).fim, { timeout: 15000 }).toContain('Escolha seu bichinho!');
+  expect((await page.evaluate(() => window.DIARIO)).aparelho).toEqual([]);
 });

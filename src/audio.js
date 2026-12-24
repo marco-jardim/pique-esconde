@@ -6,7 +6,7 @@ export function saveS(){try{localStorage.setItem('pique-esconde',JSON.stringify(
 export let AC=null;
 export function wake(){
   if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch{AC=null}}
-  if(AC&&AC.state==='suspended'){try{const p=AC.resume();if(p&&p.catch)p.catch(()=>{})}catch{/* recurso opcional indisponível */}}
+  if(AC&&AC.state!=='running'){try{const p=AC.resume();if(p&&p.catch)p.catch(()=>{})}catch{/* recurso opcional indisponível */}}
 }
 export function tone(f,d,type='square',v=.07,when=0,slide=0){
   if(!AC||!S.sound)return;
@@ -32,13 +32,25 @@ export const NUM=['um','dois','três','quatro','cinco','seis','sete','oito','nov
 // Cada fala toca o áudio gravado pelo elenco (assets/voz). Sem gravação, usa a voz do aparelho.
 let INDICE={};
 const BUF=new Map(),PASTA='assets/voz/',FILA_MAX=3;
-try{fetch(PASTA+'indice.json').then(r=>r.ok?r.json():{}).then(j=>{INDICE=j}).catch(()=>{INDICE={}})}catch{/* recurso opcional indisponível */}
+let lido=Promise.resolve();                   // o índice das gravações chegou
+try{lido=fetch(PASTA+'indice.json').then(r=>r.ok?r.json():{}).then(j=>{INDICE=j}).catch(()=>{INDICE={}})}catch{/* recurso opcional indisponível */}
 function carregar(t){
   if(!BUF.has(t)){
     const p=fetch(PASTA+INDICE[t]).then(r=>{if(!r.ok)throw new Error('áudio '+r.status);return r.arrayBuffer()}).then(b=>AC.decodeAudioData(b));
     p.catch(()=>BUF.delete(t));BUF.set(t,p);
   }
   return BUF.get(t);
+}
+// logo depois do primeiro toque o áudio ainda está acordando: espera um pouco antes de desistir das gravações
+const PACIENCIA=1200;
+const acordado=()=>!!AC&&AC.state==='running';
+function pronto(){
+  const espera=new Promise(k=>setTimeout(k,PACIENCIA));
+  const acorda=new Promise(k=>{
+    if(!AC||acordado()){k();return}
+    const ve=()=>{if(acordado()){AC.removeEventListener('statechange',ve);k()}};AC.addEventListener('statechange',ve);
+  });
+  return Promise.race([espera,Promise.all([lido,acorda])]);
 }
 // a voz pt-BR mais natural que o aparelho tiver
 let VOZ=null;
@@ -53,8 +65,12 @@ function proxima(){
   atual=fila.shift()||null;if(!atual)return;
   const f=atual,fim=()=>{if(atual!==f)return;avisa('fim',f.t);proxima()};
   avisa('ini',f.t);
-  if(!INDICE[f.t]||!AC||AC.state!=='running'){doAparelho(f,fim);return}
-  carregar(f.t).then(b=>{
+  pronto().then(()=>{
+    if(atual!==f)return null;
+    if(!INDICE[f.t]||!acordado()){doAparelho(f,fim);return null}
+    return carregar(f.t);
+  }).then(b=>{
+    if(!b)return;
     if(atual!==f)return;
     const s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.onended=fim;
     f.parar=()=>{s.onended=null;s.stop()};s.start();

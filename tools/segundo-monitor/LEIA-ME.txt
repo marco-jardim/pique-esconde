@@ -1,0 +1,20 @@
+﻿PIQUE-ESCONDE NO SEGUNDO MONITOR (Windows)
+
+Para uma criança jogar com controle em um monitor enquanto um adulto usa o computador no outro.
+O jogo é o mesmo de https://marco-jardim.github.io/pique-esconde/
+
+COMO INSTALAR
+1. Descompacte o arquivo inteiro.
+2. Abra o Instalar. O Windows pode avisar que não conhece o programa, porque ele não tem assinatura
+   digital: escolha "Mais informações" e "Executar assim mesmo".
+3. Use o atalho "Pique-Esconde no 2o monitor" da Área de Trabalho.
+4. Na primeira vez, permita o acesso à rede local que o navegador pedir. É o programa do controle.
+
+O QUE ELE FAZ
+Abre o jogo no Edge ou no Chrome e repassa a ele os botões do controle. Só funciona dentro do seu
+computador, só atende o jogo e fecha sozinho depois que o jogo é fechado.
+
+PARA REMOVER
+Apague o atalho e a pasta %LOCALAPPDATA%\Pique-Esconde
+
+Código aberto, licença GPLv3: https://github.com/marco-jardim/pique-esconde

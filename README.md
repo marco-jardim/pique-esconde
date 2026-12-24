@@ -53,11 +53,12 @@ Uma versão nova é baixada em segundo plano e entra quando o jogo é aberto de 
 
 ### Jogar no segundo monitor enquanto o adulto usa o computador (Windows)
 
-O Windows só entrega o controle à janela em primeiro plano, então o jogo para de responder quando o adulto clica em outro programa. O atalho abaixo abre o jogo no segundo monitor com uma pequena ponte local, que lê o controle por fora do navegador:
+O Windows só entrega o controle à janela em primeiro plano, então o jogo para de responder quando o adulto clica em outro programa. A versão especial abre o mesmo jogo no segundo monitor, com uma pequena ponte local que lê o controle por fora do navegador.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File tools\segundo-monitor\criar-atalho.ps1
-```
+1. Baixe o [pique-esconde-segundo-monitor.zip](https://github.com/marco-jardim/pique-esconde/releases/latest/download/pique-esconde-segundo-monitor.zip) e descompacte tudo.
+2. Abra o `Instalar` e use o atalho criado na Área de Trabalho. O arquivo não tem assinatura digital, então o Windows pode mostrar um aviso.
+
+Quem tem o repositório pode criar o atalho com `tools\segundo-monitor\criar-atalho.ps1`.
 
 - Funciona com controles de Xbox (XInput) e com controles comuns (D-input).
 - **8BitDo M30 por Bluetooth:** ligue com **B + Start** (D-input). No modo de Xbox (X + Start), o driver do Windows pode falhar com o código 10, e aí nenhum programa recebe os botões.
@@ -78,8 +79,9 @@ npm start          # http://127.0.0.1:8080
 npm run lint
 npm test
 npm run build      # monta _site/
-npx playwright install chromium
-npm run test:e2e   # testa o que está em _site/
+npx playwright install chromium firefox webkit
+npm run test:e2e         # testa o que está em _site/ no Chromium
+npm run test:e2e:todos   # também no Firefox e no WebKit, o motor do Safari
 ```
 
 As falas ficam em `src/falas.js`. Ao mudar alguma, regrave com `node tools/voz/gravar.mjs` (pede `GEMINI_API_KEY` e ffmpeg).
