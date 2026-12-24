@@ -50,6 +50,19 @@ Para jogar sem internet, abra o jogo uma vez com conexão e espere cerca de um m
 - **iPhone e iPad:** no Safari, toque em Compartilhar e em "Adicionar à Tela de Início".
 
 Uma versão nova é baixada em segundo plano e entra quando o jogo é aberto de novo.
+
+### Jogar no segundo monitor enquanto o adulto usa o computador (Windows)
+
+O Windows só entrega o controle à janela em primeiro plano, então o jogo para de responder quando o adulto clica em outro programa. O atalho abaixo abre o jogo no segundo monitor com uma pequena ponte local, que lê o controle por fora do navegador:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\segundo-monitor\criar-atalho.ps1
+```
+
+- Funciona com controles de Xbox e compatíveis com XInput (no 8BitDo, o modo X).
+- Na primeira vez, o navegador pode pedir acesso à rede local ou a apps deste dispositivo. É a ponte; permita.
+- Não minimize a janela do jogo nem a cubra por inteiro, porque o navegador pausa janelas escondidas.
+- A ponte só aceita conexões do próprio jogo, só envia o estado dos botões e fecha sozinha depois que o jogo é fechado.
 ## Para onde o jogo vai
 
 O plano, com as decisões de design e o que já foi entregue, está em [docs/DESIGN.md](docs/DESIGN.md).
