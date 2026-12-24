@@ -1,5 +1,5 @@
 ﻿<# Abre o jogo no segundo monitor e repassa o controle a ele, mesmo com outra janela em foco.
-   Lê o controle pelo XInput (modo X do 8BitDo, controles de Xbox) e publica só o estado dos botões em
+   Lê controles de Xbox (XInput) e controles comuns (D-input) e publica só o estado dos botões em
    ws://127.0.0.1:47811, que apenas o jogo pode ouvir. Fecha sozinho depois que o jogo é fechado.
    -SoPonte: não abre a janela. -Url: outro endereço do jogo (desenvolvimento). #>
 param([switch]$SoPonte, [string]$Url = 'https://marco-jardim.github.io/pique-esconde/?controle=local')
@@ -16,6 +16,30 @@ public static class Ponte {
   static readonly int[,] MAPA = { {0x1000,0},{0x2000,1},{0x4000,2},{0x8000,3},{0x100,4},{0x200,5},{0x20,8},{0x10,9},{0x40,10},{0x80,11},{1,12},{2,13},{4,14},{8,15} };
   static volatile string atual = "[]"; static int clientes; static DateTime ultimo = DateTime.UtcNow;
   static string Eixo(int v) { return Math.Round(v / 32768.0, 2).ToString(CultureInfo.InvariantCulture); }
+  // controles comuns (D-input): o joystick do Windows também é lido sem foco
+  [StructLayout(LayoutKind.Sequential)] struct Joy { public uint tam, quais, x, y, z, r, u, v, botoes, n, pov, a, b; }
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct Caps { public ushort fab, prod;
+    [MarshalAs(UnmanagedType.ByValArray, SizeConst = 362)] public ushort[] resto; }
+  [DllImport("winmm.dll")] static extern uint joyGetPosEx(uint i, ref Joy j);
+  [DllImport("winmm.dll", CharSet = CharSet.Unicode)] static extern uint joyGetDevCapsW(UIntPtr i, out Caps c, uint tam);
+  [DllImport("winmm.dll")] static extern uint joyConfigChanged(uint f);
+  static readonly bool[] comum = new bool[16]; static DateTime procura = DateTime.MinValue;
+  // o navegador já trata qualquer botão como ação; aqui o direcional vem do "chapéu" ou dos eixos
+  public static void Comuns(List<string> l, bool todos) {
+    if ((DateTime.UtcNow - procura).TotalSeconds > 3) {
+      procura = DateTime.UtcNow; bool algum = false;
+      for (uint i = 0; i < 16; i++) { Caps c; comum[i] = joyGetDevCapsW((UIntPtr)i, out c, (uint)Marshal.SizeOf(typeof(Caps))) == 0 && (todos || c.fab != 0x45E); algum |= comum[i] && Posicao(i).HasValue; }
+      if (!algum && !todos && l.Count == 0) joyConfigChanged(0);          // controle ligado depois da ponte
+    }
+    for (uint i = 0; i < 16; i++) {
+      if (!comum[i]) continue; var p = Posicao(i); if (!p.HasValue) continue; var j = p.Value;
+      int b = j.botoes != 0 ? 1 : 0; double g = j.pov <= 35900 ? j.pov / 100.0 * Math.PI / 180 : -1;
+      double x = g < 0 ? j.x / 32767.5 - 1 : Math.Sin(g), y = g < 0 ? j.y / 32767.5 - 1 : -Math.Cos(g);
+      if (y < -.5) b |= 1 << 12; if (y > .5) b |= 1 << 13; if (x < -.5) b |= 1 << 14; if (x > .5) b |= 1 << 15;
+      l.Add("{\"i\":" + (8 + i) + ",\"b\":" + b + ",\"a\":[0,0,0,0]}");
+    }
+  }
+  static Joy? Posicao(uint i) { var j = new Joy(); j.tam = 52; j.quais = 255; return joyGetPosEx(i, ref j) == 0 ? j : (Joy?)null; }
   public static string Ler() {
     var l = new List<string>();
     for (uint i = 0; i < 4; i++) {
@@ -24,6 +48,7 @@ public static class Ponte {
       if (e.lt > 60) b |= 1 << 6; if (e.rt > 60) b |= 1 << 7;
       l.Add("{\"i\":" + i + ",\"b\":" + b + ",\"a\":[" + Eixo(e.lx) + "," + Eixo(-e.ly) + "," + Eixo(e.rx) + "," + Eixo(-e.ry) + "]}");
     }
+    Comuns(l, false);
     return "[" + string.Join(",", l) + "]";
   }
   static async Task Atender(HttpListenerContext c) {
