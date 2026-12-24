@@ -1,7 +1,7 @@
 /* Toque/mouse (com "segurar para andar"), teclado, botões das telas e controle. */
 import {$} from './util.js';
 import {S,saveS,wake,sfx} from './audio.js';
-import {C,G,VIEW,keys,KD,isCpu,toast} from './state.js';
+import {C,G,VIEW,keys,KD,isCpu,toast,usarToque} from './state.js';
 import {walkTo} from './actors.js';
 import {human,thingAt,nearThing,act,goPoint,toMenu,showPick,newRound,skipCount,activate,nav,setSel,optLabels,toAlbum} from './rounds.js';
 import {fit} from './render.js';
@@ -168,7 +168,7 @@ export function pollPad(dt){
   const seta=p.x?p.x+',0':p.y?'0,'+p.y:'',nova=seta!==PAD.seta;PAD.seta=seta;
   PAD.n=p.n;
   const actDown=p.act&&!PAD.pAct,menuDown=p.menu&&!PAD.pMenu;PAD.pAct=p.act;PAD.pMenu=p.menu;
-  if(p.x||p.y||p.act||p.menu){G.input='pad';wake()}
+  if(p.x||p.y||p.act||p.menu){G.input='pad';usarToque(false);wake()}
   const naFase=!!G.plat;platPad(p.x,p.act,actDown,menuDown);if(naFase)return;   // lá dentro, o menu é a porta
   if(menuDown&&G.state!=='menu'){toMenu();return}
   if(G.chefao&&G.chefao.fase!=='fim'){PAD.x=p.x;PAD.pDir=0;if(actDown)acaoChefao();return}

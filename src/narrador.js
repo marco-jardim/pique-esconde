@@ -16,6 +16,7 @@ import {abrirDemo,fecharDemo,pularDemo,carimbar,fecharCarimbo,stepDemo,objetivo}
 import {progredir} from './numeros.js';
 import {limparNome} from './letras.js';
 import {cartao} from './tiles.js';
+import {mini} from './sprites/mini.js';
 import {SPR} from './sprites/chars.js';
 import {FIXAS,COR_FALA} from './falas.js';
 import {saveS} from './audio.js';
@@ -130,7 +131,7 @@ export function pedirPausa(){
 export function tocarNarrador(p){
   const s=G.mis;
   if(s.fase==='livre'||s.fase==='saindo'||s.nar.area!==G.view)return false;
-  if(Math.abs(p.x-s.nar.x)>19||p.y<s.nar.y-54||p.y>s.nar.y-12)return false;   // só o desenho, para não tapar o chão
+  if(Math.abs(p.x-s.nar.x)>(grande()?19:13)||p.y<s.nar.y-(grande()?54:36)||p.y>s.nar.y-12)return false;   // só o desenho, para não tapar o chão
   repetir();return true;
 }
 function andou(){G.mis.parado=0;G.mis.dica=false}
@@ -168,11 +169,13 @@ function eventos(l){
     else sfx.count(e.n);
   }
 }
+// grande só para conversar; acompanhando, fica do tamanho de um bichinho
+const grande=()=>G.mis.fase==='oferta'||G.mis.fase==='pausa';
 function voar(dt){
   const s=G.mis,a=G.seeker,n=s.nar;
   if(n.area!==a.area){n.area=a.area;n.x=a.x-30;n.y=a.y-4}
-  const lado=a.x-G.cam.x<60?30:-30,k=1-Math.exp(-4*dt);
-  const tx=clamp(a.x+lado,G.cam.x+22,G.cam.x+VIEW.W-22),ty=Math.max(a.y-4,G.cam.y+G.hudH+60);
+  const d=grande()?30:20,lado=a.x-G.cam.x<60?d:-d,k=1-Math.exp(-4*dt);
+  const tx=clamp(a.x+lado,G.cam.x+22,G.cam.x+VIEW.W-22),ty=Math.max(a.y-4,G.cam.y+G.hudH+(grande()?60:38));
   n.x+=(tx-n.x)*k;n.y+=(ty-n.y)*k;
 }
 function seguir(dt){
@@ -305,7 +308,7 @@ export function drawNarrador(A){
   if(s.fase==='oferta'&&s.t<2.5)facho(n.x,n.y+2,.35);
   const est=s.fase==='festa'?'festa':s.fase==='oferta'||s.fase==='pausa'||G.time-s.falou<2.5?'falando':'voando';
   const sobe=14+(calm?0:Math.sin(G.time*5)*3)+(1-chega)*110+vai*(calm?0:130);
-  if(!vai||!calm){fe(X,n.x,n.y,10,2,SHADOW);desenhar(quadro('narrador',est,passo(6)),n.x,n.y-sobe,G.seeker.x<n.x)}
+  if(!vai||!calm){fe(X,n.x,n.y,10,2,SHADOW);desenhar(grande()?quadro('narrador',est,passo(6)):mini('besouro',passo(6)%2),n.x,n.y-sobe,G.seeker.x<n.x)}
 }
 export function missionLights(light){
   const s=G.mis;if(!s||s.fase==='livre'||G.state!=='seeking')return;

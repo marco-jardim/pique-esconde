@@ -1,4 +1,7 @@
 import { test, expect } from './preparo.mjs';
+import { tamanhos } from '../../src/bordas.js';
+
+test.use({ hasTouch: true });
 
 const TELAS = [[1280, 720], [844, 390], [390, 844]];
 const state = (page) => page.evaluate(() => window.PE.G.state);
@@ -22,13 +25,13 @@ test.afterEach(() => expect(errors).toEqual([]));
 
 const dito = (page) => page.evaluate(() => window.DITO);
 
-// todo botão visível: rótulo, desenho (ou uma única letra/número) e pelo menos 64 px.
+// todo botão visível: rótulo, desenho (ou uma única letra/número) e o tamanho mínimo do aparelho.
 // As casas do labirinto são o corredor, não botões: basta terem 40 px.
 async function conferir(page, onde) {
   for (const [width, height] of TELAS) {
     await page.setViewportSize({ width, height });
     await expect.poll(() => page.evaluate(() => document.getElementById('stage').getBoundingClientRect().width <= innerWidth + 1)).toBe(true);
-    const ruins = await page.evaluate(() => [...document.querySelectorAll('button')].filter((b) => b.checkVisibility()).map((b) => {
+    const ruins = await page.evaluate((alvo) => [...document.querySelectorAll('button')].filter((b) => b.checkVisibility()).map((b) => {
       const r = b.getBoundingClientRect(), casa = b.classList.contains('casa');
       // o rótulo escondido para leitor de tela não conta como texto visível
       const texto = [...b.childNodes].filter((n) => !(n.tagName === 'SPAN')).map((n) => n.textContent).join('').trim();
@@ -37,9 +40,9 @@ async function conferir(page, onde) {
       if (!b.getAttribute('aria-label')) falhas.push('sem rótulo');
       if (!desenho) falhas.push('sem desenho');
       if (texto.length > 2) falhas.push('texto: ' + texto);
-      if (Math.min(r.width, r.height) < (casa ? 39.5 : 63.5)) falhas.push(`pequeno ${r.width}x${r.height}`);
+      if (Math.min(r.width, r.height) < (casa ? 39.5 : alvo)) falhas.push(`pequeno ${r.width}x${r.height}`);
       return falhas.length ? `${b.id || b.getAttribute('aria-label')}: ${falhas}` : null;
-    }).filter(Boolean));
+    }).filter(Boolean), tamanhos(width, height, true).alvo - 0.5);
     expect(ruins, `${onde} em ${width}x${height}`).toEqual([]);
   }
   await page.setViewportSize({ width: 1280, height: 720 });

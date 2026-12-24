@@ -6,6 +6,7 @@ import {sfx,speak,S} from './audio.js';
 import {ligado} from './ritmo.js';
 import {gostou} from './ritmo-cena.js';
 import {MISC} from './sprites/misc.js';
+import {mini} from './sprites/mini.js';
 import {surprise,SURPRISES} from './sprites/surprises.js';
 import {placeSurprises,anchorX,ocupa,luzDe,ELEVA} from './surprises.js';
 import {achadas,guardar,colar} from './album.js';
@@ -167,10 +168,10 @@ function drawItem(it){
     X.drawImage(MISC.arrow,Math.round(it.x-4),Math.round(it.y-it.h-9+Math.sin(G.time*7)*1.5));
 }
 function drawChick(f){
-  const q=surprise('ovo').frames.dinoFilhote[f.moving?(f.t*8|0)%2:0],x=Math.round(f.x),hop=f.moving?0:(G.time%2.5)<.3?2:0;
-  fe(X,x,f.y,8,2,SHADOW);
-  X.save();X.translate(x,Math.round(f.y-q.h+1-hop));if(f.face>0)X.scale(-1,1);       // o desenho olha para a esquerda
-  X.drawImage(q.c,-Math.round(q.w/2),0);X.restore();
+  const c=mini('filhote',f.moving?(f.t*8|0)%2:0),x=Math.round(f.x),hop=f.moving?0:(G.time%2.5)<.3?2:0;
+  fe(X,x,f.y,5,2,SHADOW);
+  X.save();X.translate(x,Math.round(f.y-c.height+1-hop));if(f.face>0)X.scale(-1,1);       // o desenho olha para a esquerda
+  X.drawImage(c,-Math.round(c.width/2),0);X.restore();
 }
 // entra na lista ordenada por altura do desenho do mundo
 export function surpriseList(list,A,seen){

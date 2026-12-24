@@ -1,4 +1,7 @@
 import { test, expect } from './preparo.mjs';
+import { tamanhos } from '../../src/bordas.js';
+
+test.use({ hasTouch: true });
 
 const TELAS = [[1280, 720], [844, 390], [390, 844]];
 const state = (page) => page.evaluate(() => window.PE.G.state);
@@ -199,7 +202,7 @@ test('nenhum botão cobre outro nos três tamanhos, e a máscara fica longe do p
     await redimensionar(page, width, height);
     await semSobreposicao(page, `esconder ${width}x${height}`);
     const m = await page.locator('#bDisf').boundingBox(), p = await page.locator('#bPulo').boundingBox();
-    expect(Math.min(m.width, m.height)).toBeGreaterThanOrEqual(63.5);
+    expect(Math.min(m.width, m.height)).toBeGreaterThanOrEqual(tamanhos(width, height, true).alvo - 0.5);
     const folga = Math.max(p.x - (m.x + m.width), m.x - (p.x + p.width), p.y - (m.y + m.height), m.y - (p.y + p.height));
     expect(folga, `folga ${width}x${height}`).toBeGreaterThanOrEqual(6);
     await expect(page.locator('#bDisf')).toBeInViewport({ ratio: 1 });

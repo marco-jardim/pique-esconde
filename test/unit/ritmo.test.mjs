@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as R from '../../src/ritmo.js';
-import { alcancavel, botoes, margens } from '../../src/bordas.js';
+import { alcancavel, botoes, margens, placar, tamanhos } from '../../src/bordas.js';
 import { makeWorld } from '../../src/world.js';
 import { placeSurprises, ocupa } from '../../src/surprises.js';
 import { makeFruits, fruitBox } from '../../src/fruits.js';
@@ -230,5 +230,34 @@ test('os botões do modelo não se cobrem nos três tamanhos', () => {
       if (a === b) continue;
       assert.ok(!(a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0), `${a.id} x ${b.id} em ${vw}x${vh}`);
     }
+  }
+});
+
+test('placar: cada parte cabe na tela, sem cobrir banner, botões do alto nem as outras', () => {
+  const telas = [[384, 200, 5], [320, 180, 4], [390, 180, 390 / 180], [280, 180, 3.66], [412, 198, 7], [180, 340, 2.16], [180, 288, 4.4]];
+  for (const toque of [false, true]) for (const [W, H, U] of telas)
+    for (const missao of [false, true]) for (const timer of [false, true]) for (const turma of [0, 3, 6]) for (const frutas of [0, 31, 73]) {
+      const p = placar(W, H, U, { toque, missao, timer, turma, frutas }), { alvo, teto } = tamanhos(W * U, H * U, toque);
+      const meio = Math.min(missao ? 50 : 18, W / 2), b = Math.min(teto / U, Math.max(alvo / U, toque ? 18 : 12));
+      const fixos = [{ x0: W / 2 - meio, x1: W / 2 + meio, y0: 3, y1: 21 }, { x0: 3, x1: 3 + b, y0: 3, y1: 3 + b }, { x0: W - 3 - b, x1: W - 3, y0: 3, y1: 3 + b }], l = [];
+      if (p.timer) l.push({ x0: p.timer.x, x1: p.timer.x + p.timer.w, y0: p.timer.y, y1: p.timer.y + 12 });
+      if (p.turma) l.push({ x0: p.turma.x, x1: p.turma.x + turma * p.turma.passo + 1, y0: p.turma.y, y1: p.turma.y + 15 });
+      if (p.frutas) l.push({ x0: p.frutas.x, x1: p.frutas.x + frutas, y0: p.frutas.y, y1: p.frutas.y + 15 });
+      const msg = JSON.stringify({ W, H, toque, missao, timer, turma, frutas, p });
+      l.forEach((a, i) => {
+        assert.ok(a.x0 >= 0 && a.x1 <= W && a.y1 <= p.h, msg);
+        for (const o of [...fixos, ...l.slice(i + 1)]) assert.ok(a.x1 <= o.x0 || o.x1 <= a.x0 || a.y1 <= o.y0 || o.y1 <= a.y0, msg);
+      });
+      assert.ok(p.h <= (W > H ? 54 : 72), msg);
+    }
+});
+
+test('os botões acompanham o aparelho: maiores no tablet que no celular, e pequenos sem toque', () => {
+  const alvo = (w, h, t) => tamanhos(w, h, t).alvo;
+  assert.ok(alvo(390, 844, true) >= 48);
+  assert.ok(alvo(390, 844, true) < alvo(600, 960, true) && alvo(600, 960, true) < alvo(800, 1280, true));
+  for (const [w, h] of [[390, 844], [800, 1280], [1920, 1000]]) {
+    assert.equal(alvo(w, h, true), alvo(h, w, true));
+    assert.ok(alvo(w, h, false) < alvo(w, h, true));
   }
 });

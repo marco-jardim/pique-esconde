@@ -51,9 +51,8 @@ async function achar(page, k) {
 }
 // a silhueta acesa tem fundo amarelo no alto da tela
 const acesa = (page, i) => page.evaluate((i) => {
-  const { G, VIEW } = window.PE, w = G.turma.lista.length * 19 + 3;
-  const x = Math.round((VIEW.W - w) / 2) + 2 + i * 19;
-  const [r, g, b] = document.getElementById('c').getContext('2d').getImageData(x, G.hudH - 22, 1, 1).data;
+  const { G } = window.PE, t = G.placar.turma, x = t.x + 1 + i * t.passo;
+  const [r, g, b] = document.getElementById('c').getContext('2d').getImageData(x, t.y + 1, 1, 1).data;
   return r === 255 && g === 210 && b === 63;
 }, i);
 async function tocar(page, x, y) {

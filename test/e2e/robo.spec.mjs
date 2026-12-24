@@ -1,4 +1,7 @@
 import { test, expect } from './preparo.mjs';
+import { tamanhos } from '../../src/bordas.js';
+
+test.use({ hasTouch: true });
 
 const state = (page) => page.evaluate(() => window.PE.G.state);
 const turbo = (page, n) => page.evaluate((n) => { window.PE.G.turbo = n; }, n);
@@ -66,8 +69,8 @@ test('a risadinha funciona 3 vezes, manda o robô para o lugar errado e não cau
   const botao = page.locator('#bRiso');
   await expect(botao).toBeVisible();
   const caixa = await botao.boundingBox();
-  expect(caixa.width).toBeGreaterThanOrEqual(64);
-  expect(caixa.height).toBeGreaterThanOrEqual(64);
+  expect(caixa.width).toBeGreaterThanOrEqual(tamanhos(390, 844, true).alvo - 0.5);
+  expect(caixa.height).toBeGreaterThanOrEqual(tamanhos(390, 844, true).alvo - 0.5);
 
   const tela = await page.locator('#c').boundingBox();
   const jeitos = [

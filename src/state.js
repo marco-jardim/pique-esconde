@@ -1,7 +1,7 @@
 /* Estado compartilhado, temporizadores e balões. */
 import {$,clamp} from './util.js';
 import {camera} from './world.js';
-import {margens} from './bordas.js';
+import {margens,tamanhos} from './bordas.js';
 
 export const C=$('c'),X=C.getContext('2d'),stage=$('stage');
 export const VIEW={W:0,H:0,U:4};   // tela: tamanho em pixels do jogo e ampliação (o mapa é a área atual)
@@ -11,7 +11,18 @@ export const G={state:'menu',mode:'2p',p:['gato','coelho'],turn:0,spots:[],hid:-
   world:null,bgs:new Map(),cam:{x:0,y:0},view:0,focus:null,trans:null,hold:null,pending:null,turbo:1,
   timer:null,fruits:null,fly:null,clue:null,clueN:0,clueT:0,hudH:0,mis:null,quadro:null,turma:null,modo:null,chefao:null,
   margem:null,brilho:null,estreou:false,buscaT:0,ajudas:0,dicaEm:13};
-const toque=()=>navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
+// botões de toque só aparecem para quem joga com o dedo; controle, teclado e mouse os escondem
+const DEDO=matchMedia('(pointer:coarse)').matches;
+export const toque=()=>stage.classList.contains('toque');
+// os tamanhos seguem a tela, a orientação e o jeito de jogar
+export function dimensionar(){
+  const{alvo,teto}=tamanhos(VIEW.W*VIEW.U,VIEW.H*VIEW.U,toque());
+  stage.style.setProperty('--alvo',alvo+'px');stage.style.setProperty('--teto',teto+'px');
+}
+export function usarToque(on){if(on===toque())return;stage.classList.toggle('toque',on);dimensionar()}
+usarToque(DEDO);
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch')usarToque(true);else if(!DEDO)usarToque(false)},true);
+addEventListener('keydown',()=>{if(!DEDO)usarToque(false)},true);
 const COM_BOTOES=['hiding','hidden','seeking','found'];
 export const L={on:false,a:null,t:0};
 export const keys={};

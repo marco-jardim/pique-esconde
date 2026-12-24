@@ -1,4 +1,5 @@
 import { test, expect } from './preparo.mjs';
+import { tamanhos } from '../../src/bordas.js';
 
 test.use({ hasTouch: true });
 
@@ -150,7 +151,7 @@ test('em retrato os botões são grandes e não cobrem o bichinho', async ({ pag
   for (const id of ['#pEsq', '#pDir', '#pPulo', '#pSair']) {
     await expect(page.locator(id)).toBeInViewport({ ratio: 1 });
     const b = await page.locator(id).boundingBox();
-    expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(63.5);
+    expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(tamanhos(390, 844, true).alvo - 0.5);
   }
   const bicho = await page.evaluate(() => {
     const { G, VIEW } = window.PE;
